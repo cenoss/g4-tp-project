@@ -182,9 +182,10 @@ export function SignalTag({ value }) {
   return <span className={`signal-tag ${value}`}><span className="dot" aria-hidden />{t(`s_${value}`)}</span>;
 }
 
-export function ResponseChip({ value }) {
+/** A §5.3 response. `suggested` (dashed) marks one the rules propose but no weekly brief has chosen yet. */
+export function ResponseChip({ value, suggested = false }) {
   const { t } = useI18n();
-  return <span className={`response-chip ${value}`} title={t(`respm_${value}`)}>{t(`resp_${value}`)}</span>;
+  return <span className={`response-chip ${value} ${suggested ? 'suggested' : ''}`} title={t(`respm_${value}`)}>{t(`resp_${value}`)}</span>;
 }
 
 export function PriorityChip({ value }) {

@@ -1,21 +1,23 @@
-import { useEffect, useMemo, useState } from 'react';
-import { BarChart3, CalendarRange, FileText, Languages, Lighthouse, Moon, Sun, Info, CircleCheck, FlaskConical } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Anchor, BarChart3, CalendarRange, Languages, Lighthouse, Moon, Sun, Info } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
 import { DashContext } from './lib/dash.js';
-import ExecutiveBrief from './views/ExecutiveBrief.jsx';
+import Harbor from './views/Harbor.jsx';
 import Analytics from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
 
-const ROUTES = { brief: ExecutiveBrief, watch: WatchBrief, analytics: Analytics };
-const TITLES = { brief: 'navBrief', watch: 'navWatch', analytics: 'navAnalytics' };
+const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics };
+// Old links keep working: #/brief was the executive brief before it became Harbor.
+const ALIASES = { brief: 'harbor' };
 
 // Hash routing keeps views deep-linkable on any static host. Format: #/view or #/view/section.
 function useHashRoute() {
   const parse = () => {
-    const [, view = 'brief', section] = window.location.hash.split('/');
-    return { view: ROUTES[view] ? view : 'brief', section };
+    const [, raw = 'harbor', section] = window.location.hash.split('/');
+    const view = ALIASES[raw] ?? raw;
+    return { view: ROUTES[view] ? view : 'harbor', section };
   };
   const [route, setRoute] = useState(parse);
   useEffect(() => {
@@ -37,31 +39,32 @@ function Shell() {
 
   // A missing manifest is treated as sample: never present unverified data as verified.
   const isSample = !manifest || manifest.sample === true;
-  const isSigned = !!manifest?.checked_by;
   const ctx = useMemo(() => ({ data, errors, manifest, tokens, theme, isSample }), [data, errors, manifest, tokens, theme, isSample]);
 
+  // Scroll to the linked section, or to the top on a new page. A move drawer (#/harbor/move-…) is an
+  // overlay: opening or closing it leaves the page where it was.
+  const lastSection = useRef(route.section);
   useEffect(() => {
-    if (status !== 'ready') return;
+    const overlay = (s) => s?.startsWith('move-');
+    const wasOverlay = overlay(lastSection.current);
+    lastSection.current = route.section;
+    if (status !== 'ready' || overlay(route.section)) return;
     if (route.section) document.getElementById(route.section)?.scrollIntoView({ block: 'start' });
-    else window.scrollTo(0, 0);
+    else if (!wasOverlay) window.scrollTo(0, 0);
   }, [status, route.view, route.section]);
 
-  const title = t(TITLES[route.view]);
 
   return (
     <DashContext.Provider value={ctx}>
-      <div className="shell">
+      <div className="shell" data-mode={detail ? 'detail' : 'summary'}>
         <aside className="sidebar" aria-label="Primary">
           <div className="brand">
             <div className="brand-mark" aria-hidden><Lighthouse size={30} strokeWidth={1.75} /></div>
-            <div>
-              <div className="brand-name">{t('appName')}</div>
-              <div className="brand-sub">{t('appSub')}</div>
-            </div>
+            <div className="brand-name">{t('appName')}</div>
           </div>
           <nav className="nav">
-            <a href="#/brief" aria-current={route.view === 'brief' ? 'page' : undefined}>
-              <FileText size={17} aria-hidden /> {t('navBrief')}
+            <a href="#/harbor" aria-current={route.view === 'harbor' ? 'page' : undefined}>
+              <Anchor size={17} aria-hidden /> {t('navHarbor')}
             </a>
             <a href="#/watch" aria-current={route.view === 'watch' ? 'page' : undefined}>
               <CalendarRange size={17} aria-hidden /> {t('navWatch')}
@@ -86,15 +89,7 @@ function Shell() {
         </aside>
 
         <div className="main">
-          <header className="topbar">
-            <span className="topbar-title">{title}</span>
-            {manifest && (
-              <span className={`status-chip ${isSample ? 'sample' : ''}`}>
-                {isSample ? <FlaskConical size={13} aria-hidden /> : <CircleCheck size={13} aria-hidden />}
-                {isSample ? t('sample') : isSigned ? t('verified') : t('unverified')} · {t('runDate')} {manifest.run_date}
-              </span>
-            )}
-            <span className="topbar-spacer" />
+          <div className="toolbar">
             <div className="segmented" role="group" aria-label={t('modeLabel')}>
               <button type="button" aria-pressed={!detail} onClick={() => setDetail(false)}>{t('modeSummary')}</button>
               <button type="button" aria-pressed={detail} onClick={() => setDetail(true)}>{t('modeDetail')}</button>
@@ -108,7 +103,7 @@ function Shell() {
               <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')} aria-label={t('light')}><Sun size={15} aria-hidden /></button>
               <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')} aria-label={t('dark')}><Moon size={15} aria-hidden /></button>
             </div>
-          </header>
+          </div>
 
           <main className="content" id="main">
             {isSample && status === 'ready' && (

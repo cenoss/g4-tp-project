@@ -2,11 +2,14 @@ import { CornerDownRight, Target, User } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { Alert, Ids, PriorityChip, SignalTag, VerdictBadge } from './ui.jsx';
 
-/** §5.5 action card: player, posture, action, priority, owner role, horizon, goal; revisit trigger in Detail. */
-export function ActionCard({ r, issues = [], compact = false, id }) {
+/**
+ * §5.5 action card: player, posture, action, priority, owner role, horizon, goal; revisit trigger in Detail.
+ * `highlight` flashes a card reached by a link; `children` adds page-specific controls at the foot.
+ */
+export function ActionCard({ r, issues = [], compact = false, id, highlight = false, children }) {
   const { t, pick, detail, actor } = useI18n();
   return (
-    <article className={`action-card ${compact ? 'compact' : ''}`} id={id} data-verdict={r.verdict ?? 'none'}>
+    <article className={`action-card ${compact ? 'compact' : ''} ${highlight ? 'highlight' : ''}`} id={id} data-verdict={r.verdict ?? 'none'}>
       <div className="action-meta">
         <span className="tag strong">{r.player === 'all' ? t('allPlayers') : actor(r.player)}</span>
         {r.verdict && <VerdictBadge verdict={r.verdict} size="sm" />}
@@ -25,15 +28,16 @@ export function ActionCard({ r, issues = [], compact = false, id }) {
       </dl>
       <Ids ids={r.evidence_ids} />
       {issues.map((code) => <Alert key={code}>{t(`issue_${code}`)}</Alert>)}
+      {children}
     </article>
   );
 }
 
 /** One verified move: date, actor → target, summary, signal and relevance; the responses it drew. */
-export function MoveRow({ e, responses = [], children }) {
+export function MoveRow({ e, responses = [], children, as: Tag = 'li' }) {
   const { t, pick, detail, actor } = useI18n();
   return (
-    <li className="move-row">
+    <Tag className="move-row">
       <span className="move-date tnum">{e.event_date}</span>
       <div className="move-body">
         <div className="move-title">
@@ -59,6 +63,6 @@ export function MoveRow({ e, responses = [], children }) {
         )}
         {children}
       </div>
-    </li>
+    </Tag>
   );
 }

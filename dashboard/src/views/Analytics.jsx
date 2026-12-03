@@ -1,7 +1,7 @@
 import { useI18n } from '../lib/i18n.jsx';
 import { V1VerdictGrid, V2CompetitorMatrix, V3Timeline, V4AllianceMap } from '../charts/FrameworkViews.jsx';
 import { C1UseTrust, C2TrafficMix, C3YouTube, C4EmiPrice } from '../charts/FigureCharts.jsx';
-import { HowVerdict } from './ExecutiveBrief.jsx';
+import { HowVerdict } from './Harbor.jsx';
 import { Disclaimer } from '../components/ui.jsx';
 
 /**

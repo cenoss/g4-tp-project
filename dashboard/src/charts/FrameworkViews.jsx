@@ -5,7 +5,8 @@ import {
   ACTORS, PLATFORMS, REFERENCE, RIVALS, activityByQuarter, monitoringFor, outletBoard, responsesTo, verdictBoard, verdictFor,
 } from '../lib/model.js';
 import { Alert, ChartCard, Ids, LegendItem, MonitorTag, Rating, SignalTag, VerdictBadge } from '../components/ui.jsx';
-import { SIGNAL_TOKEN, useWidth } from './common.js';
+import { useWidth } from './common.js';
+import { TimelineLanes } from './Timeline.jsx';
 
 const AXIS = ['insufficient_evidence', 'low', 'moderate', 'high'];
 
@@ -128,7 +129,7 @@ export function V2CompetitorMatrix() {
 
         <div className="v2-profile">
           <h4 className="subhead">{t('profileTitle')}</h4>
-          <p className="muted small">{t('profileSub')}</p>
+          <p className="muted small desc">{t('profileSub')}</p>
           <div className="table-wrap" tabIndex={0} style={{ maxHeight: 'none' }}>
             <table className="data profile-table">
               <thead>
@@ -165,30 +166,15 @@ function CellText({ c }) {
 /** V3 — swim lanes, one per actor; a curve links each move to the move that answers it. */
 export function V3Timeline() {
   const { t, pick, actor, detail } = useI18n();
-  const { data, errors, tokens: tk, manifest } = useDash();
+  const { data, errors, manifest } = useDash();
   const [range, setRange] = useState('r12');
   const [focus, setFocus] = useState(null);
-  const [ref, width] = useWidth();
 
   const end = manifest?.run_date ?? (data.events ?? []).map((e) => e.event_date).sort().at(-1) ?? '2026-12-31';
   const start = range === 'r12' ? new Date(Date.parse(end) - 365 * 864e5).toISOString().slice(0, 10) : '2025-01-01';
   const events = useMemo(() => (data.events ?? []).filter((e) => e.checked_by && e.event_date >= start && e.event_date <= end), [data.events, start, end]);
-  const lanes = ACTORS.filter((a) => events.some((e) => e.actor === a));
   const byId = new Map(events.map((e) => [e.event_id, e]));
-
-  const LANE = 34, LEFT = 104, RIGHT = 16, TOP = 26;
-  const h = TOP + lanes.length * LANE + 8;
-  const t0 = Date.parse(start), t1 = Date.parse(end);
-  const x = (d) => LEFT + ((Date.parse(d) - t0) / (t1 - t0)) * (width - LEFT - RIGHT);
-  const y = (a) => TOP + lanes.indexOf(a) * LANE + LANE / 2;
-  const R = { high: 6.5, moderate: 5, low: 3.5 };
-  const ticks = [];
-  for (let d = new Date(start.slice(0, 7) + '-01'); d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + 1)) {
-    const iso = d.toISOString().slice(0, 10);
-    if (iso >= start && (d.getUTCMonth() % 3 === 0)) ticks.push(iso);
-  }
   const focused = focus && byId.get(focus);
-  const links = events.filter((e) => e.responds_to && byId.has(e.responds_to));
 
   return (
     <ChartCard
@@ -220,46 +206,7 @@ export function V3Timeline() {
         rows: [...events].reverse(),
       }}
     >
-      <div ref={ref} className="v3-box">
-        <svg width={width} height={h} role="img" aria-label={`${t('V3')}. ${t('V3q')}`}>
-          {lanes.map((a, i) => (
-            <g key={a}>
-              <rect x={0} y={TOP + i * LANE} width={width} height={LANE} fill={a === 'ETtoday' ? tk['surface-2'] : 'transparent'} />
-              <line x1={LEFT} x2={width - RIGHT} y1={y(a)} y2={y(a)} stroke={tk.grid} />
-              <text x={8} y={y(a) + 4} fontSize={12} fill={a === 'ETtoday' ? tk.ink : tk['ink-2']} fontWeight={a === 'ETtoday' ? 600 : 400}>{actor(a)}</text>
-            </g>
-          ))}
-          {ticks.map((d) => (
-            <g key={d}>
-              <line x1={x(d)} x2={x(d)} y1={TOP - 6} y2={h - 8} stroke={tk.grid} strokeDasharray="2 3" />
-              <text x={x(d)} y={14} fontSize={11} fill={tk.muted} textAnchor="middle">{d.slice(0, 7)}</text>
-            </g>
-          ))}
-          {links.map((e) => {
-            const s = byId.get(e.responds_to);
-            const x1 = x(s.event_date), y1 = y(s.actor), x2 = x(e.event_date), y2 = y(e.actor);
-            const mx = (x1 + x2) / 2;
-            const on = focus === e.event_id || focus === s.event_id;
-            return (
-              <g key={`l-${e.event_id}`}>
-                <path d={`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`} fill="none" stroke={on ? tk.ink : tk.muted} strokeWidth={on ? 1.8 : 1.2} strokeOpacity={on ? 0.9 : 0.6} />
-                <text x={mx} y={(y1 + y2) / 2 - 4} fontSize={10.5} fill={tk['ink-2']} textAnchor="middle">{t('dayShort', { n: e.lag_days })}</text>
-              </g>
-            );
-          })}
-          {events.map((e) => (
-            <circle
-              key={e.event_id} cx={x(e.event_date)} cy={y(e.actor)} r={R[e.relevance]}
-              fill={tk[SIGNAL_TOKEN[e.signal]]} stroke={focus === e.event_id ? tk.ink : tk.surface} strokeWidth={focus === e.event_id ? 2 : 1.5}
-              tabIndex={0} role="button" aria-label={`${e.event_date} ${actor(e.actor)}: ${pick(e, 'summary')}`}
-              onMouseEnter={() => setFocus(e.event_id)} onFocus={() => setFocus(e.event_id)} onClick={() => setFocus(e.event_id)}
-              style={{ cursor: 'pointer' }}
-            >
-              <title>{`${e.event_date} · ${actor(e.actor)}: ${pick(e, 'summary')}`}</title>
-            </circle>
-          ))}
-        </svg>
-      </div>
+      <TimelineLanes events={events} start={start} end={end} focus={focus} onFocus={setFocus} />
       <div className="v3-detail" aria-live="polite">
         {focused ? (
           <>

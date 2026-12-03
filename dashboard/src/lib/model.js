@@ -242,6 +242,33 @@ export function breaksResponseRule(event, response, verdicts) {
 }
 
 /**
+ * §5.3 suggested response to a platform or rival move, for moves no weekly brief has assessed yet.
+ * The AMC reading on ETtoday is not stored per move, so the move's relevance stands in for awareness and
+ * motivation, and capability is taken as not Low. Rules run in PRD order; the first that fits sets the response.
+ * Returns null for moves the rules do not cover (ETtoday's own, government, reference outlets, others).
+ */
+export function suggestedResponse(event, verdicts) {
+  if (!event || !(PLATFORMS.includes(event.actor) || RIVALS.includes(event.actor))) return null;
+  if (event.relevance === 'low') return 'monitor';
+  if (PLATFORMS.includes(event.actor)) {
+    const v = verdictBoard(verdicts ?? [], event.event_date).find((p) => p.platform === event.actor)?.current.verdict;
+    if (v === 'partner' || v === 'both') return 'cooperate_adapt';
+  }
+  return event.relevance === 'high' ? 'respond_fast' : 'respond_selectively';
+}
+
+/**
+ * §5.3 last rule: before ETtoday moves, the AMC reading is run on each rival. The rivals rated most likely
+ * to respond (as of the move's date) are its most likely responders; Insufficient evidence never counts.
+ */
+export function likelyResponders(outlets, asOf) {
+  const rivals = outletBoard(outlets ?? [], asOf).filter((o) => !o.self && LEVEL[o.current.response_likelihood]);
+  const top = Math.max(0, ...rivals.map((o) => LEVEL[o.current.response_likelihood]));
+  return rivals.filter((o) => LEVEL[o.current.response_likelihood] === top)
+    .map((o) => ({ outlet: o.outlet, likelihood: o.current.response_likelihood }));
+}
+
+/**
  * Checks an action card against the rules: the priority must follow impact × feasibility (§5.4), the
  * card's verdict must match the platform's current verdict, and no card may rest on a verdict of
  * Insufficient evidence (§5.1). Returns a list of issue codes.
@@ -255,6 +282,25 @@ export function cardIssues(rec, board) {
     else if (rec.verdict !== p.current.verdict) issues.push('verdict');
   }
   return issues;
+}
+
+/**
+ * What-if: the board with one platform's two ratings replaced and its verdict re-derived by the §2.3 rule.
+ * Used only to show a scenario; stored ratings are never changed.
+ */
+export function scenarioBoard(board, scenario) {
+  if (!scenario) return null;
+  const { platform, cooperation_value, competition_pressure } = scenario;
+  return board.map((p) => (p.platform !== platform ? p : {
+    ...p, current: { ...p.current, cooperation_value, competition_pressure, verdict: verdictFor(cooperation_value, competition_pressure) },
+  }));
+}
+
+/** A card the scenario would reopen: its verdict would stop matching (or rest on no verdict) where it does not today. */
+export function reopenedByScenario(rec, board, scenario) {
+  if (!scenario) return false;
+  const now = cardIssues(rec, board);
+  return cardIssues(rec, scenario).some((c) => (c === 'verdict' || c === 'insufficient') && !now.includes(c));
 }
 
 const PRIORITY_RANK = Object.fromEntries(PRIORITIES.map((p, i) => [p, i]));

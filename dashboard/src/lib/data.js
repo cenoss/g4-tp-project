@@ -1,18 +1,17 @@
 import Papa from 'papaparse';
 import { useEffect, useState } from 'react';
-import { TRIGGER_IDS } from './metrics.js';
+import {
+  ACTION_TYPES, ACTORS, HORIZONS, LEVERS, MONITORING, PLATFORMS, PRIORITIES, RATINGS, RELEVANCE, RESPONSES,
+  RIVALS, SIGNALS, TRIGGERS, VERDICTS,
+} from './model.js';
 
-// Every view reads exactly these files from /data (PRD §4.4 + recommendations.json from §5.5 + watch_briefs.json from §5.7).
+// Every view reads exactly these files from /data (PRD v3 §4.4).
 export const DATA_FILES = [
-  'emi_stock_daily.csv',
-  'emi_segments.csv',
-  'market_share.csv',
-  'network_effects.csv',
-  'traffic_mix.csv',
-  'amc_pairs.json',
-  'action_response.json',
-  'decision_scores.json',
   'events.json',
+  'figures.csv',
+  'emi_stock_daily.csv',
+  'verdicts.json',
+  'outlets.json',
   'recommendations.json',
   'watch_briefs.json',
 ];
@@ -29,42 +28,114 @@ function parseCsv(text) {
   );
 }
 
-// PRD §5.7 output file. Checked on load so a malformed file fails closed like a missing one.
+// ───────── Schema checks: a malformed file fails closed, exactly like a missing one ─────────
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const RESPONSES = ['respond_fast', 'respond_selectively', 'cooperate_adapt', 'monitor'];
-const VERDICTS = ['partner', 'mixed', 'rival'];
 const isStr = (v) => typeof v === 'string';
+const isDate = (v) => isStr(v) && DATE.test(v);
 const isStrOrNull = (v) => v === null || isStr(v);
 const isNumOrNull = (v) => v === null || Number.isFinite(v);
 const isList = (v, ok) => Array.isArray(v) && v.every(ok);
+const oneOf = (list) => (v) => list.includes(v);
+const orNull = (ok) => (v) => v === null || ok(v);
 
-function validateWatchBriefs(rows) {
-  if (!Array.isArray(rows)) throw new Error('expected a list of weekly briefs');
-  const weeks = new Set();
-  rows.forEach((b, i) => {
-    const fail = (field) => { throw new Error(`record ${i + 1}${isStr(b?.week) ? ` (${b.week})` : ''}: invalid ${field}`); };
-    if (!b || typeof b !== 'object') fail('record');
-    if (!isStr(b.week) || !/^\d{4}-W\d{2}$/.test(b.week)) fail('week');
-    if (weeks.has(b.week)) fail('week (duplicate)');
-    weeks.add(b.week);
-    for (const f of ['period_start', 'period_end', 'run_date']) if (!isStr(b[f]) || !DATE.test(b[f])) fail(f);
-    if (b.period_end < b.period_start) fail('period_end');
-    if (!isStrOrNull(b.headline_en) || !isStrOrNull(b.headline_zh)) fail('headline');
-    if (!isList(b.moves, (m) => m && isStr(m.event_id) && isStr(m.actor) && isStrOrNull(m.platform)
-      && isList(m.criteria, isStr) && ['partner', 'rival'].includes(m.relation_signal)
-      && RESPONSES.includes(m.response) && isList(m.rec_ids, isStr))) fail('moves');
-    if (!isList(b.triggers_fired, (t) => t && TRIGGER_IDS.includes(t.trigger) && isStrOrNull(t.platform) && isStrOrNull(t.detail))) fail('triggers_fired');
-    if (!isList(b.verdict_changes, (v) => v && isStr(v.platform) && VERDICTS.includes(v.verdict_from) && VERDICTS.includes(v.verdict_to)
-      && Number.isInteger(v.n_from) && Number.isInteger(v.n_to))) fail('verdict_changes');
-    const e = b.emi_context;
-    if (!e || typeof e !== 'object' || !isNumOrNull(e.week_return_pct) || !isNumOrNull(e.taiex_return_pct) || !isNumOrNull(e.excess_return_pct)) fail('emi_context');
-    if (!isList(b.watch_next, (w) => w && isStr(w.date) && DATE.test(w.date) && isStr(w.label_en) && isStr(w.label_zh))) fail('watch_next');
-    if (!['draft', 'approved'].includes(b.status) || !isStrOrNull(b.approved_by)) fail('status');
+/** Checks every record against a field → predicate map; names the first bad record and field. */
+const schema = (fields, label = (r) => '') => (rows) => {
+  if (!Array.isArray(rows)) throw new Error('expected a list of records');
+  rows.forEach((r, i) => {
+    if (!r || typeof r !== 'object') throw new Error(`record ${i + 1}: not an object`);
+    for (const [f, ok] of Object.entries(fields)) {
+      if (!ok(r[f])) throw new Error(`record ${i + 1}${label(r) ? ` (${label(r)})` : ''}: invalid ${f}`);
+    }
   });
   return rows;
-}
+};
+const unique = (key) => (rows) => {
+  const seen = new Set();
+  for (const r of rows) {
+    const k = key(r);
+    if (seen.has(k)) throw new Error(`duplicate record ${k}`);
+    seen.add(k);
+  }
+  return rows;
+};
+const pipe = (...fns) => (x) => fns.reduce((v, f) => f(v), x);
 
-const VALIDATORS = { 'watch_briefs.json': validateWatchBriefs };
+const rating = oneOf(RATINGS);
+const ratingOrNull = orNull(rating);
+const profileCell = (c) => c && isStr(c.en) && isStr(c.zh) && isList(c.ids, isStr);
+const PROFILE_DIMS = ['audience_brand', 'content', 'channels', 'technology', 'finances_partners'];
+
+const VALIDATORS = {
+  'events.json': pipe(schema({
+    event_id: (v) => isStr(v) && /^EV-\d{8}-\d{3}$/.test(v),
+    event_date: isDate,
+    actor: oneOf(ACTORS),
+    target: (v) => v === 'market' || ACTORS.includes(v),
+    action_type: oneOf(ACTION_TYPES),
+    signal: oneOf(SIGNALS),
+    relevance: oneOf(RELEVANCE),
+    responds_to: isStrOrNull,
+    lag_days: (v) => v === null || Number.isInteger(v),
+    summary_en: isStr, summary_zh: isStr,
+    source_url: isStr,
+  }, (r) => r.event_id), unique((r) => r.event_id)),
+
+  'figures.csv': pipe(schema({
+    figure_id: (v) => isStr(v) && /^FIG-\d{4}$/.test(v),
+    subject: isStr, metric: isStr,
+    period: (v) => /^\d{4}(-\d{2}){0,2}$/.test(String(v)),
+    value: Number.isFinite,
+    unit: oneOf(['pct', 'count', 'rating', 'ntd_100m', 'ntd_m']),
+    source_name: isStr,
+  }, (r) => r.figure_id), unique((r) => r.figure_id)),
+
+  'emi_stock_daily.csv': schema({ date: isDate, close: Number.isFinite, change_pct: isNumOrNull }, (r) => r.date),
+
+  'verdicts.json': pipe(schema({
+    platform: oneOf(PLATFORMS),
+    cooperation_value: rating, competition_pressure: rating,
+    verdict: oneOf(VERDICTS),
+    reason_en: isStr, reason_zh: isStr,
+    evidence_ids: (v) => isList(v, isStr),
+    rated_date: isDate,
+  }, (r) => r.platform), unique((r) => `${r.platform} ${r.rated_date}`)),
+
+  'outlets.json': pipe(schema({
+    outlet: oneOf(['ETtoday', ...RIVALS]),
+    market_commonality: ratingOrNull, resource_similarity: ratingOrNull,
+    monitoring_priority: orNull(oneOf(MONITORING)),
+    awareness: ratingOrNull, motivation: ratingOrNull, capability: ratingOrNull, response_likelihood: ratingOrNull,
+    profile: (p) => p && PROFILE_DIMS.every((d) => profileCell(p[d])),
+    evidence_ids: (v) => isList(v, isStr),
+    rated_date: isDate,
+  }, (r) => r.outlet), unique((r) => `${r.outlet} ${r.rated_date}`)),
+
+  'recommendations.json': pipe(schema({
+    rec_id: (v) => isStr(v) && /^REC-\d{3}$/.test(v),
+    player: oneOf([...PLATFORMS, ...RIVALS, 'all']),
+    verdict: orNull(oneOf(['partner', 'rival', 'both'])),
+    lever: oneOf(LEVERS),
+    action_en: isStr, action_zh: isStr, rationale_en: isStr, rationale_zh: isStr, goal_en: isStr, goal_zh: isStr,
+    owner_role_en: isStr, owner_role_zh: isStr,
+    evidence_ids: (v) => isList(v, isStr),
+    impact: oneOf(['high', 'low']), feasibility: oneOf(['high', 'low']), priority: oneOf(PRIORITIES),
+    horizon: oneOf(HORIZONS),
+    revisit_trigger: oneOf(TRIGGERS),
+    status: oneOf(['draft', 'approved']), approved_by: isStrOrNull,
+  }, (r) => r.rec_id), unique((r) => r.rec_id)),
+
+  'watch_briefs.json': pipe(schema({
+    week: (v) => isStr(v) && /^\d{4}-W\d{2}$/.test(v),
+    period_start: isDate, period_end: isDate, run_date: isDate,
+    headline_en: isStrOrNull, headline_zh: isStrOrNull,
+    moves: (v) => isList(v, (m) => m && isStr(m.event_id) && RESPONSES.includes(m.response) && isList(m.rec_ids, isStr)),
+    rating_changes: (v) => isList(v, (c) => c && isStr(c.player) && isStr(c.rating) && rating(c.from) && rating(c.to)),
+    triggers_fired: (v) => isList(v, (t) => t && TRIGGERS.includes(t.trigger) && isStrOrNull(t.player) && isStrOrNull(t.detail)),
+    emi_context: (e) => e && isNumOrNull(e.week_close) && isNumOrNull(e.week_change_pct),
+    watch_next: (v) => isList(v, (w) => w && isDate(w.date) && isStr(w.label_en) && isStr(w.label_zh)),
+    status: oneOf(['draft', 'approved']), approved_by: isStrOrNull,
+  }, (r) => r.week), unique((r) => r.week)),
+};
 
 async function loadFile(name) {
   const res = await fetch(BASE + name, { cache: 'no-cache' });
@@ -76,8 +147,8 @@ async function loadFile(name) {
 const keyOf = (name) => name.replace(/\.(csv|json)$/, '');
 
 /**
- * Loads the manifest and every data file. A file that fails to load is reported in
- * `errors` and left undefined, so its charts show an error state instead of guessing (fail closed).
+ * Loads the manifest and every data file. A file that fails to load or fails its schema check is
+ * reported in `errors` and left undefined, so its panels show an error state instead of guessing (fail closed).
  */
 export function useDashboardData() {
   const [state, setState] = useState({ status: 'loading', manifest: null, data: {}, errors: {} });

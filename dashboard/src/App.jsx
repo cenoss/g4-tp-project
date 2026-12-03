@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BarChart3, CalendarRange, FileText, Languages, Moon, Sun, TrendingUp, Info, CircleCheck, FlaskConical } from 'lucide-react';
+import { BarChart3, CalendarRange, FileText, Languages, Lighthouse, Moon, Sun, Info, CircleCheck, FlaskConical } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
@@ -53,7 +53,7 @@ function Shell() {
       <div className="shell">
         <aside className="sidebar" aria-label="Primary">
           <div className="brand">
-            <div className="brand-mark" aria-hidden><TrendingUp size={18} /></div>
+            <div className="brand-mark" aria-hidden><Lighthouse size={30} strokeWidth={1.75} /></div>
             <div>
               <div className="brand-name">{t('appName')}</div>
               <div className="brand-sub">{t('appSub')}</div>
@@ -70,9 +70,9 @@ function Shell() {
               <BarChart3 size={17} aria-hidden /> {t('navAnalytics')}
             </a>
             <div className="sub">
-              <a href="#/analytics/market" aria-current={route.section === 'market' ? 'page' : undefined}>{t('secMarket')}</a>
-              <a href="#/analytics/network" aria-current={route.section === 'network' ? 'page' : undefined}>{t('secNetwork')}</a>
-              <a href="#/analytics/competitive" aria-current={route.section === 'competitive' ? 'page' : undefined}>{t('secCompetitive')}</a>
+              {[['verdicts', 'secVerdicts'], ['rivals', 'secRivals'], ['timeline', 'secTimeline'], ['alliances', 'secAlliances'], ['figures', 'secFigures']].map(([id, key]) => (
+                <a key={id} href={`#/analytics/${id}`} aria-current={route.view === 'analytics' && route.section === id ? 'page' : undefined}>{t(key)}</a>
+              ))}
             </div>
           </nav>
           <div className="sidebar-foot">

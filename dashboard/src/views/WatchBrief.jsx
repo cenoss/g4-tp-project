@@ -1,398 +1,308 @@
 import { useMemo } from 'react';
-import { AlertTriangle, ArrowRight, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Flag } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, CircleCheck, CircleAlert, CircleDashed, Leaf } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
-import { PLATFORM_ORDER, diffRecords, evaluateTriggers, firedTriggers, topActionsByHorizon, verdictChanges, verdictShift } from '../lib/metrics.js';
-import { CardFoot, Disclaimer, VerdictBadge, fmt, plainSource } from '../components/ui.jsx';
+import {
+  breaksResponseRule, cardIssues, diffRecords, emiWeek, evaluateTriggers, firedTriggers, ratingChanges, responsesTo, verdictBoard,
+} from '../lib/model.js';
+import { Alert, CardFoot, Disclaimer, FileError, Rating, ResponseChip, VerdictBadge, fmt } from '../components/ui.jsx';
+import { ActionCard, MoveRow } from '../components/cards.jsx';
 
-// PRD §5.7 Weekly Platform Watch Brief: one brief at a time, seven blocks, plus the archive.
-// Triggers and verdict changes are re-checked with the §5.6 / §2.3 logic in metrics.js; stored values that
-// disagree are flagged, never silently replaced.
-
-const FILE = 'watch_briefs.json';
-const RESPONSE_ORDER = ['respond_fast', 'respond_selectively', 'cooperate_adapt', 'monitor'];
-const goToWeek = (week) => { window.location.hash = `#/watch/${week}`; };
+const WEEK = /^\d{4}-W\d{2}$/;
 
 export default function WatchBrief({ section }) {
   const { t } = useI18n();
   const { data, errors } = useDash();
   const briefs = useMemo(() => [...(data.watch_briefs ?? [])].sort((a, b) => b.week.localeCompare(a.week)), [data.watch_briefs]);
-  const idx = Math.max(0, briefs.findIndex((b) => b.week === section));
-  const brief = briefs[idx];
-  const fileError = errors.watch_briefs;
+
+  if (errors.watch_briefs) {
+    return (<><Head /><FileError file="watch_briefs.json" /></>);
+  }
+  if (!briefs.length) return (<><Head /><div className="state">{t('noBriefs')}</div></>);
+
+  const requested = WEEK.test(section ?? '') ? section : null;
+  const brief = briefs.find((b) => b.week === requested) ?? briefs[0];
+  const idx = briefs.indexOf(brief);
 
   return (
     <>
-      <div className="page-head" id={brief?.week}>
-        <h1>{t('watchTitle')}</h1>
-        <p>{t('watchSub')}</p>
+      <Head />
+      {requested && requested !== brief.week && <Alert>{t('weekNotFound', { week: requested })}</Alert>}
+      <WeekBar briefs={briefs} brief={brief} idx={idx} />
+      <BriefHeadline brief={brief} />
+      <div className="grid grid-3">
+        <div className="span-2 stack"><Moves brief={brief} /></div>
+        <div className="stack">
+          <VerdictStatus brief={brief} />
+          <TriggersFired brief={brief} />
+          <EmiContext brief={brief} />
+          <WatchNext brief={brief} />
+        </div>
       </div>
-
-      {!fileError && !brief ? <div className="state">{t('noBriefs')}</div> : (
-        <>
-          {brief && <WeekSelector briefs={briefs} idx={idx} />}
-          <Headline brief={brief} error={fileError} />
-          <div className="grid grid-2">
-            <Moves brief={brief} error={fileError} />
-            <VerdictStatus brief={brief} error={fileError} />
-            <TriggersFired brief={brief} error={fileError} />
-            <Responses brief={brief} error={fileError} />
-            <EmiContext brief={brief} error={fileError} />
-            <WatchNext brief={brief} error={fileError} />
-          </div>
-          <Archive briefs={briefs} current={brief?.week} error={fileError} />
-        </>
-      )}
+      <Archive briefs={briefs} current={brief.week} />
       <Disclaimer>{t('outsideView')}</Disclaimer>
     </>
   );
 }
 
-/** Card frame for a brief block: fails closed on `error` (the file that is missing or invalid). */
-function Panel({ id, title, sub, source, asOf, error, reason, className = '', children }) {
-  return (
-    <section className={`card ${className}`} aria-labelledby={`${id}-title`}>
-      <header className="card-head">
-        <div className="card-head-text">
-          <h3 id={`${id}-title`}>{title}</h3>
-          {sub && <p className="q">{sub}</p>}
-        </div>
-      </header>
-      {error ? <FileError file={error} reason={reason} /> : children}
-      <CardFoot source={source} asOf={error ? null : asOf} />
-    </section>
-  );
-}
-
-function FileError({ file, reason }) {
+function Head() {
   const { t } = useI18n();
   return (
-    <div className="state compact" role="alert">
-      <div>
-        {t('fileError', { file })}
-        {reason && <div className="mono muted" style={{ marginTop: 4 }}>{reason}</div>}
-      </div>
+    <div className="page-head">
+      <h1>{t('watchTitle')}</h1>
+      <p>{t('watchSub')}</p>
     </div>
   );
 }
 
-function Quiet({ children }) {
-  return <p className="quiet-state"><CircleCheck size={15} aria-hidden />{children}</p>;
-}
-
-function Alert({ children }) {
-  return <p className="alert-inline" role="alert"><AlertTriangle size={13} aria-hidden style={{ flex: 'none', marginTop: 1 }} />{children}</p>;
-}
-
-/** The first file the block depends on that failed, so the block blanks instead of guessing. */
-function firstError(errors, fileError, deps) {
-  if (fileError) return { error: FILE, reason: fileError };
-  const failed = deps.find((d) => errors[d.replace(/\.(csv|json)$/, '')]);
-  return failed ? { error: failed, reason: null } : {};
-}
-
-function WeekSelector({ briefs, idx }) {
+function WeekBar({ briefs, brief, idx }) {
   const { t } = useI18n();
   const older = briefs[idx + 1];
   const newer = briefs[idx - 1];
+  const go = (w) => { window.location.hash = `#/watch/${w}`; };
   return (
-    <div className="filterbar">
-      <div className="filter">
-        <label className="filter-label" htmlFor="week-select">{t('week')}</label>
-        <button type="button" className="icon-btn" disabled={!older} onClick={() => goToWeek(older.week)} aria-label={t('prevWeek')}>
-          <ChevronLeft size={14} aria-hidden />
-        </button>
-        <select id="week-select" className="select" value={briefs[idx].week} onChange={(e) => goToWeek(e.target.value)}>
-          {briefs.map((b) => (
-            <option key={b.week} value={b.week}>
-              {b.week} · {b.period_start} – {b.period_end}{b.status === 'draft' ? ` · ${t('draft')}` : ''}
-            </option>
-          ))}
+    <div className="filterbar" id={brief.week}>
+      <button type="button" className="icon-btn" disabled={!older} onClick={() => go(older.week)} aria-label={t('prevWeek')}><ChevronLeft size={14} aria-hidden /> {t('prevWeek')}</button>
+      <label className="filter">
+        <span className="filter-label">{t('week')}</span>
+        <select className="select" value={brief.week} onChange={(e) => go(e.target.value)} aria-label={t('selectWeek')}>
+          {briefs.map((b) => <option key={b.week} value={b.week}>{b.week}{b.status === 'draft' ? ` · ${t('draft')}` : ''}</option>)}
         </select>
-        <button type="button" className="icon-btn" disabled={!newer} onClick={() => goToWeek(newer.week)} aria-label={t('nextWeek')}>
-          <ChevronRight size={14} aria-hidden />
-        </button>
-      </div>
+      </label>
+      <button type="button" className="icon-btn" disabled={!newer} onClick={() => go(newer.week)} aria-label={t('nextWeek')}>{t('nextWeek')} <ChevronRight size={14} aria-hidden /></button>
+      <span className="filter-hint tnum">{t('period', { from: brief.period_start, to: brief.period_end })} · {t('runDate')} {brief.run_date}</span>
+      <span className="topbar-spacer" />
+      {brief.status === 'draft'
+        ? <span className="tag draft">{t('draftBrief')}</span>
+        : <span className="tag">{t('approved')} · {t('approvedBy')}: {brief.approved_by ?? '—'}</span>}
     </div>
   );
 }
 
-function Headline({ brief, error }) {
-  const { t, pickLabel, detail } = useI18n();
-  const { isSample } = useDash();
-  if (error) {
-    return <Panel id="watch-headline" title={t('headline')} source={FILE} error={FILE} reason={error} />;
-  }
-  // A null headline means "not yet approved at H4": show a placeholder, never generated text.
-  const text = pickLabel(brief, 'headline');
+function BriefHeadline({ brief }) {
+  const { t, pick } = useI18n();
+  const sentence = pick(brief, 'headline');
   return (
-    <section className="card headline-card" aria-labelledby="watch-headline">
-      <div className="headline-top">
-        <span className="eyebrow">{t('headline')} · {brief.week}</span>
-        {brief.status === 'draft' && <span className="tag draft">{t('draft')}</span>}
-        {isSample && <span className="tag estimate">{t('sample')}</span>}
-      </div>
-      <h2 id="watch-headline" className={text ? undefined : 'pending'}>{text ?? t('headlinePlaceholder')}</h2>
-      <div className="headline-meta">
-        <div><span>{t('period')}</span><span className="tnum">{brief.period_start} – {brief.period_end}</span></div>
-        <div><span>{t('runDate')}</span><span className="tnum">{brief.run_date}</span></div>
-        <div><span>{t('status')}</span><span>{t(brief.status)}{brief.approved_by ? ` · ${brief.approved_by}` : ''}</span></div>
-      </div>
-      <p className="note">{t('source')}: {detail ? FILE : plainSource(FILE, t)} · {t('headlineSource')} · {t('asOf')}: <span className="tnum">{brief.run_date}</span></p>
+    <section className="card headline-card" aria-labelledby="week-headline">
+      <span className="eyebrow">{t('headline')} · <span className="tnum">{brief.week}</span></span>
+      {sentence ? <h2 id="week-headline">{sentence}</h2> : <h2 id="week-headline" className="pending">{t('headlinePending')}</h2>}
     </section>
   );
 }
 
-function Moves({ brief, error: fileError }) {
-  const { t, pickLabel, detail } = useI18n();
-  const { data, errors } = useDash();
-  const { error, reason } = firstError(errors, fileError, ['events.json']);
-  const evById = new Map((data.events ?? []).map((e) => [e.event_id, e]));
-
-  return (
-    <Panel id="watch-moves" title={t('movesTitle')} sub={t('movesSub')} source={`${FILE} · events.json · action_response.json`}
-      asOf={brief?.period_end} error={error} reason={reason}>
-      {brief?.moves.length === 0 ? <Quiet>{t('noMoves')}</Quiet> : (
-        <ul className="watch-list">
-          {brief?.moves.map((m) => {
-            const ev = evById.get(m.event_id);
-            const outside = ev && (ev.date < brief.period_start || ev.date > brief.period_end);
-            return (
-              <li key={m.event_id}>
-                <span className="watch-date tnum">{ev?.date ?? '—'}</span>
-                <div className="watch-body">
-                  <span className="watch-title">
-                    {m.actor}{m.platform && m.platform !== m.actor ? ` · ${m.platform}` : ''}{ev ? ` · ${pickLabel(ev)}` : ''}
-                    {detail && <span className="tag mono" style={{ marginLeft: 6 }}>{m.event_id}</span>}
-                  </span>
-                  {ev && <span className="muted" style={{ fontSize: 12 }}>{t(`at_${ev.action_type}`)}</span>}
-                  <div className="action-meta" style={{ alignItems: 'center' }}>
-                    {detail && <span className="muted" style={{ fontSize: 12 }}>{t('criteria')}:</span>}
-                    {detail && m.criteria.map((c) => <span key={c} className="tag mono">{c}</span>)}
-                    <span className="muted" style={{ fontSize: 12, marginLeft: detail ? 6 : 0 }}>{t('signal')}:</span>
-                    <VerdictBadge verdict={m.relation_signal} />
-                  </div>
-                  {!ev && <Alert>{t('eventMissing', { id: m.event_id })}</Alert>}
-                  {outside && <Alert>{t('eventOutside', { id: m.event_id })}</Alert>}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
-function VerdictStatus({ brief, error: fileError }) {
-  const { t, detail } = useI18n();
-  const { data, errors } = useDash();
-  const { error, reason } = firstError(errors, fileError, ['decision_scores.json']);
-  const shift = useMemo(() => {
-    if (!brief || !data.decision_scores) return [];
-    return verdictShift(data.decision_scores, { from: brief.period_start, to: brief.period_end });
-  }, [brief, data.decision_scores]);
-  const byPlatform = new Map(shift.map((p) => [p.platform, p]));
-  const platforms = [...PLATFORM_ORDER, ...shift.map((p) => p.platform).filter((p) => !PLATFORM_ORDER.includes(p))];
-
-  const computed = verdictChanges(shift);
-  const key = (v) => `${v.platform} ${v.verdict_from} → ${v.verdict_to} (${fmt.signed(v.n_from)} → ${fmt.signed(v.n_to)})`;
-  const diff = brief ? diffRecords(brief.verdict_changes, computed, key) : { missing: [], extra: [] };
-  const asOf = shift.map((p) => p.current.scored_date).sort().at(-1);
-
-  return (
-    <Panel id="watch-verdicts" title={t('verdictStatus')} sub={t('verdictStatusSub')} source={`decision_scores.json · H3 · ${FILE}`}
-      asOf={asOf} error={error} reason={reason}>
-      <ul className="watch-list">
-        {platforms.map((name) => {
-          const p = byPlatform.get(name);
-          return (
-            <li key={name} className="verdict-row">
-              <span className="platform-name">{name}</span>
-              {p ? (
-                <>
-                  <VerdictBadge verdict={p.current.verdict} />
-                  <span className="tnum" style={{ fontWeight: 600 }}>{detail ? 'N' : t('netScore')} {fmt.signed(p.current.n)}</span>
-                  <span className="verdict-change">
-                    {p.changed
-                      ? <span className="flag-inline"><Flag size={12} aria-hidden /> {t('changed')}: {t(p.before.verdict)} → {t(p.current.verdict)} ({fmt.signed(p.before.n)} → {fmt.signed(p.current.n)})</span>
-                      : <span className="muted">{t('unchanged')}</span>}
-                  </span>
-                  {p.mismatch && <Alert>{t('integrity')}</Alert>}
-                </>
-              ) : <span className="muted verdict-change">{t('noRound')}</span>}
-            </li>
-          );
-        })}
-      </ul>
-      {(diff.missing.length > 0 || diff.extra.length > 0) && (
-        <Alert>{t('verdictMismatch', { computed: computed.map(key).join('; ') || t('none'), stored: brief.verdict_changes.map(key).join('; ') || t('none') })}</Alert>
-      )}
-    </Panel>
-  );
-}
-
-function TriggersFired({ brief, error: fileError }) {
-  const { t, detail } = useI18n();
-  const { data } = useDash();
-  const results = useMemo(
-    () => (brief ? evaluateTriggers(data, brief.run_date, { from: brief.period_start, to: brief.period_end }) : []),
-    [brief, data],
-  );
-  // Only triggers the rule check could evaluate this week are compared; the rest are listed as not re-checked.
-  const checkable = new Set(results.filter((r) => r.status === 'fired' || r.status === 'clear').map((r) => r.id));
-  const notChecked = results.filter((r) => !checkable.has(r.id));
-  const computed = firedTriggers(results);
-  const stored = brief?.triggers_fired ?? [];
-  const key = (x) => `${x.trigger}|${x.platform ?? ''}`;
-  const compared = stored.filter((x) => checkable.has(x.trigger));
-  const diff = diffRecords(compared, computed, key);
-  const label = (x) => `${t(`trig_${x.trigger}`)}${x.platform ? ` · ${x.platform}` : ''}`;
-  const scope = (x) => x.platform ?? (x.trigger === 'rules' ? t('allPlatforms') : null);
-
-  return (
-    <Panel id="watch-triggers" title={t('triggersFired')} sub={t('triggersFiredSub')} source={`${FILE} · PRD §5.6`}
-      asOf={brief?.run_date} error={fileError && FILE} reason={fileError}>
-      {stored.length === 0 ? <Quiet>{t('noTriggers')}</Quiet> : (
-        <ul className="trigger-list">
-          {stored.map((x, i) => (
-            <li key={`${key(x)}-${i}`}>
-              <span className="trigger-icon fired"><CircleAlert size={15} aria-hidden /></span>
-              <div className="trigger-body">
-                <div className="trigger-title">
-                  {t(`trig_${x.trigger}`)}
-                  {scope(x) && <span className="tag">{scope(x)}</span>}
-                  <span className="status-text fired">{t('fired')}</span>
-                </div>
-                {detail && x.detail && <div className="trigger-detail mono">{x.detail}</div>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {(diff.missing.length > 0 || diff.extra.length > 0) && (
-        <Alert>{t('triggerMismatch', { computed: computed.map(label).join('; ') || t('none'), stored: compared.map(label).join('; ') || t('none') })}</Alert>
-      )}
-      {detail && notChecked.length > 0 && (
-        <p className="muted" style={{ fontSize: 12 }}>
-          {t('notChecked', { list: notChecked.map((r) => `${t(`trig_${r.id}`)} (${r.status === 'annual' ? t('annualNote') : t('unavailable')})`).join('; ') })}
-        </p>
-      )}
-    </Panel>
-  );
-}
-
-function Responses({ brief, error: fileError }) {
-  const { t, pickLabel, detail } = useI18n();
-  const { data, errors } = useDash();
-  const { error, reason } = firstError(errors, fileError, ['recommendations.json']);
-  const recs = data.recommendations ?? [];
-  const recById = new Map(recs.map((r) => [r.rec_id, r]));
-  // Cards the executive brief shows (approved, top three per horizon) are the ones a link can land on.
-  const onBrief = new Set(Object.values(topActionsByHorizon(recs)).flat().map((r) => r.rec_id));
-  const evById = new Map((data.events ?? []).map((e) => [e.event_id, e]));
-  const groups = RESPONSE_ORDER.map((resp) => [resp, (brief?.moves ?? []).filter((m) => m.response === resp)]).filter(([, ms]) => ms.length);
-
-  return (
-    <Panel id="watch-responses" title={t('responsesTitle')} sub={t('responsesSub')} source={`${FILE} · recommendations.json`}
-      asOf={brief?.run_date} error={error} reason={reason}>
-      {groups.length === 0 ? <Quiet>{t('noResponses')}</Quiet> : groups.map(([resp, ms]) => (
-        <div className="response-group" key={resp}>
-          <h4>{t(`resp_${resp}`)}</h4>
-          {ms.map((m) => {
-            const ev = evById.get(m.event_id);
-            return (
-              <div className="response-item" key={m.event_id}>
-                <span className="muted" style={{ fontSize: 12 }}>
-                  {m.actor}{ev ? ` · ${pickLabel(ev)}` : ''} {detail && <span className="mono">{m.event_id}</span>}
-                </span>
-                {m.rec_ids.length === 0 && <span className="muted" style={{ fontSize: 12 }}>{t('noCard')}</span>}
-                {m.rec_ids.map((id) => {
-                  const r = recById.get(id);
-                  if (!r) return <Alert key={id}>{t('recMissing', { id })}</Alert>;
-                  return (
-                    <article className="action-card" data-verdict={r.verdict} key={id}>
-                      <div className="action-meta">
-                        {detail && <span className="tag mono">{r.rec_id}</span>}
-                        <span className="tag">{r.platform}</span>
-                        {detail && <span className="tag">{t('lever')}: {t(`lever_${r.lever}`)}</span>}
-                        {r.status !== 'approved' && <span className="tag draft">{t('draft')}</span>}
-                      </div>
-                      <p className="action-text">{r.action}</p>
-                      {onBrief.has(id)
-                        ? <a className="card-link" href={`#/brief/rec-${id}`}>{t('openCard')} <ArrowRight size={12} aria-hidden /></a>
-                        : <span className="muted" style={{ fontSize: 12 }}>{t('cardNotOnBrief')}</span>}
-                    </article>
-                  );
-                })}
-              </div>
-            );
-          })}
-        </div>
-      ))}
-    </Panel>
-  );
-}
-
-function EmiContext({ brief, error }) {
+function Moves({ brief }) {
   const { t } = useI18n();
-  const e = brief?.emi_context;
-  const pct = (v) => (v == null ? '—' : `${fmt.signed(v, 2)}%`);
+  const { data, errors } = useDash();
+  const events = new Map((data.events ?? []).map((e) => [e.event_id, e]));
+  const recs = new Map((data.recommendations ?? []).map((r) => [r.rec_id, r]));
+  const answered = responsesTo(data.events);
+  const board = verdictBoard(data.verdicts ?? []);
+
   return (
-    <Panel id="watch-emi" title={t('parentContext')} sub={t('contextOnly')} source={`TWSE · emi_stock_daily.csv · ${FILE}`}
-      asOf={brief?.period_end} error={error && FILE} reason={error}>
-      <div>
-        <div className="stat-tile"><span className="stat-label">{t('weekEmi')}</span><span className="stat-value">{pct(e?.week_return_pct)}</span></div>
-        <div className="stat-tile"><span className="stat-label">{t('weekTaiex')}</span><span className="stat-value">{pct(e?.taiex_return_pct)}</span></div>
-        <div className="stat-tile"><span className="stat-label">{t('weekExcess')}</span><span className="stat-value">{pct(e?.excess_return_pct)}</span></div>
-      </div>
-    </Panel>
+    <section className="card" aria-labelledby="sec-moves">
+      <header className="card-head">
+        <div className="card-head-text">
+          <h3 id="sec-moves">{t('movesTitle')}</h3>
+          <p className="q">{t('movesSub')}</p>
+        </div>
+      </header>
+      {errors.events && <FileError file="events.json" />}
+      {brief.moves.length === 0 ? (
+        <p className="quiet-state"><Leaf size={16} aria-hidden /> {t('quietWeek')}</p>
+      ) : (
+        <ul className="move-list">
+          {brief.moves.map((m) => {
+            const e = events.get(m.event_id);
+            if (!e) return <li key={m.event_id}><Alert>{t('unknownEvent', { id: m.event_id })}</Alert></li>;
+            return (
+              <MoveRow key={m.event_id} e={e} responses={answered.get(e.event_id) ?? []}>
+                <div className="response-line">
+                  <ResponseChip value={m.response} />
+                  <span className="muted small">{t(`respm_${m.response}`)}</span>
+                </div>
+                {data.verdicts && breaksResponseRule(e, m.response, data.verdicts) && <Alert>{t('ruleBreach')}</Alert>}
+                {m.rec_ids.length > 0 && (
+                  <div className="linked-cards">
+                    <span className="subhead">{t('linkedCards')}</span>
+                    {m.rec_ids.map((id) => (recs.has(id)
+                      ? <ActionCard key={id} r={recs.get(id)} compact issues={cardIssues(recs.get(id), board)} />
+                      : <Alert key={id}>{t('unknownCard', { id })}</Alert>))}
+                  </div>
+                )}
+              </MoveRow>
+            );
+          })}
+        </ul>
+      )}
+      <CardFoot source="watch_briefs.json · events.json · recommendations.json" asOf={brief.period_end} />
+    </section>
   );
 }
 
-function WatchNext({ brief, error }) {
-  const { t, pickLabel } = useI18n();
+const changeKey = (c) => `${c.player} · ${c.rating}: ${c.from} → ${c.to}`;
+
+function VerdictStatus({ brief }) {
+  const { t, actor } = useI18n();
+  const { data, errors } = useDash();
+  const win = { from: brief.period_start, to: brief.period_end };
+  const board = useMemo(() => verdictBoard(data.verdicts ?? [], brief.period_end), [data.verdicts, brief.period_end]);
+  const computed = useMemo(() => (data.verdicts && data.outlets ? ratingChanges(data.verdicts, data.outlets, win) : null), [data.verdicts, data.outlets, win.from, win.to]);
+  const diff = computed && diffRecords(brief.rating_changes, computed, changeKey);
+  const changedPlayers = new Set(brief.rating_changes.map((c) => c.player));
+
   return (
-    <Panel id="watch-next" title={t('watchNext')} sub={t('watchNextSub')} source={`${FILE} · events.json`}
-      asOf={brief?.run_date} error={error && FILE} reason={error}>
-      {brief?.watch_next.length === 0 ? <Quiet>{t('nothingScheduled')}</Quiet> : (
-        <ul className="watch-list">
-          {brief?.watch_next.map((w, i) => (
-            <li key={`${w.date}-${i}`}>
-              <span className="watch-date tnum">{w.date}</span>
-              <div className="watch-body"><span className="watch-title">{pickLabel(w)}</span></div>
+    <section className="card" aria-labelledby="sec-vstatus">
+      <header className="card-head">
+        <div className="card-head-text">
+          <h3 id="sec-vstatus">{t('verdictStatus')}</h3>
+          <p className="q">{t('verdictStatusSub')}</p>
+        </div>
+      </header>
+      {errors.verdicts ? <FileError file="verdicts.json" /> : (
+        <ul className="vstatus-list">
+          {board.map((p) => (
+            <li key={p.platform} className={changedPlayers.has(p.platform) ? 'changed' : ''}>
+              <div className="vstatus-top"><span className="platform-name">{p.platform}</span><VerdictBadge verdict={p.current.verdict} size="sm" /></div>
+              <div className="rating-pair inline">
+                <Rating label={t('cooperation_value')} value={p.current.cooperation_value} />
+                <Rating label={t('competition_pressure')} value={p.current.competition_pressure} />
+              </div>
             </li>
           ))}
         </ul>
       )}
-    </Panel>
+      <h4 className="subhead">{t('ratingChanges')}</h4>
+      {brief.rating_changes.length === 0
+        ? <p className="muted small">{t('noRatingChange')}</p>
+        : (
+          <ul className="change-list">
+            {brief.rating_changes.map((c) => (
+              <li key={changeKey(c)}>
+                <strong>{actor(c.player)}</strong> · {t(c.rating)}: <Rating value={c.from} /> <ArrowRight size={12} aria-hidden /> <Rating value={c.to} />
+              </li>
+            ))}
+          </ul>
+        )}
+      {diff && (diff.missing.length > 0 || diff.extra.length > 0) && (
+        <Alert>{t('changesMismatch', { missing: diff.missing.join('; ') || '—', extra: diff.extra.join('; ') || '—' })}</Alert>
+      )}
+    </section>
   );
 }
 
-function Archive({ briefs, current, error }) {
-  const { t, pickLabel } = useI18n();
+const trigKey = (r) => `${r.trigger} · ${r.player ?? 'all'} · ${r.detail}`;
+const TRIGGER_ICON = { fired: CircleAlert, clear: CircleCheck, unavailable: CircleDashed };
+
+function TriggersFired({ brief }) {
+  const { t, detail, actor } = useI18n();
+  const { data } = useDash();
+  const win = { from: brief.period_start, to: brief.period_end };
+  const results = useMemo(() => evaluateTriggers(data, win), [data, win.from, win.to]);
+  const diff = diffRecords(brief.triggers_fired, firedTriggers(results), trigKey);
+  const checkable = results.every((r) => r.status !== 'unavailable');
+
   return (
-    <Panel id="watch-archive" title={t('archive')} sub={t('archiveSub')} source={FILE}
-      asOf={briefs[0]?.run_date} error={error && FILE} reason={error}>
-      <ul className="archive-list">
-        {briefs.map((b) => {
-          const headline = pickLabel(b, 'headline');
+    <section className="card" aria-labelledby="sec-tfired">
+      <header className="card-head">
+        <div className="card-head-text">
+          <h3 id="sec-tfired">{t('triggersFired')}</h3>
+          <p className="q">{t('triggersFiredSub')}</p>
+        </div>
+      </header>
+      <ul className="trigger-list">
+        {results.map((r) => {
+          const stored = brief.triggers_fired.filter((s) => s.trigger === r.id);
+          const status = r.status === 'unavailable' ? 'unavailable' : stored.length ? 'fired' : 'clear';
+          const Icon = TRIGGER_ICON[status];
           return (
-            <li key={b.week}>
-              <a href={`#/watch/${b.week}`} aria-current={b.week === current ? 'true' : undefined}>
-                <span className="mono" style={{ fontWeight: 600 }}>{b.week}</span>
-                <span className="tnum muted" style={{ fontSize: 12 }}>{b.period_start} – {b.period_end}</span>
-                <span className={headline ? 'archive-headline' : 'archive-headline muted'}>{headline ?? t('headlinePlaceholder')}</span>
-                <span className="action-meta" style={{ alignItems: 'center' }}>
-                  {b.status === 'draft' && <span className="tag draft">{t('draft')}</span>}
-                  {b.verdict_changes.length > 0 && <span className="flag-inline"><Flag size={12} aria-hidden /> {t('verdictChanged')}</span>}
-                  <span className="muted" style={{ fontSize: 12 }}>{t('movesCount', { n: b.moves.length })}</span>
-                </span>
-              </a>
+            <li key={r.id}>
+              <span className={`trigger-icon ${status}`}><Icon size={15} aria-hidden /></span>
+              <div className="trigger-body">
+                <div className="trigger-title">{t(`trig_${r.id}`)} <span className={`status-text ${status}`}>{t(status)}</span></div>
+                {stored.length > 0 ? (
+                  <div className="action-meta" style={{ marginTop: 4 }}>
+                    {stored.map((s) => <span key={trigKey(s)} className="tag">{s.player ? actor(s.player) : t('allPlayers')}{detail && s.detail ? ` · ${s.detail}` : ''}</span>)}
+                  </div>
+                ) : <div className="trigger-rule">{t(`trig_${r.id}_rule`)}</div>}
+              </div>
             </li>
           );
         })}
       </ul>
-    </Panel>
+      {checkable && (diff.missing.length > 0 || diff.extra.length > 0) && (
+        <Alert>{t('triggersMismatch', { missing: diff.missing.join('; ') || '—', extra: diff.extra.join('; ') || '—' })}</Alert>
+      )}
+    </section>
+  );
+}
+
+function EmiContext({ brief }) {
+  const { t } = useI18n();
+  const { data } = useDash();
+  const e = brief.emi_context;
+  const computed = data.emi_stock_daily ? emiWeek(data.emi_stock_daily, { from: brief.period_start, to: brief.period_end }) : null;
+  const mismatch = computed && (computed.week_close !== e.week_close || computed.week_change_pct !== e.week_change_pct);
+  return (
+    <section className="card" aria-labelledby="sec-emiw">
+      <header className="card-head">
+        <div className="card-head-text">
+          <h3 id="sec-emiw">{t('emiWeekTitle')}</h3>
+          <p className="q">{t('emiWeekSub')}</p>
+        </div>
+      </header>
+      <div className="stat-value">
+        {e.week_close != null ? `NT$${fmt.num(e.week_close, 2)}` : '—'}
+        {e.week_change_pct != null && (
+          <span className="stat-delta">{fmt.signedPct(e.week_change_pct)} {t('weekChange')}</span>
+        )}
+      </div>
+      {mismatch && <Alert>{t('emiMismatch', { close: fmt.num(computed.week_close, 2), chg: fmt.signedPct(computed.week_change_pct) })}</Alert>}
+      <CardFoot source="watch_briefs.json · emi_stock_daily.csv" contextOnly />
+    </section>
+  );
+}
+
+function WatchNext({ brief }) {
+  const { t, pick } = useI18n();
+  return (
+    <section className="card" aria-labelledby="sec-wnext">
+      <header className="card-head"><div className="card-head-text"><h3 id="sec-wnext">{t('watchNext')}</h3></div></header>
+      {brief.watch_next.length === 0 ? <p className="muted small">{t('nothingScheduled')}</p> : (
+        <ul className="next-list">
+          {brief.watch_next.map((w) => (
+            <li key={`${w.date}-${w.label_en}`}><span className="tnum muted">{w.date}</span><span>{pick(w, 'label')}</span></li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Archive({ briefs, current }) {
+  const { t, pick } = useI18n();
+  return (
+    <section className="card" aria-labelledby="sec-archive">
+      <header className="card-head">
+        <div className="card-head-text">
+          <h3 id="sec-archive">{t('archive')}</h3>
+          <p className="q">{t('archiveSub')}</p>
+        </div>
+      </header>
+      <ul className="archive-list">
+        {briefs.map((b) => (
+          <li key={b.week}>
+            <a href={`#/watch/${b.week}`} aria-current={b.week === current ? 'page' : undefined}>
+              <span className="tnum" style={{ fontWeight: 600 }}>{b.week}</span>
+              <span className="tnum muted small">{t('period', { from: b.period_start, to: b.period_end })}</span>
+              <span className="archive-headline">{pick(b, 'headline') ?? <em className="muted">{t('headlinePending')}</em>}</span>
+              <span className="action-meta">
+                {b.status === 'draft' && <span className="tag draft">{t('draft')}</span>}
+                <span className="tag">{b.moves.length} · {t('movesTitle')}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

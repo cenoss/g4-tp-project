@@ -1,0 +1,64 @@
+import { CornerDownRight, Target, User } from 'lucide-react';
+import { useI18n } from '../lib/i18n.jsx';
+import { Alert, Ids, PriorityChip, SignalTag, VerdictBadge } from './ui.jsx';
+
+/** §5.5 action card: player, posture, action, priority, owner role, horizon, goal; revisit trigger in Detail. */
+export function ActionCard({ r, issues = [], compact = false, id }) {
+  const { t, pick, detail, actor } = useI18n();
+  return (
+    <article className={`action-card ${compact ? 'compact' : ''}`} id={id} data-verdict={r.verdict ?? 'none'}>
+      <div className="action-meta">
+        <span className="tag strong">{r.player === 'all' ? t('allPlayers') : actor(r.player)}</span>
+        {r.verdict && <VerdictBadge verdict={r.verdict} size="sm" />}
+        <PriorityChip value={r.priority} />
+        {r.status === 'draft' && <span className="tag draft">{t('draft')}</span>}
+        {detail && <span className="tag mono">{r.rec_id}</span>}
+      </div>
+      <p className="action-text">{pick(r, 'action')}</p>
+      {!compact && <p className="action-why">{pick(r, 'rationale')}</p>}
+      <dl className="action-facts">
+        <div><dt><Target size={12} aria-hidden /> {t('goal')}</dt><dd>{pick(r, 'goal')}</dd></div>
+        <div><dt><User size={12} aria-hidden /> {t('owner')}</dt><dd>{pick(r, 'owner_role')}{compact ? ` · ${t(r.horizon)}` : ''}</dd></div>
+        {detail && (
+          <div><dt>{t('lever')}</dt><dd>{t(`lever_${r.lever}`)} · {t('impact')} {t(`r_${r.impact}`)} · {t('feasibility')} {t(`r_${r.feasibility}`)} · {t('revisit')}: <span className="mono">{r.revisit_trigger}</span></dd></div>
+        )}
+      </dl>
+      <Ids ids={r.evidence_ids} />
+      {issues.map((code) => <Alert key={code}>{t(`issue_${code}`)}</Alert>)}
+    </article>
+  );
+}
+
+/** One verified move: date, actor → target, summary, signal and relevance; the responses it drew. */
+export function MoveRow({ e, responses = [], children }) {
+  const { t, pick, detail, actor } = useI18n();
+  return (
+    <li className="move-row">
+      <span className="move-date tnum">{e.event_date}</span>
+      <div className="move-body">
+        <div className="move-title">
+          <span className="move-actor">{actor(e.actor)}</span>
+          {e.target && e.target !== 'market' && <span className="muted"> → {actor(e.target)}</span>}
+          {detail && <span className="tag mono">{e.event_id}</span>}
+        </div>
+        <p className="move-summary">{pick(e, 'summary')}</p>
+        <div className="action-meta">
+          <SignalTag value={e.signal} />
+          <span className="tag">{t(`at_${e.action_type}`)}</span>
+          <span className={`tag rel-${e.relevance}`}>{t(`rel_${e.relevance}`)}</span>
+        </div>
+        {(responses.length > 0 || e.responds_to) && (
+          <div className="move-links">
+            {e.responds_to && detail && <span className="muted"><CornerDownRight size={12} aria-hidden /> {t('answers', { id: e.responds_to })}</span>}
+            {responses.map((r) => (
+              <span key={r.event_id} className="resp-link">
+                <CornerDownRight size={12} aria-hidden /> {t('respondedIn', { who: actor(r.actor), n: r.lag_days })}
+              </span>
+            ))}
+          </div>
+        )}
+        {children}
+      </div>
+    </li>
+  );
+}

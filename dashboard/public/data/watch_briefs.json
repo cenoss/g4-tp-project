@@ -1,212 +1,227 @@
 [
   {
-    "week": "2026-W43",
-    "period_start": "2026-10-19",
-    "period_end": "2026-10-25",
-    "run_date": "2026-10-26",
-    "headline_en": "The bargaining bill moves to committee review and Google widens AI Overviews on breaking news. Rules-lever cards are reopened.",
-    "headline_zh": "新聞議價法草案進入委員會審查，Google 擴大即時新聞 AI 摘要；規則槓桿行動卡重新檢視。",
+    "week": "2026-W45",
+    "period_start": "2026-11-02",
+    "period_end": "2026-11-08",
+    "run_date": "2026-11-09",
+    "headline_en": "Google’s news fund now favours AI licensing, and the bargaining bill passed first reading.",
+    "headline_zh": "Google 新聞基金轉向 AI 授權，媒體議價法草案初審通過。",
     "moves": [
       {
-        "event_id": "EV-20261020-017",
-        "actor": "Government",
-        "platform": null,
-        "criteria": [
-          "S5"
-        ],
-        "relation_signal": "rival",
+        "event_id": "EV-20261103-001",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-002"
+        ]
+      },
+      {
+        "event_id": "EV-20261105-001",
         "response": "respond_selectively",
         "rec_ids": [
           "REC-006"
         ]
       },
       {
-        "event_id": "EV-20261022-018",
-        "actor": "Google",
-        "platform": "Google",
-        "criteria": [
-          "S1",
-          "S3"
-        ],
-        "relation_signal": "rival",
+        "event_id": "EV-20261106-001",
         "response": "cooperate_adapt",
-        "rec_ids": [
-          "REC-001",
-          "REC-005"
-        ]
-      }
-    ],
-    "triggers_fired": [
-      {
-        "trigger": "rules",
-        "platform": null,
-        "detail": "EV-20261020-017"
-      }
-    ],
-    "verdict_changes": [],
-    "emi_context": {
-      "week_return_pct": 1.13,
-      "taiex_return_pct": -1.68,
-      "excess_return_pct": 2.81
-    },
-    "watch_next": [
-      {
-        "date": "2026-10-28",
-        "label_en": "Legislative Yuan committee hearing on the bargaining bill",
-        "label_zh": "立法院委員會就議價法草案舉行公聽會"
-      }
-    ],
-    "status": "approved",
-    "approved_by": "Review pair"
-  },
-  {
-    "week": "2026-W44",
-    "period_start": "2026-10-26",
-    "period_end": "2026-11-01",
-    "run_date": "2026-11-02",
-    "headline_en": "No change. No platform or rival move met the filters this week.",
-    "headline_zh": "無變化：本週沒有符合篩選條件的平台或對手動態。",
-    "moves": [],
-    "triggers_fired": [],
-    "verdict_changes": [],
-    "emi_context": {
-      "week_return_pct": -2.5,
-      "taiex_return_pct": -1.15,
-      "excess_return_pct": -1.35
-    },
-    "watch_next": [
-      {
-        "date": "2026-11-04",
-        "label_en": "LINE TODAY briefing for content partners",
-        "label_zh": "LINE TODAY 內容夥伴說明會"
-      }
-    ],
-    "status": "approved",
-    "approved_by": "Review pair"
-  },
-  {
-    "week": "2026-W45",
-    "period_start": "2026-11-02",
-    "period_end": "2026-11-08",
-    "run_date": "2026-11-09",
-    "headline_en": "NOWnews undercuts video ad bundles. Respond fast with a combined YouTube and on-site video package.",
-    "headline_zh": "今日新聞以低價影音廣告組合搶客；建議以 YouTube 與站內影音合併方案快速回應。",
-    "moves": [
-      {
-        "event_id": "EV-20261103-019",
-        "actor": "NOWnews",
-        "platform": null,
-        "criteria": [
-          "S1"
-        ],
-        "relation_signal": "rival",
-        "response": "respond_fast",
         "rec_ids": [
           "REC-004"
         ]
-      },
-      {
-        "event_id": "EV-20261105-020",
-        "actor": "LINE",
-        "platform": "LINE",
-        "criteria": [
-          "S2",
-          "S4"
-        ],
-        "relation_signal": "partner",
-        "response": "monitor",
-        "rec_ids": []
       }
     ],
-    "triggers_fired": [],
-    "verdict_changes": [],
+    "rating_changes": [],
+    "triggers_fired": [
+      {
+        "trigger": "platform_move",
+        "player": "Google",
+        "detail": "EV-20261103-001"
+      },
+      {
+        "trigger": "rival_move",
+        "player": "SETN",
+        "detail": "EV-20261105-001"
+      },
+      {
+        "trigger": "rules",
+        "player": null,
+        "detail": "EV-20261106-001"
+      }
+    ],
     "emi_context": {
-      "week_return_pct": -2.75,
-      "taiex_return_pct": 3.56,
-      "excess_return_pct": -6.31
+      "week_close": 26.04,
+      "week_change_pct": 0.93
     },
     "watch_next": [
       {
-        "date": "2026-11-11",
-        "label_en": "YouTube Taiwan news partner briefing",
-        "label_zh": "YouTube 台灣新聞夥伴說明會"
-      },
-      {
-        "date": "2026-11-14",
-        "label_en": "Quarterly re-scoring of all four platforms",
-        "label_zh": "四大平台季度重新評分"
+        "date": "2026-11-12",
+        "label_en": "Meta publisher briefing on feed ranking",
+        "label_zh": "Meta 動態排序媒體說明會"
       }
     ],
     "status": "approved",
-    "approved_by": "Review pair"
+    "approved_by": "Member B"
   },
   {
     "week": "2026-W46",
     "period_start": "2026-11-09",
     "period_end": "2026-11-15",
     "run_date": "2026-11-16",
+    "headline_en": "Meta is now rated a rival after cutting news link reach; move Facebook readers to owned channels.",
+    "headline_zh": "Meta 降低新聞連結觸及，已轉為對手；將臉書讀者導回自有通路。",
+    "moves": [
+      {
+        "event_id": "EV-20261110-001",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-005",
+          "REC-010"
+        ]
+      },
+      {
+        "event_id": "EV-20261111-001",
+        "response": "monitor",
+        "rec_ids": []
+      },
+      {
+        "event_id": "EV-20261113-001",
+        "response": "respond_fast",
+        "rec_ids": [
+          "REC-007"
+        ]
+      }
+    ],
+    "rating_changes": [
+      {
+        "player": "Meta",
+        "rating": "cooperation_value",
+        "from": "moderate",
+        "to": "low"
+      },
+      {
+        "player": "NOWnews",
+        "rating": "response_likelihood",
+        "from": "low",
+        "to": "moderate"
+      }
+    ],
+    "triggers_fired": [
+      {
+        "trigger": "platform_move",
+        "player": "Meta",
+        "detail": "EV-20261110-001"
+      },
+      {
+        "trigger": "rival_move",
+        "player": "NOWnews",
+        "detail": "EV-20261113-001"
+      }
+    ],
+    "emi_context": {
+      "week_close": 26.78,
+      "week_change_pct": 2.84
+    },
+    "watch_next": [
+      {
+        "date": "2026-11-20",
+        "label_en": "Bargaining bill: second committee session",
+        "label_zh": "媒體議價法：委員會第二次審查"
+      }
+    ],
+    "status": "approved",
+    "approved_by": "Member B"
+  },
+  {
+    "week": "2026-W47",
+    "period_start": "2026-11-16",
+    "period_end": "2026-11-22",
+    "run_date": "2026-11-23",
+    "headline_en": "No change this week.",
+    "headline_zh": "本週無變化。",
+    "moves": [],
+    "rating_changes": [],
+    "triggers_fired": [],
+    "emi_context": {
+      "week_close": 26.32,
+      "week_change_pct": -1.72
+    },
+    "watch_next": [
+      {
+        "date": "2026-11-26",
+        "label_en": "Google Search Central event for news publishers",
+        "label_zh": "Google 搜尋中心新聞媒體活動"
+      }
+    ],
+    "status": "approved",
+    "approved_by": "Member B"
+  },
+  {
+    "week": "2026-W48",
+    "period_start": "2026-11-23",
+    "period_end": "2026-11-29",
+    "run_date": "2026-11-30",
     "headline_en": null,
     "headline_zh": null,
     "moves": [
       {
-        "event_id": "EV-20261111-021",
-        "actor": "Meta",
-        "platform": "Meta",
-        "criteria": [
-          "S3"
-        ],
-        "relation_signal": "rival",
-        "response": "respond_fast",
+        "event_id": "EV-20261124-001",
+        "response": "cooperate_adapt",
         "rec_ids": [
+          "REC-003",
           "REC-002"
         ]
       },
       {
-        "event_id": "EV-20261113-022",
-        "actor": "YouTube",
-        "platform": "YouTube",
-        "criteria": [
-          "S1",
-          "S2"
-        ],
-        "relation_signal": "partner",
+        "event_id": "EV-20261125-001",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-001"
+        ]
+      },
+      {
+        "event_id": "EV-20261127-001",
         "response": "respond_selectively",
         "rec_ids": [
           "REC-008"
         ]
       }
     ],
+    "rating_changes": [],
     "triggers_fired": [
       {
-        "trigger": "verdict",
-        "platform": "Google",
-        "detail": "Google: rival → mixed"
-      }
-    ],
-    "verdict_changes": [
+        "trigger": "platform_move",
+        "player": "Google",
+        "detail": "EV-20261124-001"
+      },
       {
-        "platform": "Google",
-        "verdict_from": "rival",
-        "verdict_to": "mixed",
-        "n_from": -2,
-        "n_to": -1
+        "trigger": "platform_move",
+        "player": "LINE",
+        "detail": "EV-20261125-001"
+      },
+      {
+        "trigger": "rival_move",
+        "player": "TVBS",
+        "detail": "EV-20261127-001"
+      },
+      {
+        "trigger": "new_data",
+        "player": null,
+        "detail": "FIG-0201, FIG-0202, FIG-0203, FIG-0204"
       }
     ],
     "emi_context": {
-      "week_return_pct": 2.32,
-      "taiex_return_pct": 0.11,
-      "excess_return_pct": 2.21
+      "week_close": 26.39,
+      "week_change_pct": 0.27
     },
     "watch_next": [
       {
-        "date": "2026-11-18",
-        "label_en": "Strategy pair re-reviews Google after the verdict change",
-        "label_zh": "判定變更後，策略小組重新檢視 Google"
+        "date": "2026-12-02",
+        "label_en": "LINE TODAY pilot terms due",
+        "label_zh": "LINE TODAY 試辦條款截止"
       },
       {
-        "date": "2026-11-20",
-        "label_en": "NCC consultation on platform news distribution closes",
-        "label_zh": "NCC 平台新聞分發規範諮詢截止"
+        "date": "2026-12-04",
+        "label_en": "Bargaining bill: third committee session",
+        "label_zh": "媒體議價法：委員會第三次審查"
       }
     ],
     "status": "draft",

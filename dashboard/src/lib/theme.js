@@ -20,7 +20,7 @@ export function useTheme() {
 const TOKEN_NAMES = [
   'surface', 'ink', 'ink-2', 'muted', 'grid', 'axis',
   'series-1', 'series-2', 'series-3', 'series-4', 'series-5',
-  'partner', 'mixed', 'rival', 'emphasis-muted',
+  'partner', 'both', 'rival', 'lowpri', 'emphasis-muted', 'brand-2', 'border', 'surface-2',
   'owned-1', 'owned-2', 'neutral-1', 'neutral-2', 'neutral-3',
 ];
 

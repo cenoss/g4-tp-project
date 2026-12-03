@@ -1,18 +1,16 @@
-import { useState } from 'react';
 import { useI18n } from '../lib/i18n.jsx';
-import { useDash } from '../lib/dash.js';
-import { C1IndexedPrice, C2Segments, C3AudienceTrust, C4AdShare } from '../charts/MarketCharts.jsx';
-import { C5Quadrant, C6TrafficMix } from '../charts/NetworkCharts.jsx';
-import { C7CompetitorMap, C8Timeline } from '../charts/CompetitiveCharts.jsx';
+import { V1VerdictGrid, V2CompetitorMatrix, V3Timeline, V4AllianceMap } from '../charts/FrameworkViews.jsx';
+import { C1UseTrust, C2TrafficMix, C3YouTube, C4EmiPrice } from '../charts/FigureCharts.jsx';
+import { HowVerdict } from './ExecutiveBrief.jsx';
 import { Disclaimer } from '../components/ui.jsx';
 
+/**
+ * PRD §4.5: four framework views and four charts, in the order the frameworks are used (§4.3):
+ * evaluate rivals, position, act. Sections: #/analytics/verdicts | rivals | timeline | alliances | figures,
+ * and each visual is also addressable by its ID (#/analytics/V1 … C4).
+ */
 export default function Analytics() {
   const { t } = useI18n();
-  const { data } = useDash();
-  const years = [...new Set([...(data.market_share ?? []), ...(data.network_effects ?? [])].map((r) => r.year))].sort();
-  const [range, setRange] = useState('r1y');
-  const [year, setYear] = useState(() => years.at(-1));
-
   return (
     <>
       <div className="page-head">
@@ -20,55 +18,34 @@ export default function Analytics() {
         <p>{t('analyticsSub')}</p>
       </div>
 
-      {/* One filter row above everything it scopes (dataviz interaction rule). */}
-      <div className="filterbar" role="group" aria-label={t('filters')}>
-        <div className="filter">
-          <span className="filter-label" id="f-range">{t('priceRange')}</span>
-          <div className="segmented" role="group" aria-labelledby="f-range">
-            {['r6m', 'r1y', 'rAll'].map((r) => (
-              <button key={r} type="button" aria-pressed={range === r} onClick={() => setRange(r)}>{t(r)}</button>
-            ))}
-          </div>
-        </div>
-        {years.length > 0 && (
-          <div className="filter">
-            <span className="filter-label" id="f-year">{t('snapshotYear')}</span>
-            <div className="segmented" role="group" aria-labelledby="f-year">
-              {years.map((y) => (
-                <button key={y} type="button" aria-pressed={year === y} onClick={() => setYear(y)}>{y}</button>
-              ))}
-            </div>
-            <span className="filter-hint">{t('snapshotHint')}</span>
-          </div>
-        )}
-      </div>
-
-      <section className="section" id="market" aria-labelledby="sec-market">
-        <div className="section-head">
-          <h2 id="sec-market">{t('secMarket')}</h2>
-          <p>{t('contextOnly')}</p>
-        </div>
-        <div className="grid grid-2">
-          <C1IndexedPrice range={range} />
-          <C2Segments />
-          <C3AudienceTrust year={year} />
-          <C4AdShare />
-        </div>
+      <section className="section" id="verdicts" aria-labelledby="sec-a-verdicts">
+        <div className="section-head"><h2 id="sec-a-verdicts">{t('secVerdicts')}</h2></div>
+        <V1VerdictGrid />
+        <HowVerdict />
       </section>
 
-      <section className="section" id="network" aria-labelledby="sec-network">
-        <div className="section-head"><h2 id="sec-network">{t('secNetwork')}</h2></div>
-        <div className="grid grid-2">
-          <C5Quadrant year={year} />
-          <C6TrafficMix />
-        </div>
+      <section className="section" id="rivals" aria-labelledby="sec-a-rivals">
+        <div className="section-head"><h2 id="sec-a-rivals">{t('secRivals')}</h2></div>
+        <V2CompetitorMatrix />
       </section>
 
-      <section className="section" id="competitive" aria-labelledby="sec-competitive">
-        <div className="section-head"><h2 id="sec-competitive">{t('secCompetitive')}</h2></div>
+      <section className="section" id="timeline" aria-labelledby="sec-a-timeline">
+        <div className="section-head"><h2 id="sec-a-timeline">{t('secTimeline')}</h2></div>
+        <V3Timeline />
+      </section>
+
+      <section className="section" id="alliances" aria-labelledby="sec-a-alliances">
+        <div className="section-head"><h2 id="sec-a-alliances">{t('secAlliances')}</h2></div>
+        <V4AllianceMap />
+      </section>
+
+      <section className="section" id="figures" aria-labelledby="sec-a-figures">
+        <div className="section-head"><h2 id="sec-a-figures">{t('secFigures')}</h2></div>
         <div className="grid grid-2">
-          <C7CompetitorMap />
-          <C8Timeline />
+          <C1UseTrust />
+          <C2TrafficMix />
+          <C3YouTube />
+          <C4EmiPrice />
         </div>
       </section>
 

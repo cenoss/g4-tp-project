@@ -117,7 +117,8 @@ export function openStaging() {
     save() {
       writeCsv(file('events.csv'), EVENT_COLUMNS, events.sort((a, b) => a.event_date.localeCompare(b.event_date) || a.event_id.localeCompare(b.event_id)));
       writeCsv(file('figures.csv'), FIGURE_COLUMNS, figures);
-      writeFileSync(file('candidates.jsonl'), candidates.map((c) => JSON.stringify(c)).join('\n') + (candidates.length ? '\n' : ''));
+      const latest = new Map(candidates.map((c) => [c.event_id, c])); // a re-staged row replaces its earlier candidate
+      writeFileSync(file('candidates.jsonl'), [...latest.values()].map((c) => JSON.stringify(c)).join('\n') + (candidates.length ? '\n' : ''));
       return added;
     },
   };

@@ -37,7 +37,9 @@ function prompt(batch, others) {
 
 For each row return one JSON object. Give exactly one of:
  (a) a tag: { "event_id", "action_type", "signal", "relevance", "responds_to", "summary_zh", "summary_en" }
- (b) a rejection: { "event_id", "reject": true, "reason": "<short reason>" } when the row fails the keep/drop rules (not Taiwan-market, an opinion/lifestyle piece, a rumour, a repeat of another row, or the title does not describe a move by the actor).
+ (b) a rejection: { "event_id", "reject": true, "reason": "<short reason>" }.
+
+Scope. A post from a platform's own newsroom (Google, Meta, YouTube) is IN scope, even when it is not about Taiwan, if it is about news or publishers, search or AI answers, creator pay, or content rules, and it applies worldwide or names Taiwan or any Asian market. Tag it and let "relevance" carry the distance from ETtoday ("low" when the link is remote). Do NOT reject a post only because it is not Taiwan-specific. Reject only when: (1) it is written for one market outside Asia only (for example US-only, UK-only, Mexico-only); (2) it is opinion, lifestyle, entertainment or sponsored content, or a rumour; (3) it repeats another row in this batch; (4) the title describes no move by the actor; or (5) it is not actually about news or publishers, search or AI answers, creator pay, or content rules (the collector matched on a single word). For ETtoday's own site and outlet stories, a story that does not concern Taiwan's market is also rejected.
 
 Allowed values:
  action_type: ${ACTION_TYPES.join(' | ')}

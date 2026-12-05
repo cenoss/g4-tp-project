@@ -109,6 +109,7 @@ else {
 }
 
 staging.save();
+writeFileSync(file('inbox_report.json'), `${JSON.stringify({ loaded: report.loaded, missing: report.missing, rejected: report.rejected }, null, 2)}\n`);
 writeFileSync(file('inbox_files.json'), `${JSON.stringify(report.documents, null, 2)}\n`);
 console.log('Inbox loaded:');
 for (const [k, n] of Object.entries(report.loaded)) console.log(`  ${k.padEnd(24)} ${n} staged`);

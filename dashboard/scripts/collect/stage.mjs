@@ -54,7 +54,8 @@ export function openStaging() {
   const events = readCsv(file('events.csv'));
   const figures = readCsv(file('figures.csv'));
   const candidates = readJsonl(file('candidates.jsonl'));
-  const rejected = readCsv(file('review_log.csv')).filter((r) => r.decision === 'n');
+  // Rows a person said no to, and rows the Evidence Analyst rejected while tagging, are never staged again.
+  const rejected = [...readCsv(file('review_log.csv')).filter((r) => r.decision === 'n'), ...readCsv(file('tag_rejected.csv')).map((r) => ({ ...r, kind: 'event' }))];
   const verifiedEvents = readVerified('events.json');
   const verifiedFigures = readVerified('figures.csv');
 

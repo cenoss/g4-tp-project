@@ -13,7 +13,8 @@
     "review": "node scripts/review/build-review.mjs",
     "apply-review": "node scripts/review/apply-review.mjs",
     "manifest": "node -e \"import('./scripts/review/lib.mjs').then(m=>console.log(m.rebuildManifest().files))\"",
-    "test": "node --test scripts/"
+    "test": "node --test scripts/",
+    "tag": "node scripts/tag/tag.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",

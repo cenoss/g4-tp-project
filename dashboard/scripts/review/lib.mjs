@@ -17,6 +17,33 @@ export const writeEvents = (rows) => writeFileSync(vpath('events.json'), `${JSON
 export const readFigures = () => readCsv(vpath('figures.csv'));
 export const writeFigures = (rows) => writeCsv(vpath('figures.csv'), FIGURE_COLUMNS, rows);
 
+// Which kind of source each event source is, for the coverage line. Anything not listed is a platform source.
+const OUTLET_GROUP = { ettoday: 'own', 'ettoday-house': 'own', 'ettoday-pets': 'own', nownews: 'rival', tvbs: 'rival', setn: 'rival' };
+const readJson = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null);
+
+/**
+ * What the data actually covers, from the last collection run: for each source the first day it reached
+ * (never before the event window), then per group the latest such day among the sources that returned anything,
+ * so the line never claims more than every one of them reached. Sources that returned nothing are listed apart.
+ */
+export function coverageFromRuns(old = null) {
+  const run = readJson(join(PATHS.staging, 'last_run.json'));
+  if (!run?.sources) return null;
+  const sources = Object.entries(run.sources).filter(([, s]) => 'first_date' in s).map(([id, s]) => ({
+    id, group: OUTLET_GROUP[id] ?? 'platform', covered_from: s.seen && s.first_date ? (s.first_date > run.window.from ? s.first_date : run.window.from) : null, covered_to: s.last_date ?? null,
+  }));
+  const from = (group) => sources.filter((s) => s.group === group && s.covered_from).map((s) => s.covered_from).sort().at(-1) ?? null;
+  const none = (group) => sources.filter((s) => s.group === group && !s.covered_from).map((s) => s.id);
+  const inbox = readJson(join(PATHS.staging, 'inbox_report.json'));
+  return {
+    events_from: run.window.from, events_to: run.window.to,
+    platform_from: from('platform'), rival_from: from('rival'),
+    not_reached: [...none('platform'), ...none('rival')],
+    team_added: (inbox?.loaded?.manual_records ?? 0) > 0 || old?.team_added === true, // stays on once the team has added rows
+    sources,
+  };
+}
+
 /** Rows and checksum of every data file, so the site can show what it was built from. Keeps the headline. */
 export function rebuildManifest(runDate = taipeiToday()) {
   const old = existsSync(vpath('manifest.json')) ? JSON.parse(readFileSync(vpath('manifest.json'), 'utf8')) : {};
@@ -32,7 +59,7 @@ export function rebuildManifest(runDate = taipeiToday()) {
     sample: false,
     headline_en: old.headline_en ?? null,
     headline_zh: old.headline_zh ?? null,
-    coverage: old.coverage ?? DEFAULT_COVERAGE,
+    coverage: { ...DEFAULT_COVERAGE, ...(coverageFromRuns(old.coverage) ?? old.coverage) },
     files,
     checked_by: files.some((f) => f.rows) ? REVIEWER : null,
   };

@@ -24,7 +24,8 @@ export default function Harbor({ section }) {
   const latestBrief = useMemo(() => [...(data.watch_briefs ?? [])].sort((a, b) => a.week.localeCompare(b.week)).at(-1), [data.watch_briefs]);
   const watch = useWatchData(latestBrief);
   const tracking = useTracking();
-  const [player, setPlayer] = useState(null);
+  // A link to a platform's card (#/harbor/verdict-<platform>, as from the lighthouse's control room) opens with that platform in focus.
+  const [player, setPlayer] = useState(() => board.find((p) => section === `verdict-${p.platform}`)?.platform ?? null);
   const [filters, setFilters] = useState(NO_FILTERS);
   const [scenario, setScenario] = useState(null);
 
@@ -144,7 +145,7 @@ export function VerdictCard({ p, focused = false, onFocus, scenario = null, onSc
 
   return (
     <article
-      className={`card verdict-card ${interactive ? 'focusable' : ''} ${focused ? 'focused' : ''}`}
+      id={`verdict-${p.platform}`} className={`card verdict-card ${interactive ? 'focusable' : ''} ${focused ? 'focused' : ''}`}
       data-verdict={current.verdict} aria-label={`${p.platform}: ${t(`v_${current.verdict}`)}`} onClick={onCardClick}
     >
       <div className="verdict-top">

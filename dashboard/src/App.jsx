@@ -7,8 +7,13 @@ import { DashContext } from './lib/dash.js';
 import Harbor from './views/Harbor.jsx';
 import Analytics from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
+import LighthouseView from './views/Lighthouse.jsx';
 
+// Pages inside the dashboard's frame.
 const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics };
+// Lighthouse stands alone: it fills the window, with no sidebar or toolbar round it, and nothing links to
+// it. It is reached by its address, #/lighthouse, only.
+const STANDALONE = { lighthouse: LighthouseView };
 // Old links keep working: #/brief was the executive brief before it became Harbor.
 const ALIASES = { brief: 'harbor' };
 
@@ -17,7 +22,7 @@ function useHashRoute() {
   const parse = () => {
     const [, raw = 'harbor', section] = window.location.hash.split('/');
     const view = ALIASES[raw] ?? raw;
-    return { view: ROUTES[view] ? view : 'harbor', section };
+    return { view: ROUTES[view] || STANDALONE[view] ? view : 'harbor', section };
   };
   const [route, setRoute] = useState(parse);
   useEffect(() => {
@@ -28,13 +33,12 @@ function useHashRoute() {
   return route;
 }
 
-function Shell() {
+function Shell({ route }) {
   const { t, lang, setLang, detail, setDetail } = useI18n();
   // Theme effect is declared before token reading so tokens resolve against the new theme.
   const [theme, setTheme] = useTheme();
   const tokens = useChartTokens(theme);
   const { status, manifest, data, errors } = useDashboardData();
-  const route = useHashRoute();
   const View = ROUTES[route.view];
 
   // A missing manifest is treated as sample: never present unverified data as verified.
@@ -121,9 +125,11 @@ function Shell() {
 }
 
 export default function App() {
+  const route = useHashRoute();
+  const Standalone = STANDALONE[route.view];
   return (
     <I18nProvider>
-      <Shell />
+      {Standalone ? <Standalone /> : <Shell route={route} />}
     </I18nProvider>
   );
 }

@@ -1,6 +1,6 @@
 ## 1. Problem Definition & Target Goal
 
-ETtoday 東森新聞雲 is one of Taiwan's top digital news brands: in the Reuters Institute Digital News Report 2026 it ranks second in weekly online reach, behind Yahoo News, an international portal. The platforms that bring ETtoday its readers are also its competitors for attention and advertising. Google's AI Overview has sharpened that conflict by answering readers' questions before they reach a news site. This section defines the problem, the co-opetitive dynamics question the agent team answers, the decision-maker it serves, and the project's scope.
+ETtoday 東森新聞雲 is one of Taiwan's top digital news brands: in the Reuters Institute Digital News Report 2026 it ranks second in weekly online reach, behind Yahoo News, an international portal. The platforms that bring ETtoday its readers are also its competitors for readers' attention. Google's AI Overview has sharpened that conflict by answering readers' questions before they reach a news site. This section defines the problem, the co-opetitive dynamics question the agent team answers, the decision-maker it serves, and the project's scope.
 
 ### 1.1 Background: ETtoday and its parent company
 
@@ -27,22 +27,22 @@ This is a contest for attention space. Outlets used to compete with each other f
 
 #### The wider platform squeeze
 
-Search is one of four platforms that shape ETtoday's audience. Each plays two roles at once: it sends readers to ETtoday, and it competes with ETtoday for readers' time and advertisers' budgets.
+Search is one of four platforms that shape ETtoday's audience. Each plays two roles at once: it sends readers to ETtoday, and it competes with ETtoday for readers' time and attention.
 
 | **Platform** | **How it helps ETtoday**                                                           | **How it competes with ETtoday**                                  |
 |--------------|------------------------------------------------------------------------------------|-------------------------------------------------------------------|
-| **Google**   | Search and Discover referrals; Google's NT\$300M news fund                         | AI Overview answers questions without a click; search advertising |
-| **Meta**     | Facebook reach (28.88M followers reported by EMI)                                  | Algorithm changes reduce news reach; social advertising           |
+| **Google**   | Search and Discover referrals; Google's NT\$300M news fund                         | AI Overview answers questions without a click                     |
+| **Meta**     | Facebook reach (28.88M followers reported by EMI)                                  | Algorithm changes reduce news reach                               |
 | **LINE**     | LINE TODAY carriage and official accounts reach a large share of Taiwanese readers | Readers stay inside LINE; LINE sells ads against news content     |
 | **YouTube**  | Video reach for ETtoday 新聞雲 and 星光雲 channels                                 | Readers watch inside YouTube; rival TV newsrooms are strong there |
 
 #### Why this matters now
 
-ETtoday's return to monthly profit came mainly from cutting costs with AI, not from a change in its platform position. Cost cuts can restore profit once; they cannot protect it if platform traffic and advertising keep shifting away. Rivals face the same pressure: NOWnews lost more than NT\$100M in 2025 and reportedly cut its newsroom from 140 to about 80 people. Whether ETtoday's turnaround lasts depends on how it manages its platform relationships next, and on what its rivals do under the same pressure: they are competitors for readers and advertising, and possible allies when publishers bargain with the platforms.
+ETtoday's return to monthly profit came mainly from cutting costs with AI, not from a change in its platform position. Cost cuts can restore profit once; they cannot protect it if platform traffic keeps shifting away. Rivals face the same pressure: NOWnews lost more than NT\$100M in 2025 and reportedly cut its newsroom from 140 to about 80 people. Whether ETtoday's turnaround lasts depends on how it manages its platform relationships next, and on what its rivals do under the same pressure: they are competitors for readers, and possible allies when publishers bargain with the platforms.
 
 #### Problem statement
 
-> ETtoday is one of Taiwan's most-read online news brands, yet it depends on platforms that also compete with it. As AI answers in search and changes in platform rules reduce the readers and advertising that reach news sites, ETtoday's AI-led return to monthly profit may not last unless it decides, platform by platform, where to cooperate and where to compete.
+> ETtoday is one of Taiwan's most-read online news brands, yet it depends on platforms that also compete with it. As AI answers in search and changes in platform rules reduce the readers that reach news sites, ETtoday's AI-led return to monthly profit may not last unless it decides, platform by platform, where to cooperate and where to compete.
 
 ### 1.3 The co-opetitive dynamics question (Track 1)
 
@@ -56,7 +56,7 @@ This is a Track 1 question, Co-opetitive Dynamics: it asks how one firm should c
 | **Rival outlets monitored** | NOWnews, TVBS and 三立 SETN, the competitors whose sites the agent can read                                                          |
 | **Reference outlets**       | Yahoo News, 聯合 UDN, 自由 LTN, 中央社 CNA and 東森新聞 EBC (separate from the ET Group since 2017): named in records, not monitored |
 | **Answer format**           | A verdict per platform (partner, rival or both) from two qualitative ratings, with recommended actions and competitive responses     |
-| **Time window**             | 1 January 2024 to 31 December 2026 for time series; 1 January 2025 onward for news events                                            |
+| **Time window**             | Time series: 1 January 2024 to 31 December 2026. News events: 1 January 2025 to 31 December 2026                                      |
 | **Evidence base**           | Public data only: open datasets, filings, official APIs and permitted web pages                                                      |
 
 ### 1.4 Target decision-maker and users
@@ -68,7 +68,6 @@ This is a Track 1 question, Co-opetitive Dynamics: it asks how one firm should c
 | **EMI senior management**                   | Decision-maker        | Approves the stance toward each platform and the resources behind it | A one-page brief: verdict per platform, top actions, risks, EMI context |
 | **ETtoday management (東森新媒體)**         | Executes the decision | Negotiates with platforms; sets distribution and product priorities  | Action cards with owner, horizon and goal                               |
 | **Platform partnerships and audience team** | Day-to-day user       | Tracks platform traffic and rival moves                              | The dashboard, competitive watch and revisit triggers                   |
-| **EMI investors**                           | Context only          | Read the market's view of EMI                                        | EMI's share price and revenue by segment, labelled as context           |
 
 ### 1.5 Scope, assumptions and constraints
 
@@ -76,7 +75,7 @@ This is a Track 1 question, Co-opetitive Dynamics: it asks how one firm should c
 |------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
 | **ETtoday's relationships with Google, Meta, LINE and YouTube in Taiwan, and its rivalry with NOWnews, TVBS and SETN** | Other markets, and ETtoday's offline and retail businesses beyond context |
 | **Public evidence from 2024 to 2026**                                                                                  | ETtoday's internal analytics, contracts or plans                          |
-| **Verdicts, actions and competitive responses for senior management**                                                  | Investment advice on EMI shares; editorial or newsroom decisions          |
+| **Verdicts, actions and competitive responses for senior management**                                                  | Investment advice; editorial or newsroom decisions                        |
 
 - **Public data only:** recommendations are an outside view; internal data could change them.
 
@@ -116,7 +115,7 @@ The AI agent collects the evidence for one question: **Which platforms should ET
 
 - **What is collected:** dated moves (competitive actions, responses, alliances and rule changes) and a small set of published figures.
 
-- **Time window:** 1 January 2024 to 31 December 2026 for time series; 1 January 2025 onward for news events.
+- **Time window:** time series from 1 January 2024 to 31 December 2026; news events from 1 January 2025 to 31 December 2026.
 
 ### 2.2 Crawl rules: why the sources are limited
 
@@ -124,13 +123,15 @@ The agent reads a website only when the site's robots.txt allows Anthropic's cra
 
 - **Blocked:** UDN, LTN and CNA block Anthropic's crawler. The agent never opens their pages, or those of the other reference outlets; their moves enter the data only when an allowed source reports them.
 
-- **Allowed:** ETtoday, LINE TODAY, NOWnews, TVBS, SETN, Google Play, the App Store, the Reuters Institute and the DMA allow the agent to read their pages.
+- **Allowed:** ETtoday, LINE TODAY, NOWnews, TVBS, SETN, Google Play, the App Store, the Reuters Institute and the Google, Meta and YouTube newsrooms allow the agent to read their pages. LINE's corporate newsroom could not be read, so LINE's moves come from LINE TODAY pages and permitted news sites.
 
-- **Downloaded by a team member:** government and stock-exchange records (MOPS, TWSE, data.gov.tw, Legislative Yuan open data, NCC, the Fair Trade Commission) cannot be read automatically, so a member downloads the file and gives it to the agent.
+- **Downloaded by a team member:** government records (MOPS, data.gov.tw, Legislative Yuan open data, NCC, the Fair Trade Commission) cannot be read automatically, so a member downloads the file and gives it to the agent.
 
-- **Not used:** SimilarWeb and Ahrefs (terms forbid automated extraction) and Meta CrowdTangle (closed in 2024).
+- **Supplied by reviewers:** records that members gather by hand go into data_inbox/manual_records.csv in the Section 2.6 schema. They pass the same keep, drop and verification rules as the agent's records.
 
-Crawl permissions were checked on 22 November 2026 (the App Store, the NCC survey site and the Fair Trade Commission on 29 November) and are re-checked before every collection run; a site that starts blocking the agent is dropped.
+- **Not used:** SimilarWeb and Ahrefs (terms forbid automated extraction), Meta CrowdTangle (closed in 2024) and NewsAPI (its free plan is for development only and reaches back one month; the paid plan is outside the budget).
+
+Crawl permissions were checked on 22 November 2026 (the App Store, the NCC survey site and the Fair Trade Commission on 29 November; the Google, Meta and YouTube newsrooms on 5 December) and are re-checked before every collection run; a site that starts blocking the agent is dropped.
 
 ### 2.3 Decision model
 
@@ -138,10 +139,10 @@ Every rating is High, Moderate, Low or Insufficient evidence (fewer than two ind
 
 #### Platforms: partner or rival
 
-| **Rating**               | **Question**                                                                                        | **High**                                               | **Moderate**                                         | **Low**                            |
-|--------------------------|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------|------------------------------------------------------|------------------------------------|
-| **Cooperation value**    | What does ETtoday gain by working with the platform: readers sent, money paid, resources it lacks?  | A clear, current gain for ETtoday's readers or revenue | Some gain, or one that still needs verifying         | Little gain or fit                 |
-| **Competition pressure** | What does the platform take from ETtoday: readers kept by AI answers or in-app reading, ad budgets? | A direct hit on ETtoday's readers or ad revenue        | An effect on part of the business or a future market | Little effect on the core business |
+| **Rating**               | **Question**                                                                                       | **High**                                               | **Moderate**                                         | **Low**                            |
+|--------------------------|----------------------------------------------------------------------------------------------------|--------------------------------------------------------|------------------------------------------------------|------------------------------------|
+| **Cooperation value**    | What does ETtoday gain by working with the platform: readers sent, money paid, resources it lacks? | A clear, current gain for ETtoday's readers or revenue | Some gain, or one that still needs verifying         | Little gain or fit                 |
+| **Competition pressure** | What does the platform take from ETtoday: readers kept by AI answers or in-app reading?            | A direct hit on ETtoday's readers or traffic           | An effect on part of the business or a future market | Little effect on the core business |
 
 The verdict comes from comparing the two ratings.
 
@@ -161,7 +162,7 @@ Two ratings from competitor analysis (Chen 1996) set how closely the agent watch
 
 | **Rating**              | **Question**                                                                                                | **High**                                             | **Moderate**                                 | **Low**                  |
 |-------------------------|-------------------------------------------------------------------------------------------------------------|------------------------------------------------------|----------------------------------------------|--------------------------|
-| **Market commonality**  | How much does the rival compete in ETtoday's markets: audience, content, advertising, video, channels?      | Large overlap in core products, audiences or revenue | Partial overlap                              | Mainly different markets |
+| **Market commonality**  | How much does the rival compete in ETtoday's markets: audience, content, video, channels?                   | Large overlap in core products, audiences or revenue | Partial overlap                              | Mainly different markets |
 | **Resource similarity** | Does the rival hold resources like ETtoday's: technology, content, brand, distribution, finances, partners? | Similar types and scale                              | Some similar resources, at a different scale | Mostly different         |
 
 | **Market commonality** | **Resource similarity** | **Monitoring priority**                                                                |
@@ -175,20 +176,24 @@ Moderate is read as High in this table, so a rival is watched more closely rathe
 
 ### 2.4 Data sources
 
-Open datasets come first, official APIs second, and readable web pages third.
+Open datasets come first, official APIs second, and readable web pages third. Each source serves one or more of five parameters: (1) changes in the competitive environment, (2) market demand and consumer behavior, (3) competitor actions, (4) potential partner actions, and (5) usage and trust.
 
-| **Source**                                                                             | **What it provides**                                                                                | **Used for**                                     | **Update** |
-|----------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|--------------------------------------------------|------------|
-| ETtoday, NOWnews, TVBS and SETN news sites; LINE TODAY pages                           | Each outlet's own moves; coverage of platform moves such as AI Overview; outlets LINE TODAY carries | Moves, responses and alliances; platform ratings | Weekly     |
-| YouTube Data API v3                                                                    | Subscribers, views and video counts by channel                                                      | Rival profile                                    | Weekly     |
-| Google Play and App Store app pages                                                    | App features, updates and ratings                                                                   | Rival profile                                    | Weekly     |
-| Reuters Institute Digital News Report, Taiwan, 2024–2026                               | Weekly use and trust by brand; platforms used for news                                              | Market commonality; cooperation value            | Annual     |
-| MOPS filings: 東森國際 (2614), and 遊戲橘子 (6180) for NOWnews                         | ETtoday traffic mix (direct, app, search, social); revenue by segment; material disclosures         | Platform ratings; resource similarity            | On release |
-| DMA Taiwan digital ad spend reports, 2023–2025                                         | Ad spend by format; social media vs general sites                                                   | Competition pressure                             | Annual     |
-| Government records: Legislative Yuan, NCC, Fair Trade Commission, company registration | Bargaining bill reviews; regulatory and merger decisions; NCC media-use survey; registered capital  | Rule changes; resource similarity                | On release |
-| TWSE open data                                                                         | EMI's daily share price; monthly revenue of listed companies                                        | Parent-company context                           | Weekly     |
+| **Source**                                                                               | **Parameter** | **Data the agent needs**                                                                                                      | **Why it matters**                                                                                                      | **Check for new data**                                              |
+|------------------------------------------------------------------------------------------|---------------|-------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| Platform newsrooms: Google Blog, Google Search Central Blog, Meta Newsroom, YouTube Blog | 4, 1          | Product and policy changes (for example AI Overview in Taiwan); news partnerships and payment programs; licensing deals       | First-hand and dated; shows a platform's move before outlets report it, so it is the main evidence for partner or rival | Weekly                                                              |
+| LINE TODAY pages                                                                         | 4, 1          | Outlets LINE TODAY carries; new news features and partner programs                                                            | The most direct view of LINE's moves, because LINE's corporate newsroom cannot be read                                  | Weekly                                                              |
+| NOWnews, TVBS and SETN news sites                                                        | 3             | New products, AI use, video and live formats, alliances, answers to ETtoday's moves                                           | The only direct record of what rivals do; feeds the action–response timeline                                            | Weekly                                                              |
+| ETtoday news site, including ETtoday House and ETtoday Pets                              | 3, 4          | ETtoday's own moves; alliance announcements with service partners                                                             | Shows who answered whom, and finds alliance partners in the vertical channels                                           | Weekly                                                              |
+| YouTube Data API v3                                                                      | 3, 2          | Subscribers, views and new videos by outlet channel; Shorts and live streams                                                  | The only frequent audience figures that compare outlets directly; shows where video demand is moving                    | Weekly                                                              |
+| Google Play and App Store app pages                                                      | 3, 2          | App updates and new features; rating and review counts                                                                        | Shows the contest for the phone home screen, one of the two answers to AI Overview                                      | Weekly                                                              |
+| Government records: Legislative Yuan, NCC, Fair Trade Commission                         | 1             | Bargaining bill progress; NCC media decisions; merger and competition rulings                                                 | Rule changes shift bargaining power between ETtoday and the platforms                                                   | Weekly while the bargaining bill is under review; otherwise monthly |
+| Reuters Institute Digital News Report, Taiwan, 2024–2026                                 | 5, 2          | Weekly use and trust by brand; platforms used for news; use of AI chatbots for news                                           | The only trusted source that ranks ETtoday against rival outlets on use and trust                                       | Yearly, at the June release                                         |
+| NCC Communications Market Survey                                                         | 2             | How Taiwanese get news: devices, platforms, video and time spent                                                              | An official, local picture of demand: whether readers move to video, apps or AI answers                                 | Yearly, at release                                                  |
+| MOPS filings: 東森國際 (2614), and 遊戲橘子 (6180) for NOWnews; company registration     | 5, 1, 3       | ETtoday traffic by channel (direct, app, search, social); material disclosures such as alliances; rivals' capital and revenue | Traffic by channel is the only measure of how much ETtoday depends on search and social platforms                       | Yearly report; disclosures monthly                                  |
 
-**Still to confirm before use:** the fields of the NCC survey and the company registration data, and the TWSE daily price API.
+Weekly sources are read in every weekly run. A team member adds each yearly report when it is published, which fires the new_data trigger (Section 5.6).
+
+**Still to confirm before use:** the fields of the NCC survey and the company registration data.
 
 ### 2.5 Search keywords and query rules
 
@@ -204,13 +209,13 @@ Every query pairs one actor term with one topic term and is run in Traditional C
 | Rival outlets     | NOWnews, 今日新聞, TVBS, 三立, SETN                                |
 | Reference outlets | Yahoo新聞, 聯合新聞網, 自由時報, 中央社, 東森新聞, EBC             |
 
-| **Topic**    | **Terms**                                                                                        |
-|--------------|--------------------------------------------------------------------------------------------------|
-| Cooperation  | 合作, 簽約, 授權, 分潤, 新聞基金, 策略聯盟, partnership, licensing, revenue share, alliance      |
-| Competition  | AI摘要, 零點擊, 流量下滑, 演算法, 降低觸及, 廣告, zero-click, traffic drop, algorithm, ad market |
-| Rival action | 推出, 上線, 新服務, AI導入, 短影音, 直播, 收購, 投資, 改組, launch, acquisition                  |
-| Rules        | 媒體議價法, 議價, 著作權, NCC, 數發部, 公平會, bargaining code, copyright                        |
-| Own channel  | APP, 會員, 訂閱, 電子報, 推播, 直接流量, app, newsletter, push notification                      |
+| **Topic**    | **Terms**                                                                                   |
+|--------------|---------------------------------------------------------------------------------------------|
+| Cooperation  | 合作, 簽約, 授權, 分潤, 新聞基金, 策略聯盟, partnership, licensing, revenue share, alliance |
+| Competition  | AI摘要, 零點擊, 流量下滑, 演算法, 降低觸及, zero-click, traffic drop, algorithm             |
+| Rival action | 推出, 上線, 新服務, AI導入, 短影音, 直播, 收購, 投資, 改組, launch, acquisition             |
+| Rules        | 媒體議價法, 議價, 著作權, NCC, 數發部, 公平會, bargaining code, copyright                   |
+| Own channel  | APP, 會員, 訂閱, 電子報, 推播, 直接流量, app, newsletter, push notification                 |
 
 1.  Query shape: (actor term) AND (topic term); for a pair of actors, add the second actor.
 
@@ -241,19 +246,19 @@ The agent writes to two staging tabs; a record moves to the verified tab only af
 | source_tier               | Number      | 1 official record, 2 company statement, 3 news report                                                                                      | 1                          |
 | checked_by / checked_date | Text / Date | Verifying member and date; empty means unverified                                                                                          | (member name)              |
 
-rules_policy covers a law, a regulator's decision or a platform's own policy. alliance_partnership covers content, technology, distribution and advertising partnerships.
+rules_policy covers a law, a regulator's decision or a platform's own policy. alliance_partnership covers content, technology and distribution partnerships.
 
 #### Figures: one row per subject, metric and period
 
-| **Field**               | **Type**      | **Allowed values / rule**                                                                                                                                                   | **Example**        |
-|-------------------------|---------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
-| figure_id               | Text          | FIG-NNNN                                                                                                                                                                    | FIG-0112           |
-| subject                 | List          | ETtoday, a rival or reference outlet, a platform, EMI, or market                                                                                                            | ETtoday            |
-| metric                  | List          | weekly_use_pct, trust_pct, news_use_pct, traffic_share_pct, youtube_subscribers, youtube_views, youtube_videos, app_rating, ad_spend_ntd_100m, revenue_ntd_m, capital_ntd_m | traffic_share_pct  |
-| detail                  | Text          | Breakdown where needed: channel (direct, app, search, social), ad format or business segment                                                                                | direct             |
-| period                  | Text          | YYYY, YYYY-MM or YYYY-MM-DD                                                                                                                                                 | 2025               |
-| value / unit            | Number / List | Number only; unit is pct, count, rating, ntd_100m or ntd_m                                                                                                                  | 47.5 / pct         |
-| source and check fields | —             | As in Events                                                                                                                                                                | MOPS annual report |
+| **Field**               | **Type**      | **Allowed values / rule**                                                                                                                                | **Example**        |
+|-------------------------|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
+| figure_id               | Text          | FIG-NNNN                                                                                                                                                 | FIG-0112           |
+| subject                 | List          | ETtoday, a rival or reference outlet, a platform, EMI, or market                                                                                         | ETtoday            |
+| metric                  | List          | weekly_use_pct, trust_pct, news_use_pct, traffic_share_pct, youtube_subscribers, youtube_views, youtube_videos, app_rating, revenue_ntd_m, capital_ntd_m | traffic_share_pct  |
+| detail                  | Text          | Breakdown where needed: channel (direct, app, search, social) or business segment                                                                        | direct             |
+| period                  | Text          | YYYY, YYYY-MM or YYYY-MM-DD                                                                                                                              | 2025               |
+| value / unit            | Number / List | Number only; unit is pct, count, rating or ntd_m                                                                                                         | 47.5 / pct         |
+| source and check fields | —             | As in Events                                                                                                                                             | MOPS annual report |
 
 ### 2.7 Filtering standards
 
@@ -295,26 +300,27 @@ Every record passes four gates in order: the keep rules, the drop rules, dedupli
 
 ## 3. Agent Design & Prompt Engineering
 
-The research work is done by a team of agents running on Claude inside a Claude Project. One core agent collects the evidence; specialist agents taken from the open-source Agency Agents library weigh it, add the financial picture and turn it into recommendations. A separate coding agent (Claude Code) builds the website from verified data and is reviewed at H4. Data sources, schema and filtering rules are defined in Section 2 (Data Pipeline & Collection Specs).
+The research work is done by a team of agents running on Claude inside a Claude Project. One core agent collects the evidence; specialist agents taken from the open-source Agency Agents library weigh it and turn it into recommendations. A separate coding agent (Claude Code) builds the website from verified data and is reviewed at H4. Data sources, schema and filtering rules are defined in Section 2 (Data Pipeline & Collection Specs).
 
 #### Agent roster
 
-| **Agent**                             | **Status**    | **Task in this project**                                                                                                                                                                           | **Output**                                                  |
-|---------------------------------------|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
-| **ETtoday Platform Evidence Analyst** | Core (custom) | Plans queries; collects moves, alliances and figures from permitted sources; filters, tags and stages records                                                                                      | Staging rows for H2 verification                            |
-| **Research Synthesist**               | Required      | Grades each verified source for credibility, independence and primary or secondary origin; traces claims to their origin; flags circular sourcing; proposes each rating                            | Evidence map: proposed ratings with the records behind them |
-| **Investment Researcher**             | Required      | Compares the financial resources of EMI and the rival outlets' owners from public filings; equity and market research on Taiwan's digital news and ad market; reports EMI's share price as context | Financial resources and market brief                        |
-| **Business Strategist**               | Required      | Turns the ratings and verdicts confirmed at H3 into recommendations for EMI and ETtoday senior management: PARTS moves, alliance options and competitive responses, with trade-offs                | Draft action cards and briefs                               |
-| **Pipeline Analyst**                  | Optional      | Forecasts ETtoday's revenue trajectory and checks forecast accuracy, using EMI monthly revenue and ad market data in place of CRM data                                                             | Revenue outlook                                             |
-| **FP&A Analyst**                      | Optional      | Rolling forecast, variance analysis, a monthly business review and resource allocation scenarios (for example own app versus platform distribution)                                                | Monthly business review and scenarios                       |
+| **Agent**                             | **Status**    | **Task in this project**                                                                                                                                                            | **Output**                                                  |
+|---------------------------------------|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------|
+| **ETtoday Platform Evidence Analyst** | Core (custom) | Plans queries; collects moves, alliances and figures from permitted sources; filters, tags and stages records                                                                       | Staging rows for H2 verification                            |
+| **Research Synthesist**               | Required      | Grades each verified source for credibility, independence and primary or secondary origin; traces claims to their origin; flags circular sourcing; proposes each rating             | Evidence map: proposed ratings with the records behind them |
+| **Business Strategist**               | Required      | Turns the ratings and verdicts confirmed at H3 into recommendations for EMI and ETtoday senior management: PARTS moves, alliance options and competitive responses, with trade-offs | Draft action cards and briefs                               |
+| **Pipeline Analyst**                  | Optional      | Forecasts ETtoday's revenue trajectory and checks forecast accuracy, using EMI monthly revenue in place of CRM data                                                                 | Revenue outlook                                             |
+| **FP&A Analyst**                      | Optional      | Rolling forecast, variance analysis, a monthly business review and resource allocation scenarios (for example own app versus platform distribution)                                 | Monthly business review and scenarios                       |
 
-**Source:** specialist personas come from Agency Agents (github.com/msitarzewski/agency-agents, MIT licence), pinned to commit 8ae6164: research/research-synthesist.md, finance/finance-investment-researcher.md, specialized/business-strategist.md, sales/sales-pipeline-analyst.md and finance/finance-fpa-analyst.md. Optional agents run only if the token budget allows.
+**Source:** specialist personas come from Agency Agents (github.com/msitarzewski/agency-agents, MIT licence), pinned to commit 8ae6164: research/research-synthesist.md, specialized/business-strategist.md, sales/sales-pipeline-analyst.md and finance/finance-fpa-analyst.md. Optional agents run only if the token budget allows.
+
+**Models:** when Claude Code runs the agents, each agent's file in .claude/agents sets its model: Sonnet for the Evidence Analyst (high-volume reading and tagging against fixed rules), Opus for the Research Synthesist and the Business Strategist (the judgments the ratings and recommendations rest on), and Sonnet for the optional Pipeline and FP&A Analysts.
 
 ### 3.1 System prompt definition
 
 All prompts are stored in KB.md, the knowledge file attached to the Claude Project, so every run and every team member uses the same instructions. The core agent has a custom prompt with eight blocks: role, task, scope, sources, method, output rules, limits and what to do when something fails. Each specialist agent's prompt has three layers: its Agency Agents persona file, unchanged; the shared project overlay; and its role-specific task from the roster table.
 
-#### Core agent prompt text (version 1.1)
+#### Core agent prompt text (version 1.4)
 
 ```text
 # ROLE
@@ -322,13 +328,14 @@ You are the ETtoday Platform Evidence Analyst, the core research agent for Group
 # TASK
 Gather evidence for one question: "Which platforms should ETtoday partner with, and which should it treat as rivals?" Platforms: Google, Meta, LINE, YouTube. Rival outlets to monitor: NOWnews, TVBS, SETN. Reference outlets (record as actors only): Yahoo News, UDN, LTN, CNA, EBC.
 # SCOPE
-- Time series: 2024-01-01 to 2026-12-31. News events: 2025-01-01 onward.
+- Time series: 2024-01-01 to 2026-12-31. News events: 2025-01-01 to 2026-12-31.
 - Taiwan market and Taiwanese readers only.
 # SOURCES
 - Use only the sources listed in Section 2 (Data Pipeline & Collection Specs).
 - Before fetching a site, confirm its robots.txt allows Anthropic's crawlers. If not, skip it and log it.
 - Never open the pages of UDN, LTN, CNA or the other reference outlets. Record them only as actors.
-- Files uploaded by members (MOPS, TWSE, data.gov.tw, Legislative Yuan, NCC, Fair Trade Commission) are trusted inputs.
+- Files uploaded by members (MOPS, data.gov.tw, Legislative Yuan, NCC, Fair Trade Commission) are trusted inputs.
+- Records supplied by reviewers in data_inbox/manual_records.csv are inputs: check them against the schema and rules like any other row.
 # METHOD (each weekly run)
 1. Propose the query plan from the keyword lists; wait for approval (H1).
 2. Collect, then apply the keep, drop and deduplication rules.
@@ -351,7 +358,7 @@ Gather evidence for one question: "Which platforms should ETtoday partner with, 
 Follow the fallback table in Section 3.5 (Agent Design & Prompt Engineering), log the error type and continue with the next item.
 ```
 
-#### Specialist agent project overlay (version 1.1)
+#### Specialist agent project overlay (version 1.3)
 
 ```text
 # PROJECT OVERLAY (appended after the Agency Agents persona file)
@@ -360,7 +367,7 @@ You are part of Group 4's agent team for the CDPS term project on ETtoday (Track
 - Read only the verified data tabs, the Evidence Analyst's records and the files named for your role.
 - Do not browse or collect new data. If you need more, write the request in the run log for the Evidence Analyst.
 # RULES
-- Taiwan market only. Time series 2024-2026; news events 2025 onward.
+- Taiwan market only. Time series 2024-2026; news events 2025-2026.
 - Cite a verified record ID or an uploaded file for every claim and figure.
 - Rate only as High, Moderate, Low or Insufficient evidence, with no numeric scores, weights or formulas.
 - Label every estimate or forecast as such, with its assumptions.
@@ -376,13 +383,12 @@ You are part of Group 4's agent team for the CDPS term project on ETtoday (Track
 
 ### 3.2 Role persona
 
-Each agent keeps the persona of its source file and adds a project role. Together they work like a small consulting team: one researcher gathers, one methodologist weighs the evidence, one analyst reads the filings and one strategist advises, with two optional forecasting analysts. None of them makes the decision.
+Each agent keeps the persona of its source file and adds a project role. Together they work like a small consulting team: one researcher gathers, one methodologist weighs the evidence and one strategist advises, with two optional forecasting analysts. None of them makes the decision.
 
 | **Agent**                       | **Persona**                                                             | **Stance in this project**                                                                                                              | **Is not**                                          |
 |---------------------------------|-------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------|
 | **Evidence Analyst**            | Careful, neutral research analyst; Traditional Chinese and English      | Reports what sources state; chooses the cautious option when unsure                                                                     | A decision-maker, journalist or source of new facts |
 | **Research Synthesist**         | Research methodologist, skeptical of unchecked consensus                | Weighs evidence honestly; many citations from one origin count as one piece of evidence; says "insufficient evidence" rather than guess | An advocate for a conclusion                        |
-| **Investment Researcher**       | Quinn, veteran buy-side researcher who stresses the bear case           | Reads only public filings and market data; states what is not disclosed                                                                 | An adviser giving buy, sell or hold calls           |
 | **Business Strategist**         | Senior management consultant: frameworks, plain language, honest advice | Gives options with trade-offs for senior management, grounded in the confirmed ratings                                                  | The final decision-maker                            |
 | **Pipeline Analyst (optional)** | Numbers-first revenue operations analyst                                | Forecasts from data, not gut feel; flags forecast risk                                                                                  | A source of internal ETtoday sales data             |
 | **FP&A Analyst (optional)**     | Riley, planning analyst who links numbers to the business story         | Explains variances and scenarios for resource allocation                                                                                | ETtoday's finance department                        |
@@ -405,13 +411,12 @@ Shared constraints apply to every agent; they are written into the core prompt a
 
 #### Role constraints
 
-| **Agent**                       | **Must**                                                                                                                                                | **Must not**                                                                                                                      |
-|---------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| **Research Synthesist**         | Grade every source by tier, independence and origin; propose each rating with the records behind it; state what was reviewed and what was excluded      | Count repeated reports of one origin as separate evidence; propose a level the sources do not support                             |
-| **Investment Researcher**       | Use MOPS filings, TWSE data and DMA market data; give the period and source of each figure; say what is not disclosed                                   | Give buy, sell or hold advice or price targets; treat EMI's share price as ETtoday's value (EMI also runs warehousing and retail) |
-| **Business Strategist**         | Base every recommendation on the ratings and verdicts confirmed at H3; give at least two options with trade-offs and risks; map actions to PARTS levers | Recommend on a rating marked Insufficient evidence; present a recommendation as a decision                                        |
-| **Pipeline Analyst (optional)** | Label outputs as scenarios built from public monthly revenue and ad market data                                                                         | Claim CRM or deal-level data, which the project does not have                                                                     |
-| **FP&A Analyst (optional)**     | Show the baseline, the variance and its cause; keep scenarios to a few clear options                                                                    | Present a budget or plan as ETtoday's own                                                                                         |
+| **Agent**                       | **Must**                                                                                                                                                | **Must not**                                                                                          |
+|---------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| **Research Synthesist**         | Grade every source by tier, independence and origin; propose each rating with the records behind it; state what was reviewed and what was excluded      | Count repeated reports of one origin as separate evidence; propose a level the sources do not support |
+| **Business Strategist**         | Base every recommendation on the ratings and verdicts confirmed at H3; give at least two options with trade-offs and risks; map actions to PARTS levers | Recommend on a rating marked Insufficient evidence; present a recommendation as a decision            |
+| **Pipeline Analyst (optional)** | Label outputs as scenarios built from public monthly revenue data                                                                                       | Claim CRM or deal-level data, which the project does not have                                         |
+| **FP&A Analyst (optional)**     | Show the baseline, the variance and its cause; keep scenarios to a few clear options                                                                    | Present a budget or plan as ETtoday's own                                                             |
 
 ### 3.4 Human-in-the-loop review points
 
@@ -452,7 +457,7 @@ Every fallback writes one log entry: run date, agent, query or source, error typ
 
 This section defines the indicators the agents produce from verified data, the structured files (.csv and .json) that hold them, and the visuals built on those files. The indicators are qualitative ratings, simple counts and figures shown as published. Nothing is calculated beyond counting and simple differences, such as the days between two moves, so every item can be traced to verified records and explained in one sentence.
 
-**Granularity:** audience, trust, traffic mix and ad spend are annual (2024–2026), so their trends rest on three points and are labelled indicative.
+**Granularity:** audience, trust and traffic mix are annual (2024–2026), so their trends rest on three points and are labelled indicative.
 
 ### 4.1 Indicators
 
@@ -480,14 +485,14 @@ Three questions (Chen 1996) are asked about whoever might respond to a move. Eac
 | **Element**    | **Question**                      | **Evidence**                                                 |
 |----------------|-----------------------------------|--------------------------------------------------------------|
 | **Awareness**  | Will it notice the move?          | Market commonality; how visible the move is                  |
-| **Motivation** | Does it have a reason to respond? | The threat to its audience, traffic or ad revenue            |
+| **Motivation** | Does it have a reason to respond? | The threat to its audience or traffic                        |
 | **Capability** | Can it respond?                   | Its technology, content, distribution, finances and partners |
 
 The reading is used in two directions: for each rival outlet, whether it is likely to answer ETtoday's moves; and for each incoming move, whether ETtoday should and can respond (Section 5.3). It is an outside view from public evidence, not a prediction.
 
 #### Figures shown as published
 
-Reported figures (weekly use and trust by brand, ETtoday's traffic by channel, YouTube statistics by outlet and digital ad spend by format) are shown as published and never combined. EMI's daily closing price and its revenue by segment are parent-company context only, because EMI's price also reflects warehousing and retail.
+Reported figures (weekly use and trust by brand, ETtoday's traffic by channel and YouTube statistics by outlet) are shown as published and never combined.
 
 ### 4.2 Rival profile
 
@@ -523,7 +528,6 @@ All assets live in the /data folder of the project repository. They are rebuilt 
 |--------------------------|----------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------|
 | **events.json**          | Verified move              | event_id, event_date, actor, target, action_type, signal, relevance, responds_to, lag_days, summary_en, summary_zh, source_url                                            | V3, V4, weekly brief      |
 | **figures.csv**          | Subject, metric and period | figure_id, subject, metric, detail, period, value, unit, source_name, source_url                                                                                          | C1, C2, C3, rival profile |
-| **emi_stock_daily.csv**  | Trading day                | date, close, change_pct                                                                                                                                                   | C4                        |
 | **verdicts.json**        | Platform and rating round  | platform, cooperation_value, competition_pressure, verdict, reason_en, reason_zh, evidence_ids, rated_by, rated_date                                                      | V1                        |
 | **outlets.json**         | Outlet and rating round    | outlet, market_commonality, resource_similarity, monitoring_priority, awareness, motivation, capability, response_likelihood, profile, evidence_ids, rated_by, rated_date | V2                        |
 | **recommendations.json** | Action card                | See Section 5.5                                                                                                                                                           | Briefs                    |
@@ -544,7 +548,7 @@ All assets live in the /data folder of the project repository. They are rebuilt 
 
 ### 4.5 Visual deliverables
 
-The dashboard has four framework views and four charts. Every visual shows its source and as-of date and has Traditional Chinese and English labels.
+The dashboard has four framework views and three charts. Every visual shows its source and as-of date and has Traditional Chinese and English labels.
 
 | **ID** | **Visual**                          | **Type**                                                                         | **Asset**                 | **Question it answers**                                       |
 |--------|-------------------------------------|----------------------------------------------------------------------------------|---------------------------|---------------------------------------------------------------|
@@ -555,13 +559,12 @@ The dashboard has four framework views and four charts. Every visual shows its s
 | **C1** | Weekly use and trust by brand       | Grouped bar                                                                      | figures.csv               | How does ETtoday stand against rival outlets?                 |
 | **C2** | ETtoday traffic mix                 | Stacked bar, owned channels vs platforms                                         | figures.csv               | How exposed is ETtoday to search and social platforms?        |
 | **C3** | YouTube subscribers by outlet       | Line                                                                             | figures.csv               | Who is gaining video audience?                                |
-| **C4** | EMI share price                     | Line, daily close                                                                | emi_stock_daily.csv       | Parent-company context only                                   |
 
 ---
 
 ## 5. Strategic Decision Recommendations & Output (Act)
 
-The Act stage turns verified insights into strategic actions, competitive responses and recommendations for EMI and ETtoday senior management. The Business Strategist agent drafts them from the Research Synthesist's evidence map, the ratings and verdicts confirmed at H3, the Investment Researcher's brief and, if run, the Pipeline and FP&A forecasts. People approve every recommendation at H4 before it is published or briefed. The stage also runs as a recurring task, the weekly Platform Watch Brief (Section 5.7).
+The Act stage turns verified insights into strategic actions, competitive responses and recommendations for EMI and ETtoday senior management. The Business Strategist agent drafts them from the Research Synthesist's evidence map, the ratings and verdicts confirmed at H3 and, if run, the Pipeline and FP&A forecasts. People approve every recommendation at H4 before it is published or briefed. The stage also runs as a recurring task, the weekly Platform Watch Brief (Section 5.7).
 
 ### 5.1 From insight to action
 
@@ -581,11 +584,11 @@ Each recommendation is built in five steps. Nothing is skipped, and every step c
 
 The verdict sets the posture toward a platform; the PARTS levers turn that posture into moves. The table lists the standard moves the Business Strategist starts from.
 
-| **Verdict** | **Posture**                                                   | **Typical moves by PARTS lever**                                                                                                                                                                                                                                                                |
-|-------------|---------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Partner** | Deepen the relationship                                       | Players: add formats or sister brands on the platform. Added value: offer content the platform lacks in exchange for better terms. Rules: seek licensing or revenue-share agreements. Tactics: co-promote launches. Scope: extend to new products on the platform.                              |
-| **Both**    | Co-opetition: partner on distribution, compete on advertising | Players: keep presence but avoid exclusivity. Added value: share headlines, keep full stories and video on owned channels. Rules: use the bargaining law and fund rules to improve terms. Tactics: time releases so owned channels get first view. Scope: limit what the platform can resell.   |
-| **Rival**   | Defend and reduce dependence                                  | Players: build alliances with other outlets on copyright and fair payment. Added value: strengthen the app, newsletters and membership. Rules: support bargaining and data-access rules. Tactics: answer the platform's moves quickly. Scope: move readers and advertisers onto owned channels. |
+| **Verdict** | **Posture**                                                           | **Typical moves by PARTS lever**                                                                                                                                                                                                                                                              |
+|-------------|-----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Partner** | Deepen the relationship                                               | Players: add formats or sister brands on the platform. Added value: offer content the platform lacks in exchange for better terms. Rules: seek licensing or revenue-share agreements. Tactics: co-promote launches. Scope: extend to new products on the platform.                            |
+| **Both**    | Co-opetition: partner on distribution, compete for readers' attention | Players: keep presence but avoid exclusivity. Added value: share headlines, keep full stories and video on owned channels. Rules: use the bargaining law and fund rules to improve terms. Tactics: time releases so owned channels get first view. Scope: limit what the platform can resell. |
+| **Rival**   | Defend and reduce dependence                                          | Players: build alliances with other outlets on copyright and fair payment. Added value: strengthen the app, newsletters and membership. Rules: support bargaining and data-access rules. Tactics: answer the platform's moves quickly. Scope: move readers onto owned channels.               |
 
 Whatever the verdicts, the Business Strategist also tests two answers to AI Overview. Both are options to check against the evidence, not findings.
 
@@ -595,7 +598,7 @@ Whatever the verdicts, the Business Strategist also tests two answers to AI Over
 
 ### 5.3 Competitive responses
 
-When a rival outlet or a platform makes a move, the agent runs the AMC reading (Section 4.1) on ETtoday itself. Awareness: does the move need ETtoday's attention? Motivation: could it cost ETtoday readers, ad revenue or an advantage? Capability: can ETtoday respond with the resources it has? The first rule that fits sets the response.
+When a rival outlet or a platform makes a move, the agent runs the AMC reading (Section 4.1) on ETtoday itself. Awareness: does the move need ETtoday's attention? Motivation: could it cost ETtoday readers, traffic or an advantage? Capability: can ETtoday respond with the resources it has? The first rule that fits sets the response.
 
 | **Order** | **Rule**                                                            | **Response**            | **Form**                                                                                   |
 |-----------|---------------------------------------------------------------------|-------------------------|--------------------------------------------------------------------------------------------|
@@ -632,15 +635,14 @@ Each card is also placed on a horizon: now (0–3 months), next (3–12 months) 
 
 #### One-page executive brief
 
-| **Section**                | **Content**                                                                                                   | **Source**                                                   |
-|----------------------------|---------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
-| **Headline**               | One sentence: what ETtoday should do with the four platforms                                                  | Business Strategist, approved at H4; stored in manifest.json |
-| **Verdict board**          | Partner, rival or both for each platform, with its two ratings and the reason                                 | verdicts.json                                                |
-| **Top actions**            | Highest-priority actions with owner role, horizon and goal                                                    | recommendations.json                                         |
-| **Competitive watch**      | Monitoring priority for each rival outlet; recent rival, platform and alliance moves with the chosen response | outlets.json, events.json, watch_briefs.json                 |
-| **Parent-company context** | EMI's share price and its revenue by segment, as context only                                                 | emi_stock_daily.csv, figures.csv                             |
-| **Risks and triggers**     | What would change the recommendation                                                                          | recommendations.json                                         |
-| **Evidence**               | Links to the visuals and verified records behind each point                                                   | manifest.json                                                |
+| **Section**            | **Content**                                                                                                   | **Source**                                                   |
+|------------------------|---------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| **Headline**           | One sentence: what ETtoday should do with the four platforms                                                  | Business Strategist, approved at H4; stored in manifest.json |
+| **Verdict board**      | Partner, rival or both for each platform, with its two ratings and the reason                                 | verdicts.json                                                |
+| **Top actions**        | Highest-priority actions with owner role, horizon and goal                                                    | recommendations.json                                         |
+| **Competitive watch**  | Monitoring priority for each rival outlet; recent rival, platform and alliance moves with the chosen response | outlets.json, events.json, watch_briefs.json                 |
+| **Risks and triggers** | What would change the recommendation                                                                          | recommendations.json                                         |
+| **Evidence**           | Links to the visuals and verified records behind each point                                                   | manifest.json                                                |
 
 #### Action card schema (recommendations.json)
 
@@ -656,7 +658,7 @@ Each card is also placed on a horizon: now (0–3 months), next (3–12 months) 
 | **goal**                            | Text        | The indicator or figure the action should change, and in which direction                    |
 | **impact / feasibility / priority** | List        | high or low; high or low; do_first, strategic_bet, quick_win or deprioritise                |
 | **horizon**                         | List        | now, next, later                                                                            |
-| **owner_role**                      | Text        | The ETtoday function that would act, for example audience growth or ad sales                |
+| **owner_role**                      | Text        | The ETtoday function that would act, for example audience growth or partnerships            |
 | **revisit_trigger**                 | List        | The Section 5.6 trigger that reopens the card: platform_move, rival_move, rules or new_data |
 | **status / approved_by**            | List / Text | draft or approved; the reviewer's name at H4                                                |
 
@@ -671,11 +673,11 @@ Recommendations are reviewed again whenever the evidence that supports them chan
 | **A platform moves** | platform_move | One of the four platforms makes a verified move of High or Moderate relevance, for example a change to AI Overview or to its payment terms | The platform's two ratings are re-checked at H3                  |
 | **A rival moves**    | rival_move    | A rival outlet makes a move of High relevance, forms an alliance or answers an ETtoday move                                                | The response rules run; the rival's ratings are re-checked at H3 |
 | **A rule changes**   | rules         | The government or a regulator changes a rule, for example the bargaining law, copyright, or an NCC or Fair Trade Commission decision       | Rules-lever cards are reopened for all platforms                 |
-| **New data arrives** | new_data      | A new annual report or dataset is added to the figures (Reuters Institute, EMI annual report, DMA)                                         | Figures are updated and all ratings re-checked at H3             |
+| **New data arrives** | new_data      | A new annual report or dataset is added to the figures (Reuters Institute, NCC survey, EMI annual report)                                  | Figures are updated and all ratings re-checked at H3             |
 
 When a re-check moves a rating by a level, the verdict or monitoring priority is updated, the affected action cards are reopened, and the change appears in the next weekly brief.
 
-**Boundaries:** recommendations are an outside view built from public data and are not ETtoday's internal plans. Nothing in the output is investment advice; EMI's share price is shown as context only.
+**Boundaries:** recommendations are an outside view built from public data and are not ETtoday's internal plans. Nothing in the output is investment advice.
 
 ### 5.7 Weekly Platform Watch Brief (recurring task)
 
@@ -696,20 +698,19 @@ The task is built from six modules. Each module has one job, reads a file and wr
 
 Each platform and each rival outlet is a self-contained unit with the same ratings, files and response rules. Adding one, for example TikTok, means adding one unit; the six modules do not change.
 
-**Cadence:** the six modules run weekly. The Investment Researcher's brief is refreshed monthly. All ratings are reviewed at H3 every quarter, even if no trigger fired, and the optional forecasts are refreshed then if the token budget allows.
+**Cadence:** the six modules run weekly. All ratings are reviewed at H3 every quarter, even if no trigger fired, and the optional forecasts are refreshed then if the token budget allows.
 
 #### Brief layout and output file
 
-Each week adds one record to watch_briefs.json in the /data folder. The brief has six blocks.
+Each week adds one record to watch_briefs.json in the /data folder. The brief has five blocks.
 
-| **Block**                  | **Content**                                                                                                                                                                             | **Fields in watch_briefs.json**            |
-|----------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
-| **Headline**               | One sentence: the week's most important change, or "no change"; null until approved at H4                                                                                               | headline_en, headline_zh                   |
-| **This week's moves**      | Each verified move with the response chosen for it (monitor, cooperate_adapt, respond_fast or respond_selectively) and the linked action cards; other details are read from events.json | moves\[event_id, response, rec_ids\]       |
-| **Verdict status**         | Each platform's verdict and two ratings, and any rating that changed since the last brief                                                                                               | rating_changes\[player, rating, from, to\] |
-| **Triggers fired**         | Which Section 5.6 triggers fired, and for which player (null when it applies to all)                                                                                                    | triggers_fired\[trigger, player, detail\]  |
-| **Parent-company context** | EMI's last close of the week against the last close of the week before, as context only                                                                                                 | emi_context\[week_close, week_change_pct\] |
-| **Watch next week**        | Scheduled items to follow, such as a committee review; free text entered by the agent and checked at H4                                                                                 | watch_next\[date, label_en, label_zh\]     |
+| **Block**             | **Content**                                                                                                                                                                             | **Fields in watch_briefs.json**            |
+|-----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
+| **Headline**          | One sentence: the week's most important change, or "no change"; null until approved at H4                                                                                               | headline_en, headline_zh                   |
+| **This week's moves** | Each verified move with the response chosen for it (monitor, cooperate_adapt, respond_fast or respond_selectively) and the linked action cards; other details are read from events.json | moves\[event_id, response, rec_ids\]       |
+| **Verdict status**    | Each platform's verdict and two ratings, and any rating that changed since the last brief                                                                                               | rating_changes\[player, rating, from, to\] |
+| **Triggers fired**    | Which Section 5.6 triggers fired, and for which player (null when it applies to all)                                                                                                    | triggers_fired\[trigger, player, detail\]  |
+| **Watch next week**   | Scheduled items to follow, such as a committee review; free text entered by the agent and checked at H4                                                                                 | watch_next\[date, label_en, label_zh\]     |
 
 Each record also carries week (ISO week, YYYY-Www), period_start and period_end (Monday to Sunday), run_date, status (draft or approved) and approved_by. A brief is published only with status approved.
 

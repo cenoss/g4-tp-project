@@ -147,6 +147,22 @@ async function loadFile(name) {
 const keyOf = (name) => name.replace(/\.(csv|json)$/, '');
 
 /**
+ * Loads one data file, for a page outside the dashboard's frame that shows a little of it.
+ * `status` is 'loading', then 'ready' or 'failed'; `data` is null unless the file loaded and passed its check.
+ */
+export function useFile(name) {
+  const [state, setState] = useState({ status: 'loading', data: null });
+  useEffect(() => {
+    let cancelled = false;
+    loadFile(name)
+      .then((data) => ({ status: 'ready', data }), () => ({ status: 'failed', data: null }))
+      .then((loaded) => { if (!cancelled) setState(loaded); });
+    return () => { cancelled = true; };
+  }, [name]);
+  return state;
+}
+
+/**
  * Loads the manifest and every data file. A file that fails to load or fails its schema check is
  * reported in `errors` and left undefined, so its panels show an error state instead of guessing (fail closed).
  */

@@ -30,7 +30,7 @@ export function coverageFromRuns(old = null) {
   const run = readJson(join(PATHS.staging, 'last_run.json'));
   if (!run?.sources) return null;
   const sources = Object.entries(run.sources).filter(([, s]) => 'first_date' in s).map(([id, s]) => ({
-    id, group: OUTLET_GROUP[id] ?? 'platform', covered_from: s.seen && s.first_date ? (s.first_date > run.window.from ? s.first_date : run.window.from) : null, covered_to: s.last_date ?? null,
+    id, group: OUTLET_GROUP[id] ?? 'platform', covered_from: s.in_window && s.first_date ? (s.first_date > run.window.from ? s.first_date : run.window.from) : null, covered_to: s.last_date ?? null,
   }));
   const reached = (group) => sources.filter((s) => s.group === group && s.covered_from).map((s) => s.covered_from).sort();
   const earliest = (group) => reached(group)[0] ?? null; // the first day any source in the group reaches

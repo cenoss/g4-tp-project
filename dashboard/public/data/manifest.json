@@ -63,13 +63,13 @@
       {
         "id": "ettoday-house",
         "group": "own",
-        "covered_from": "2026-09-01",
+        "covered_from": null,
         "covered_to": "2026-07-20"
       },
       {
         "id": "ettoday-pets",
         "group": "own",
-        "covered_from": "2026-09-01",
+        "covered_from": null,
         "covered_to": "2026-07-20"
       },
       {

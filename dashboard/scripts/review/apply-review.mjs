@@ -1,7 +1,7 @@
 // npm run apply-review : moves rows marked ok = y from staging into the verified data (public/data), signed
 // "Peter" with today's date; logs rows marked n and drops them from staging. Rows left blank stay for next time.
 // Nothing unreviewed reaches public/data. All checks run before anything is written.
-import { daysBetween } from '../../src/lib/model.js';
+import { ACTORS, RELEVANCE, SIGNALS, daysBetween } from '../../src/lib/model.js';
 import { VALIDATORS } from '../../src/lib/schema.js';
 import { EVENT_COLUMNS, FIGURE_COLUMNS } from '../collect/config.mjs';
 import { file, readCsv, writeCsv } from '../collect/stage.mjs';
@@ -12,10 +12,30 @@ const today = taipeiToday();
 const review = readCsv(file('review.csv'));
 if (!review.length) { console.log('review.csv is empty or missing: nothing to apply. Run npm run review first.'); process.exit(0); }
 
-const decision = (r) => (r.ok ?? '').trim().toLowerCase();
-const odd = review.filter((r) => decision(r) && !['y', 'n'].includes(decision(r)));
+// ok: y or yes, n or no (any case), or empty. Anything else stops the run before anything is written.
+const ANSWER = { y: 'y', yes: 'y', n: 'n', no: 'n' };
+const decision = (r) => ANSWER[(r.ok ?? '').trim().toLowerCase()] ?? '';
+const odd = review.filter((r) => (r.ok ?? '').trim() && !decision(r));
 if (odd.length) {
-  console.error(`The ok column may hold only y, n or nothing. Fix: ${odd.map((r) => `${r.id} ("${r.ok}")`).join(', ')}`);
+  console.error(`The ok column may hold only y, yes, n, no or nothing. Fix: ${odd.map((r) => `${r.id} ("${r.ok}")`).join(', ')}`);
+  process.exit(1);
+}
+
+// fix_actor, fix_signal, fix_relevance replace the agent's value for that event. Each is checked against the PRD §2.6 lists.
+const FIXES = [['fix_actor', 'actor', ACTORS], ['fix_signal', 'signal', SIGNALS], ['fix_relevance', 'relevance', RELEVANCE]];
+const fixesOf = (r) => Object.fromEntries(FIXES.map(([col, field, list]) => {
+  const raw = (r[col] ?? '').trim();
+  return [field, raw && (list.find((v) => v.toLowerCase() === raw.toLowerCase()) ?? null)];
+}).filter(([, v]) => v !== ''));
+const badFix = review.flatMap((r) => FIXES.flatMap(([col, , list]) => {
+  const raw = (r[col] ?? '').trim();
+  if (!raw) return [];
+  if (r.kind !== 'event') return [`${r.id}: ${col} only applies to events`];
+  return list.some((v) => v.toLowerCase() === raw.toLowerCase()) ? [] : [`${r.id}: ${col} "${raw}" is not one of ${list.join(', ')}`];
+}));
+if (badFix.length) {
+  console.error('Nothing was applied. Fix these first:');
+  for (const p of badFix) console.error(`  - ${p}`);
   process.exit(1);
 }
 
@@ -30,13 +50,16 @@ const problems = [];
 
 // Events: the verified form carries lag_days, the days to the earlier move it answers (PRD §4.4).
 const newEvents = [];
+const changes = new Map(); // what the reviewer's fix_ values changed, for the log
 for (const r of yes.filter((x) => x.kind === 'event')) {
   const e = stagedEvents.get(r.id);
   if (!e) { problems.push(`${r.id}: not in staging (already applied?)`); continue; }
   if (knownEvents.has(e.event_id)) { problems.push(`${r.id}: already verified`); continue; }
+  const fix = fixesOf(r);
+  changes.set(`event:${r.id}`, Object.entries(fix).filter(([k, v]) => e[k] !== v).map(([k, v]) => `${k}: ${e[k]} -> ${v}`).join('; '));
   newEvents.push({
-    event_id: e.event_id, event_date: e.event_date, actor: e.actor, target: e.target || 'market',
-    action_type: e.action_type, signal: e.signal, relevance: e.relevance, responds_to: e.responds_to || null, lag_days: null,
+    event_id: e.event_id, event_date: e.event_date, actor: fix.actor ?? e.actor, target: e.target || 'market',
+    action_type: e.action_type, signal: fix.signal ?? e.signal, relevance: fix.relevance ?? e.relevance, responds_to: e.responds_to || null, lag_days: null,
     summary_en: e.summary_en, summary_zh: e.summary_zh,
     source_name: e.source_name, source_url: e.source_url, source_tier: Number(e.source_tier),
     checked_by: REVIEWER, checked_date: today,
@@ -77,9 +100,9 @@ const done = new Set([...yes, ...no].map((r) => `${r.kind}:${r.id}`));
 writeCsv(file('events.csv'), EVENT_COLUMNS, [...stagedEvents.values()].filter((e) => !done.has(`event:${e.event_id}`)));
 writeCsv(file('figures.csv'), FIGURE_COLUMNS, [...stagedFigures.values()].filter((f) => !done.has(`figure:${f.figure_id}`)));
 writeCsv(file('review.csv'), REVIEW_COLUMNS, review.filter((r) => !done.has(`${r.kind}:${r.id}`)));
-const LOG = ['decided_date', 'decision', 'kind', 'id', 'source_url', 'note', 'decided_by'];
+const LOG = ['decided_date', 'decision', 'kind', 'id', 'source_url', 'note', 'changes', 'decided_by'];
 const old = readCsv(file('review_log.csv'));
-writeCsv(file('review_log.csv'), LOG, [...old, ...[...yes, ...no].map((r) => ({ decided_date: today, decision: decision(r), kind: r.kind, id: r.id, source_url: r.source_url, note: r.note, decided_by: REVIEWER }))]);
+writeCsv(file('review_log.csv'), LOG, [...old, ...[...yes, ...no].map((r) => ({ decided_date: today, decision: decision(r), kind: r.kind, id: r.id, source_url: r.source_url, note: r.note, changes: changes.get(`${r.kind}:${r.id}`) ?? '', decided_by: REVIEWER }))]);
 const manifest = rebuildManifest(today);
 
 console.log(`Applied: ${newEvents.length} events and ${newFigures.length} figures verified by ${REVIEWER} on ${today}.`);

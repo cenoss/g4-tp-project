@@ -1,11 +1,13 @@
 // npm run review : lists the staged rows that are ready for a person to check, in data_staging/review.csv.
 // Ready means: an event the Evidence Analyst has tagged (action type, signal, relevance, both summaries), or any figure.
-// Rows already in review.csv keep the ok and note they were given.
+// Rows already in review.csv keep every value the reviewer entered (ok, note, fix_*); only new rows are added.
 import { PATHS } from '../collect/config.mjs';
 import { file, readCsv, writeCsv } from '../collect/stage.mjs';
 import { rebuildManifest } from './lib.mjs';
 
-export const REVIEW_COLUMNS = ['kind', 'id', 'date', 'who', 'what', 'detail', 'source_name', 'source_url', 'source_tier', 'ok', 'note'];
+// ok, note and the three fix_ columns are the reviewer's: a rebuild never changes them (fix_ values only apply to events).
+export const REVIEW_COLUMNS = ['kind', 'id', 'date', 'who', 'what', 'detail', 'source_name', 'source_url', 'source_tier', 'ok', 'note', 'fix_actor', 'fix_signal', 'fix_relevance'];
+export const REVIEWER_COLUMNS = ['ok', 'note', 'fix_actor', 'fix_signal', 'fix_relevance'];
 const tagged = (e) => ['action_type', 'signal', 'relevance', 'summary_zh', 'summary_en'].every((k) => e[k]);
 
 export function buildReview() {
@@ -23,7 +25,7 @@ export function buildReview() {
       what: `${f.value} ${f.unit}`, detail: `${f.metric}${f.detail ? ` · ${f.detail}` : ''}`,
       source_name: f.source_name, source_url: f.source_url, source_tier: f.source_tier,
     })),
-  ].map((r) => ({ ...r, ok: previous.get(`${r.kind}:${r.id}`)?.ok ?? '', note: previous.get(`${r.kind}:${r.id}`)?.note ?? '' }));
+  ].map((r) => ({ ...r, ...Object.fromEntries(REVIEWER_COLUMNS.map((c) => [c, previous.get(`${r.kind}:${r.id}`)?.[c] ?? ''])) }));
   writeCsv(file('review.csv'), REVIEW_COLUMNS, rows);
   return { ready: rows.length, untagged: events.length - events.filter(tagged).length };
 }

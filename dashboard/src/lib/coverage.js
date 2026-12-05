@@ -16,24 +16,39 @@ const SOURCE_NAME = {
 const day = (iso) => { const { d, m } = parts(iso); return `${d} ${MON[m - 1]}`; };
 const dayZh = (iso) => { const { d, m } = parts(iso); return `${m}月${d}日`; };
 
+const RIVAL_IDS = new Set(['nownews', 'tvbs', 'setn']);
+
 /**
- * What the loaded events cover. Once a collection run has written `platform_from` and `rival_from`, the line states the
- * first day each group actually reaches; before that it falls back to the planned window.
- * "Events loaded to 5 Dec 2026: platform moves from 2 Dec; rival outlet moves from 4 Dec; plus team-added records. ..."
+ * What the loaded events cover, in plain words, from what the collection runs actually reached (the manifest's coverage).
+ * "Events to 5 Dec 2026. Platforms: from 1 Sep. Rival outlets: from 3 Dec, plus team-added records. NOWnews: team-added records only. ..."
+ * Before any run has said what it reached, the planned window is shown instead.
  */
 export function coverageText(cov, lang) {
   const c = { ...DEFAULT_COVERAGE, ...cov };
   if (c.platform_from === undefined) return plannedText(c, lang);
   const b = parts(c.events_to);
-  const names = (c.not_reached ?? []).map((id) => SOURCE_NAME[id] ?? id).join(', ');
+  const missing = (c.not_reached ?? []).map((id) => ({ id, name: SOURCE_NAME[id] ?? id }));
+  const rivalsOnlyTeam = missing.filter((m) => RIVAL_IDS.has(m.id)).map((m) => m.name);
+  const platformsMissing = missing.filter((m) => !RIVAL_IDS.has(m.id)).map((m) => m.name);
+  const team = c.team_added;
   if (lang === 'zh') {
-    const from = (a, all) => (a ? `${dayZh(a)}${all && all !== a ? `（所有來源自${dayZh(all)}）` : ''}` : '尚無');
-    const bits = [`平台動態自${from(c.platform_from, c.platform_all_from)}`, `競爭媒體動態自${from(c.rival_from, c.rival_all_from)}`];
-    return `已載入事件至${b.y}年${b.m}月${b.d}日：${bits.join('；')}${c.team_added ? '；另含團隊補充紀錄' : ''}。${names ? `尚未取得：${names}。` : ''}較早的事件（${c.pending_from?.slice(0, 4) ?? 2025}年起）將按週分批補入。`;
+    return [
+      `事件資料至${b.y}年${b.m}月${b.d}日。`,
+      `平台：自${c.platform_from ? dayZh(c.platform_from) : '尚無資料'}起。`,
+      `競爭媒體：自${c.rival_from ? dayZh(c.rival_from) : '尚無資料'}起${team ? '，另有團隊補充紀錄' : ''}。`,
+      ...rivalsOnlyTeam.map((n) => `${n}：僅有團隊補充紀錄。`),
+      platformsMissing.length ? `尚未取得的平台來源：${platformsMissing.join('、')}。` : '',
+      `較早的事件（${c.pending_from?.slice(0, 4) ?? 2025}年起）將按週分批補入。`,
+    ].filter(Boolean).join('');
   }
-  const from = (a, all) => (a ? `${day(a)}${all && all !== a ? ` (every source from ${day(all)})` : ''}` : 'none yet');
-  const bits = [`platform moves from ${from(c.platform_from, c.platform_all_from)}`, `rival outlet moves from ${from(c.rival_from, c.rival_all_from)}`];
-  return `Events loaded to ${b.d} ${MON[b.m - 1]} ${b.y}: ${bits.join('; ')}${c.team_added ? '; plus team-added records' : ''}. ${names ? `Not reached: ${names}. ` : ''}Earlier events (from ${MONTH[parts(c.pending_from ?? '2025-01-01').m - 1]} ${c.pending_from?.slice(0, 4) ?? 2025}) follow in weekly batches.`;
+  return [
+    `Events to ${b.d} ${MON[b.m - 1]} ${b.y}.`,
+    `Platforms: from ${c.platform_from ? day(c.platform_from) : 'no data yet'}.`,
+    `Rival outlets: from ${c.rival_from ? day(c.rival_from) : 'no data yet'}${team ? ', plus team-added records' : ''}.`,
+    ...rivalsOnlyTeam.map((n) => `${n}: team-added records only.`),
+    platformsMissing.length ? `Platform sources not reached: ${platformsMissing.join(', ')}.` : '',
+    `Earlier events (from ${MONTH[parts(c.pending_from ?? '2025-01-01').m - 1]} ${c.pending_from?.slice(0, 4) ?? 2025}) follow in weekly batches.`,
+  ].filter(Boolean).join(' ');
 }
 
 /** The planned window, before any run has said what it reached. */

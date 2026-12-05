@@ -74,7 +74,7 @@ for (const source of EVENT_SOURCES.filter(wanted)) {
 
 for (const source of FIGURE_SOURCES.filter(wanted)) {
   const log = logger.for(source.id);
-  const ctx = { get: (url, opts) => getText(url, log, opts), log };
+  const ctx = { get: (url, opts) => getText(url, log, opts), log, window };
   const s = { rows: 0, added: 0, duplicate: 0 };
   summary.sources[source.id] = s;
   try {
@@ -86,12 +86,17 @@ for (const source of FIGURE_SOURCES.filter(wanted)) {
   console.log(`  ${source.id.padEnd(22)} rows ${String(s.rows).padStart(4)}  staged ${String(s.added).padStart(4)}`);
 }
 
+summary.youtube = youtube.report;
 summary.robots = robotsReport.map((r) => ({ site: r.origin, robots: r.status, skipped_paths: r.skipped }));
 summary.staging = staging.stats;
 if (!dryRun) {
   staging.save();
   writeQueryLog(today, `${window.from}..${window.to}`, queryStats);
   writeFileSync(file('last_run.json'), `${JSON.stringify(summary, null, 2)}\n`);
+}
+if (youtube.report.channels.length) {
+  console.log(`YouTube channels (quota ${youtube.report.quota_units} of ${youtube.QUOTA_STOP} units${youtube.report.quota_stopped ? ', STOPPED at the limit' : ''}):`);
+  for (const c of youtube.report.channels) console.log(`  ${c.subject.padEnd(8)} ${c.handle.padEnd(13)} ${c.channel_id ?? '—'}  "${c.title ?? '—'}"  subs ${c.subscribers ?? '—'}  uploads read ${c.uploads_read}  ${c.status}`);
 }
 const skipped = summary.robots.filter((r) => r.skipped_paths.length || r.robots !== 'read');
 console.log(`Staged ${staging.stats.added} new rows (${staging.stats.duplicates} duplicates, ${staging.stats.capped} over the weekly cap).`);

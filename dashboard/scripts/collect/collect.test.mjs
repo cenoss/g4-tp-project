@@ -66,3 +66,14 @@ test('ISO week', () => {
   assert.equal(isoWeek('2026-11-02'), '2026-W45');
   assert.equal(isoWeek('2026-11-29'), '2026-W48');
 });
+
+import { isoSeconds, monthsOf } from './sources/youtube.mjs';
+
+test('YouTube durations and months', () => {
+  assert.equal(isoSeconds('PT59S'), 59);
+  assert.equal(isoSeconds('PT3M'), 180);
+  assert.equal(isoSeconds('PT1H2M3S'), 3723);
+  assert.equal(isoSeconds('nonsense'), null);
+  assert.deepEqual(monthsOf('2026-09-01', '2026-12-05'), ['2026-09', '2026-10', '2026-11', '2026-12']);
+  assert.deepEqual(monthsOf('2025-11-15', '2026-02-01'), ['2025-11', '2025-12', '2026-01', '2026-02']);
+});

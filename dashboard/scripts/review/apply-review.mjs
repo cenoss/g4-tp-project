@@ -27,12 +27,19 @@ const fixesOf = (r) => Object.fromEntries(FIXES.map(([col, field, list]) => {
   const raw = (r[col] ?? '').trim();
   return [field, raw && (list.find((v) => v.toLowerCase() === raw.toLowerCase()) ?? null)];
 }).filter(([, v]) => v !== ''));
-const badFix = review.flatMap((r) => FIXES.flatMap(([col, , list]) => {
+// fix_responds_to: the event_id of the earlier move this one answers. Whether that event exists and is earlier is checked below.
+const EVENT_ID = /^EV-\d{8}-\d{3}$/;
+const badFix = review.flatMap((r) => {
+  const raw = (r.fix_responds_to ?? '').trim();
+  if (!raw) return [];
+  if (r.kind !== 'event') return [`${r.id}: fix_responds_to only applies to events`];
+  return EVENT_ID.test(raw) && raw !== r.id ? [] : [`${r.id}: fix_responds_to "${raw}" must be another event_id such as EV-20261023-001`];
+}).concat(review.flatMap((r) => FIXES.flatMap(([col, , list]) => {
   const raw = (r[col] ?? '').trim();
   if (!raw) return [];
   if (r.kind !== 'event') return [`${r.id}: ${col} only applies to events`];
   return list.some((v) => v.toLowerCase() === raw.toLowerCase()) ? [] : [`${r.id}: ${col} "${raw}" is not one of ${list.join(', ')}`];
-}));
+})));
 if (badFix.length) {
   console.error('Nothing was applied. Fix these first:');
   for (const p of badFix) console.error(`  - ${p}`);
@@ -56,10 +63,12 @@ for (const r of yes.filter((x) => x.kind === 'event')) {
   if (!e) { problems.push(`${r.id}: not in staging (already applied?)`); continue; }
   if (knownEvents.has(e.event_id)) { problems.push(`${r.id}: already verified`); continue; }
   const fix = fixesOf(r);
-  changes.set(`event:${r.id}`, Object.entries(fix).filter(([k, v]) => e[k] !== v).map(([k, v]) => `${k}: ${e[k]} -> ${v}`).join('; '));
+  const answers = (r.fix_responds_to ?? '').trim();
+  if (answers) fix.responds_to = answers;
+  changes.set(`event:${r.id}`, Object.entries(fix).filter(([k, v]) => (e[k] ?? '') !== v).map(([k, v]) => `${k}: ${e[k] || 'none'} -> ${v}`).join('; '));
   newEvents.push({
     event_id: e.event_id, event_date: e.event_date, actor: fix.actor ?? e.actor, target: e.target || 'market',
-    action_type: e.action_type, signal: fix.signal ?? e.signal, relevance: fix.relevance ?? e.relevance, responds_to: e.responds_to || null, lag_days: null,
+    action_type: e.action_type, signal: fix.signal ?? e.signal, relevance: fix.relevance ?? e.relevance, responds_to: fix.responds_to ?? (e.responds_to || null), lag_days: null,
     summary_en: e.summary_en, summary_zh: e.summary_zh,
     source_name: e.source_name, source_url: e.source_url, source_tier: Number(e.source_tier),
     checked_by: REVIEWER, checked_date: today,
@@ -70,6 +79,7 @@ for (const e of newEvents) {
   if (!e.responds_to) continue;
   const earlier = allEvents.get(e.responds_to);
   if (!earlier) problems.push(`${e.event_id}: answers ${e.responds_to}, which is not verified yet. Approve that one first, or clear responds_to.`);
+  else if (earlier.event_date > e.event_date) problems.push(`${e.event_id}: answers ${e.responds_to}, which is dated later (${earlier.event_date})`);
   else e.lag_days = daysBetween(earlier.event_date, e.event_date);
 }
 

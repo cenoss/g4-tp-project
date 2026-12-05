@@ -5,9 +5,9 @@ import { PATHS } from '../collect/config.mjs';
 import { file, readCsv, writeCsv } from '../collect/stage.mjs';
 import { rebuildManifest } from './lib.mjs';
 
-// ok, note and the three fix_ columns are the reviewer's: a rebuild never changes them (fix_ values only apply to events).
-export const REVIEW_COLUMNS = ['kind', 'id', 'date', 'who', 'what', 'detail', 'source_name', 'source_url', 'source_tier', 'ok', 'note', 'fix_actor', 'fix_signal', 'fix_relevance'];
-export const REVIEWER_COLUMNS = ['ok', 'note', 'fix_actor', 'fix_signal', 'fix_relevance'];
+// ok, note and the four fix_ columns are the reviewer's: a rebuild never changes them (fix_ values only apply to events).
+export const REVIEW_COLUMNS = ['kind', 'id', 'date', 'who', 'what', 'detail', 'source_name', 'source_url', 'source_tier', 'ok', 'note', 'fix_actor', 'fix_signal', 'fix_relevance', 'fix_responds_to'];
+export const REVIEWER_COLUMNS = ['ok', 'note', 'fix_actor', 'fix_signal', 'fix_relevance', 'fix_responds_to'];
 const tagged = (e) => ['action_type', 'signal', 'relevance', 'summary_zh', 'summary_en'].every((k) => e[k]);
 
 export function buildReview() {

@@ -68,3 +68,22 @@ test('apply-review stops, writing nothing, on a bad ok or a bad fix_ value', () 
     assert.equal(read(join(sb.dir, 'staging/events.csv')).length, 1);
   }
 });
+
+test('fix_responds_to links an event to an earlier one in the same run and sets lag_days', () => {
+  const sb = sandbox([ev('EV-20261023-001', '2026-10-23'), ev('EV-20261119-004', '2026-11-19')]);
+  sb.run('./build-review.mjs');
+  setReview(sb.review(), { 'EV-20261023-001': { ok: 'y' }, 'EV-20261119-004': { ok: 'y', fix_responds_to: 'EV-20261023-001' } });
+  const out = sb.run('./apply-review.mjs');
+  assert.equal(out.status, 0, out.stderr);
+  const rows = Object.fromEntries(JSON.parse(readFileSync(sb.verified('events.json'), 'utf8')).map((e) => [e.event_id, e]));
+  assert.deepEqual([rows['EV-20261119-004'].responds_to, rows['EV-20261119-004'].lag_days, rows['EV-20261119-004'].checked_by], ['EV-20261023-001', 27, 'Peter']);
+});
+
+test('fix_responds_to to an event that is not approved stops the run', () => {
+  const sb = sandbox([ev('EV-20261023-001', '2026-10-23'), ev('EV-20261119-004', '2026-11-19')]);
+  sb.run('./build-review.mjs');
+  setReview(sb.review(), { 'EV-20261023-001': { ok: 'n' }, 'EV-20261119-004': { ok: 'y', fix_responds_to: 'EV-20261023-001' } });
+  const out = sb.run('./apply-review.mjs');
+  assert.equal(out.status, 1);
+  assert.match(out.stderr, /not verified yet/);
+});

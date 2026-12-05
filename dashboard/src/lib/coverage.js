@@ -27,10 +27,12 @@ export function coverageText(cov, lang) {
   const b = parts(c.events_to);
   const names = (c.not_reached ?? []).map((id) => SOURCE_NAME[id] ?? id).join(', ');
   if (lang === 'zh') {
-    const bits = [`平台動態自${c.platform_from ? dayZh(c.platform_from) : '—'}`, `競爭媒體動態自${c.rival_from ? dayZh(c.rival_from) : '—'}`];
+    const from = (a, all) => (a ? `${dayZh(a)}${all && all !== a ? `（所有來源自${dayZh(all)}）` : ''}` : '尚無');
+    const bits = [`平台動態自${from(c.platform_from, c.platform_all_from)}`, `競爭媒體動態自${from(c.rival_from, c.rival_all_from)}`];
     return `已載入事件至${b.y}年${b.m}月${b.d}日：${bits.join('；')}${c.team_added ? '；另含團隊補充紀錄' : ''}。${names ? `尚未取得：${names}。` : ''}較早的事件（${c.pending_from?.slice(0, 4) ?? 2025}年起）將按週分批補入。`;
   }
-  const bits = [`platform moves from ${c.platform_from ? day(c.platform_from) : 'none yet'}`, `rival outlet moves from ${c.rival_from ? day(c.rival_from) : 'none yet'}`];
+  const from = (a, all) => (a ? `${day(a)}${all && all !== a ? ` (every source from ${day(all)})` : ''}` : 'none yet');
+  const bits = [`platform moves from ${from(c.platform_from, c.platform_all_from)}`, `rival outlet moves from ${from(c.rival_from, c.rival_all_from)}`];
   return `Events loaded to ${b.d} ${MON[b.m - 1]} ${b.y}: ${bits.join('; ')}${c.team_added ? '; plus team-added records' : ''}. ${names ? `Not reached: ${names}. ` : ''}Earlier events (from ${MONTH[parts(c.pending_from ?? '2025-01-01').m - 1]} ${c.pending_from?.slice(0, 4) ?? 2025}) follow in weekly batches.`;
 }
 

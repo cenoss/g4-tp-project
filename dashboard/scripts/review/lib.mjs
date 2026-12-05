@@ -23,8 +23,8 @@ const readJson = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'ut
 
 /**
  * What the data actually covers, from the last collection run: for each source the first day it reached
- * (never before the event window), then per group the latest such day among the sources that returned anything,
- * so the line never claims more than every one of them reached. Sources that returned nothing are listed apart.
+ * (never before the event window). Per group: the earliest such day, and the day from which every source that returned
+ * anything reaches, so the line shows both and claims no more than was read. Sources that returned nothing are listed apart.
  */
 export function coverageFromRuns(old = null) {
   const run = readJson(join(PATHS.staging, 'last_run.json'));
@@ -32,12 +32,14 @@ export function coverageFromRuns(old = null) {
   const sources = Object.entries(run.sources).filter(([, s]) => 'first_date' in s).map(([id, s]) => ({
     id, group: OUTLET_GROUP[id] ?? 'platform', covered_from: s.seen && s.first_date ? (s.first_date > run.window.from ? s.first_date : run.window.from) : null, covered_to: s.last_date ?? null,
   }));
-  const from = (group) => sources.filter((s) => s.group === group && s.covered_from).map((s) => s.covered_from).sort().at(-1) ?? null;
+  const reached = (group) => sources.filter((s) => s.group === group && s.covered_from).map((s) => s.covered_from).sort();
+  const earliest = (group) => reached(group)[0] ?? null; // the first day any source in the group reaches
+  const everySource = (group) => reached(group).at(-1) ?? null; // the first day every source that returned anything reaches
   const none = (group) => sources.filter((s) => s.group === group && !s.covered_from).map((s) => s.id);
   const inbox = readJson(join(PATHS.staging, 'inbox_report.json'));
   return {
     events_from: run.window.from, events_to: run.window.to,
-    platform_from: from('platform'), rival_from: from('rival'),
+    platform_from: earliest('platform'), platform_all_from: everySource('platform'), rival_from: earliest('rival'), rival_all_from: everySource('rival'),
     not_reached: [...none('platform'), ...none('rival')],
     team_added: (inbox?.loaded?.manual_records ?? 0) > 0 || old?.team_added === true, // stays on once the team has added rows
     sources,

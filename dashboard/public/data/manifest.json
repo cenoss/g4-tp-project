@@ -8,7 +8,89 @@
     "events_from": "2026-09-01",
     "events_to": "2026-12-05",
     "pending_from": "2025-01-01",
-    "pending_to": "2026-08-31"
+    "pending_to": "2026-08-31",
+    "platform_from": "2026-09-01",
+    "platform_all_from": "2026-12-04",
+    "rival_from": "2026-12-03",
+    "rival_all_from": "2026-12-04",
+    "not_reached": [
+      "nownews"
+    ],
+    "team_added": false,
+    "sources": [
+      {
+        "id": "google-blog",
+        "group": "platform",
+        "covered_from": "2026-12-02",
+        "covered_to": "2026-12-04"
+      },
+      {
+        "id": "google-blog-tw",
+        "group": "platform",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-12-02"
+      },
+      {
+        "id": "google-search-central",
+        "group": "platform",
+        "covered_from": "2026-09-14",
+        "covered_to": "2026-12-01"
+      },
+      {
+        "id": "meta-newsroom",
+        "group": "platform",
+        "covered_from": "2026-11-24",
+        "covered_to": "2026-12-04"
+      },
+      {
+        "id": "youtube-blog",
+        "group": "platform",
+        "covered_from": "2026-10-12",
+        "covered_to": "2026-12-05"
+      },
+      {
+        "id": "line-today",
+        "group": "platform",
+        "covered_from": "2026-12-04",
+        "covered_to": "2026-12-05"
+      },
+      {
+        "id": "ettoday",
+        "group": "own",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-12-05"
+      },
+      {
+        "id": "ettoday-house",
+        "group": "own",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-07-20"
+      },
+      {
+        "id": "ettoday-pets",
+        "group": "own",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-07-20"
+      },
+      {
+        "id": "nownews",
+        "group": "rival",
+        "covered_from": null,
+        "covered_to": null
+      },
+      {
+        "id": "tvbs",
+        "group": "rival",
+        "covered_from": "2026-12-03",
+        "covered_to": "2026-12-05"
+      },
+      {
+        "id": "setn",
+        "group": "rival",
+        "covered_from": "2026-12-04",
+        "covered_to": "2026-12-05"
+      }
+    ]
   },
   "files": [
     {

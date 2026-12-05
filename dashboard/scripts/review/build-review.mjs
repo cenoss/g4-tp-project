@@ -3,6 +3,7 @@
 // Rows already in review.csv keep the ok and note they were given.
 import { PATHS } from '../collect/config.mjs';
 import { file, readCsv, writeCsv } from '../collect/stage.mjs';
+import { rebuildManifest } from './lib.mjs';
 
 export const REVIEW_COLUMNS = ['kind', 'id', 'date', 'who', 'what', 'detail', 'source_name', 'source_url', 'source_tier', 'ok', 'note'];
 const tagged = (e) => ['action_type', 'signal', 'relevance', 'summary_zh', 'summary_en'].every((k) => e[k]);
@@ -29,6 +30,7 @@ export function buildReview() {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { ready, untagged } = buildReview();
+  rebuildManifest(); // the site's "Events loaded" line follows what the collection runs actually reached
   console.log(`review.csv: ${ready} rows ready for review${untagged ? `; ${untagged} staged events are not tagged yet and are left out` : ''}.`);
   console.log(`Fill the ok column with y or n (note is free text), then run: npm run apply-review   (${PATHS.staging}/review.csv)`);
 }

@@ -7,7 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "sample-data": "node scripts/generate-sample-data.mjs"
+    "sample-data": "node scripts/generate-sample-data.mjs",
+    "collect": "node scripts/collect/run.mjs",
+    "load-inbox": "node scripts/collect/inbox.mjs",
+    "review": "node scripts/review/build-review.mjs",
+    "apply-review": "node scripts/review/apply-review.mjs",
+    "manifest": "node -e \"import('./scripts/review/lib.mjs').then(m=>console.log(m.rebuildManifest().files))\"",
+    "test": "node --test scripts/"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",

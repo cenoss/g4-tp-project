@@ -4,3 +4,6 @@ dist/
 *.local
 .env
 .env.*
+
+# Keys stay out of git; only the template is committed.
+!.env.example

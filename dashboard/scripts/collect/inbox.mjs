@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from '
 import { join, relative } from 'node:path';
 import { ACTORS, ACTION_TYPES, RELEVANCE, SIGNALS } from '../../src/lib/model.js';
 import { EVENTS_FROM, EVENTS_TO, PATHS } from './config.mjs';
-import { file, makeLogger, openStaging, readCsv } from './stage.mjs';
+import { file, makeLogger, openStaging, readCsv, readVerified } from './stage.mjs';
 
 // What each folder is for, and the files a team member puts there (README.md in data_inbox says the same).
 export const FOLDERS = {
@@ -29,7 +29,13 @@ const URL_OK = /^https?:\/\/\S+$/;
 const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 const log = makeLogger(today, { agent: 'inbox-loader' }).for('inbox');
 const staging = openStaging();
-const report = { loaded: {}, missing: [], rejected: 0, documents: [] };
+const report = { loaded: {}, missing: [], rejected: 0, rejected_rows: [], already_staged: [], already_verified: [], same_url_other_fields: [], documents: [] };
+
+// A row with the same source_url, event_date, actor and action_type as one already staged (or verified) is not staged again.
+// Tomorrow's manual_records.csv repeats earlier rows, so this is what keeps a reload from doubling them.
+const eventKey = (url, date, actor, action) => [url, date, actor, action ?? ''].join('|');
+const stagedKeys = new Set(readCsv(file('events.csv')).map((e) => eventKey(e.source_url, e.event_date, e.actor, e.action_type)));
+const verifiedKeys = new Set(readVerified('events.json').map((e) => eventKey(e.source_url, e.event_date, e.actor, e.action_type)));
 
 function checkEvent(r, folder) {
   const bad = [];
@@ -51,14 +57,19 @@ function loadEvents(path, folder) {
   let n = 0;
   for (const [i, r] of rows.entries()) {
     const bad = checkEvent(r, folder);
-    if (bad.length) { report.rejected++; log('rejected_row', `${relative(PATHS.inbox, path)} row ${i + 2}: ${bad.join(', ')}`); continue; }
+    const where = `${relative(PATHS.inbox, path)} row ${i + 2}`;
+    if (bad.length) { report.rejected++; report.rejected_rows.push({ row: where, source_url: r.source_url, reason: bad.join(', ') }); log('rejected_row', `${where}: ${bad.join(', ')}`); continue; }
     const actor = r.actor || 'Government';
+    const key = eventKey(r.source_url, r.event_date, actor, r.action_type);
+    if (stagedKeys.has(key)) { report.already_staged.push({ row: where, source_url: r.source_url }); log('already_staged', `${where}: ${r.source_url}`, 'skipped', 'Already staged'); continue; }
+    if (verifiedKeys.has(key)) { report.already_verified.push({ row: where, source_url: r.source_url }); log('already_verified', `${where}: ${r.source_url}`, 'skipped', 'Already verified'); continue; }
     const out = staging.addEvent({
       date: r.event_date, actor, target: r.target ?? '', title: r.summary_en || r.summary_zh || r.title, excerpt: '',
       url: r.source_url, sourceName: r.source_name, tier: Number(r.source_tier), topics: [], mentions: [], queries: [],
       sourceId: folder ?? 'manual', submittedBy: r.submitted_by ?? '',
     }, Object.fromEntries(['action_type', 'signal', 'relevance', 'responds_to', 'summary_zh', 'summary_en'].filter((k) => r[k]).map((k) => [k, r[k]])));
-    if (out === 'added') n++;
+    if (out === 'added') { n++; stagedKeys.add(key); }
+    else { report.same_url_other_fields.push({ row: where, source_url: r.source_url }); log('duplicate_url', `${where}: another row already has this link or describes the same event`, 'skipped', 'Not staged'); }
   }
   return n;
 }
@@ -109,10 +120,13 @@ else {
 }
 
 staging.save();
-writeFileSync(file('inbox_report.json'), `${JSON.stringify({ loaded: report.loaded, missing: report.missing, rejected: report.rejected }, null, 2)}\n`);
+writeFileSync(file('inbox_report.json'), `${JSON.stringify({ loaded: report.loaded, missing: report.missing, rejected: report.rejected, rejected_rows: report.rejected_rows, already_staged: report.already_staged, already_verified: report.already_verified, same_url_other_fields: report.same_url_other_fields }, null, 2)}\n`);
 writeFileSync(file('inbox_files.json'), `${JSON.stringify(report.documents, null, 2)}\n`);
 console.log('Inbox loaded:');
 for (const [k, n] of Object.entries(report.loaded)) console.log(`  ${k.padEnd(24)} ${n} staged`);
 console.log(`  source documents listed for the Evidence Analyst: ${report.documents.length}`);
 console.log(report.missing.length ? `Missing (not an error): ${report.missing.join(', ')}` : 'Nothing missing.');
-if (report.rejected) console.log(`Rejected rows: ${report.rejected} (see data_staging/run_log.csv)`);
+for (const [label, list] of [['already staged', report.already_staged], ['already verified', report.already_verified], ['not staged: same link or same event as a staged row, other fields differ', report.same_url_other_fields]]) {
+  if (list.length) console.log(`Skipped, ${label}: ${list.length}\n${list.map((x) => `    ${x.row}  ${x.source_url}`).join('\n')}`);
+}
+if (report.rejected) console.log(`Rejected rows: ${report.rejected}\n${report.rejected_rows.map((x) => `    ${x.row}  ${x.reason}`).join('\n')}`);

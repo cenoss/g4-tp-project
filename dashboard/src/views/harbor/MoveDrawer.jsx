@@ -3,7 +3,7 @@ import { Check, ChevronLeft, ChevronRight, CornerDownRight, ExternalLink, X } fr
 import { useI18n } from '../../lib/i18n.jsx';
 import { useDash } from '../../lib/dash.js';
 import { breaksResponseRule } from '../../lib/model.js';
-import { Alert, SignalTag } from '../../components/ui.jsx';
+import { Alert, SignalTag, Unverified } from '../../components/ui.jsx';
 import { ActionCard } from '../../components/cards.jsx';
 import { MoveResponse } from './WatchTower.jsx';
 
@@ -74,7 +74,8 @@ export function MoveDrawer({ e, watch, shown, onOpen, onClose, tracking }) {
               {e.source_url ? <a href={e.source_url} target="_blank" rel="noreferrer">{e.source_name} <ExternalLink size={11} aria-hidden /></a> : e.source_name}
               {e.source_tier && <span className="muted"> · {t('tierN', { n: e.source_tier })}</span>}
             </p>
-            {detail && <p className="small muted">{t('checkedBy', { who: e.checked_by ?? '—', date: e.checked_date ?? '—' })}</p>}
+            {!e.checked_by && <p className="small"><Unverified /></p>}
+            {detail && e.checked_by && <p className="small muted">{t('checkedBy', { who: e.checked_by, date: e.checked_date ?? '—' })}</p>}
           </section>
 
           <section className="drawer-sec">

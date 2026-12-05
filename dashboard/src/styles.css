@@ -821,3 +821,9 @@ table.data td.wrap { white-space: normal; min-width: 180px; }
 .profile-table { table-layout: fixed; }
 .profile-table td.wrap { min-width: 0; }
 .profile-table th[scope='row'] { width: 128px; }
+
+/* Coverage of the loaded data, the draft notice, and the same line on the standalone lighthouse page. */
+.coverage-note, .draft-note { display: flex; gap: var(--space-2); align-items: flex-start; font-size: 13px; color: var(--ink-2); }
+.coverage-note svg, .draft-note svg { flex: none; margin-top: 2px; }
+.draft-note { color: var(--sample-ink); background: var(--sample-bg); border: 1px solid var(--sample-border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
+.lighthouse-coverage { position: absolute; left: 16px; bottom: 12px; z-index: 3; max-width: min(560px, calc(100% - 32px)); margin: 0; font-size: 12px; color: rgb(255 255 255 / 0.78); text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); pointer-events: none; }

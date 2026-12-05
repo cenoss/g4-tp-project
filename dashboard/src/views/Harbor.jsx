@@ -82,7 +82,7 @@ export default function Harbor({ section }) {
                 <button type="button" className="link-btn" onClick={() => setScenario(null)}><RotateCcw size={12} aria-hidden /> {t('resetScenario')}</button>
               </div>
             )}
-            {errors.verdicts ? <FileError file="verdicts.json" /> : (
+            {errors.verdicts ? <FileError file="verdicts.json" /> : board.length === 0 ? <div className="state">{t('noData')}</div> : (
               <div className="grid grid-2">
                 {board.map((p) => (
                   <VerdictCard

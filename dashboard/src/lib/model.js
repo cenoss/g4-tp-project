@@ -170,7 +170,7 @@ export function evaluateTriggers(data, { from, to }) {
     )));
   }
 
-  // New data arrives: an annual figure (Reuters Institute, EMI annual report, DMA: period YYYY) is verified
+  // New data arrives: an annual figure (Reuters Institute, NCC survey, EMI annual report: period YYYY) is verified
   // inside the window. Weekly API figures such as YouTube statistics are routine updates, not new data.
   if (data.figures) {
     out.push(result('new_data', group(
@@ -185,18 +185,6 @@ export function evaluateTriggers(data, { from, to }) {
 /** The fired triggers as watch_briefs.json `triggers_fired` records. */
 export const firedTriggers = (results) => results.filter((r) => r.status === 'fired')
   .flatMap((r) => r.hits.map((h) => ({ trigger: r.id, player: h.player, detail: h.ids.join(', ') })));
-
-/** §5.7 parent-company context: last close of the week against the last close of the week before. */
-export function emiWeek(stock, { from, to }) {
-  const inWeek = (stock ?? []).filter((r) => r.date >= from && r.date <= to);
-  const before = (stock ?? []).filter((r) => r.date < from);
-  const close = inWeek.at(-1)?.close ?? null;
-  const prev = before.at(-1)?.close ?? null;
-  return {
-    week_close: close,
-    week_change_pct: close != null && prev != null ? Math.round((close / prev - 1) * 10000) / 100 : null,
-  };
-}
 
 /** §4.1 response status: for each move, the verified moves that answer it, with the days taken. */
 export function responsesTo(events) {

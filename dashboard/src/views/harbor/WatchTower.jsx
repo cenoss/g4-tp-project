@@ -51,7 +51,7 @@ export function WatchTower({ watch, shown, filters, setFilters, player, onClearP
           </div>
 
           <div className="watch-status">
-            <span aria-live="polite" className="tnum">{t('movesShown', { n: shown.length, total: watch.moves.length })}</span>
+            <span aria-live="polite" className="tnum">{watch.moves.length ? t('movesShown', { n: shown.length, total: watch.moves.length }) : t('noData')}</span>
             {player && (
               <button type="button" className="focus-chip" onClick={onClearPlayer}>
                 {t('showingFor', { who: actor(player) })} <X size={12} aria-hidden /><span className="sr-only">{t('clearFocus')}</span>
@@ -66,7 +66,7 @@ export function WatchTower({ watch, shown, filters, setFilters, player, onClearP
           </div>
 
           <div className="watch-scroll">
-            {shown.length === 0 ? <div className="state">{t('noMovesMatch')}</div> : (
+            {shown.length === 0 ? <div className="state">{t(watch.moves.length ? 'noMovesMatch' : 'noData')}</div> : (
               <ul className="move-list watch-moves" tabIndex={0} aria-label={t('competitiveWatch')}>
                 {shown.map((e) => (
                   <WatchMove

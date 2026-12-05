@@ -8,6 +8,7 @@ import { ChartCard, ChartTooltip, LegendItem, fmt } from '../components/ui.jsx';
 import { MARGIN, OUTLET_TOKEN, axisProps, gridProps } from './common.js';
 
 const per = (s) => String(s);
+const anyUnverified = (rows) => rows.some((f) => !f.checked_by);
 const figs = (data, metric, subject) => (data.figures ?? []).filter((f) => f.metric === metric && (!subject || f.subject === subject));
 
 /** C1 — weekly use and trust by brand (grouped bar), one survey year at a time. */
@@ -26,7 +27,7 @@ export function C1UseTrust() {
 
   return (
     <ChartCard
-      id="C1" title={t('C1')} question={t('C1q')} source="figures.csv · Reuters Institute DNR" asOf={y} indicative
+      id="C1" title={t('C1')} question={t('C1q')} source="figures.csv · Reuters Institute DNR" asOf={y} indicative unverified={anyUnverified(use)}
       error={errors.figures && 'figures.csv'} empty={!rows.length}
       controls={years.length > 1 && (
         <label className="filter"><span className="filter-label">{t('year')}</span>
@@ -73,7 +74,7 @@ export function C2TrafficMix() {
   }));
   return (
     <ChartCard
-      id="C2" title={t('C2')} question={t('C2q')} source="figures.csv · EMI annual report (MOPS)" asOf={rows.at(-1)?.year} indicative
+      id="C2" title={t('C2')} question={t('C2q')} source="figures.csv · EMI annual report (MOPS)" asOf={rows.at(-1)?.year} indicative unverified={anyUnverified(mix)}
       ids={mix.map((f) => f.figure_id)} note={t('c2Note')}
       error={errors.figures && 'figures.csv'} empty={!rows.length}
       legend={<>
@@ -116,7 +117,7 @@ export function C3YouTube() {
 
   return (
     <ChartCard
-      id="C3" title={t('C3')} question={t('C3q')} source="figures.csv · YouTube Data API v3" asOf={last?.period}
+      id="C3" title={t('C3')} question={t('C3q')} source="figures.csv · YouTube Data API v3" asOf={last?.period} unverified={anyUnverified(subs)}
       error={errors.figures && 'figures.csv'} empty={!rows.length}
       legend={outlets.map((o) => <LegendItem key={o} color={tk[OUTLET_TOKEN[o]]} kind="line">{o}</LegendItem>)}
       table={{ columns: [{ key: 'period', label: t('date') }, ...outlets.map((o) => ({ key: o, label: o, num: true, format: (v) => fmt.int(v) }))], rows: [...rows].reverse() }}
@@ -133,45 +134,6 @@ export function C3YouTube() {
                 ? <text x={x + 6} y={y + 4} fontSize={11} fill={tk[OUTLET_TOKEN[o]]} fontWeight={600}>{o}</text> : null)} />
             </Line>
           ))}
-        </LineChart>
-      </ResponsiveContainer>
-    </ChartCard>
-  );
-}
-
-/** C4 — EMI daily close. Parent-company context only. */
-export function C4EmiPrice() {
-  const { t } = useI18n();
-  const { data, errors, tokens: tk } = useDash();
-  const [range, setRange] = useState('r1y');
-  const stock = data.emi_stock_daily ?? [];
-  const lastDate = stock.at(-1)?.date;
-  const from = range === 'r1y' && lastDate ? new Date(Date.parse(lastDate) - 365 * 864e5).toISOString().slice(0, 10) : '';
-  const rows = stock.filter((r) => r.date >= from);
-
-  return (
-    <ChartCard
-      id="C4" title={t('C4')} question={t('C4q')} source="emi_stock_daily.csv · TWSE" asOf={lastDate} contextOnly
-      error={errors.emi_stock_daily && 'emi_stock_daily.csv'} empty={!rows.length}
-      controls={(
-        <div className="segmented" role="group" aria-label={t('range')}>
-          <button type="button" aria-pressed={range === 'r1y'} onClick={() => setRange('r1y')}>{t('r1y')}</button>
-          <button type="button" aria-pressed={range === 'all'} onClick={() => setRange('all')}>{t('rAll')}</button>
-        </div>
-      )}
-      table={{ columns: [
-        { key: 'date', label: t('date') },
-        { key: 'close', label: t('close'), num: true, format: (v) => fmt.num(v, 2) },
-        { key: 'change_pct', label: t('changePct'), num: true, format: (v) => fmt.signedPct(v) },
-      ], rows: [...rows].reverse() }}
-    >
-      <ResponsiveContainer>
-        <LineChart data={rows} margin={MARGIN}>
-          <CartesianGrid {...gridProps(tk)} />
-          <XAxis dataKey="date" {...axisProps(tk)} minTickGap={48} tickFormatter={(d) => d.slice(0, 7)} />
-          <YAxis {...axisProps(tk)} axisLine={false} width={40} domain={['auto', 'auto']} tickFormatter={(v) => v.toFixed(0)} />
-          <Tooltip content={<ChartTooltip valueFormatter={(v) => `NT$${fmt.num(v, 2)}`} nameFormatter={() => t('close')} />} />
-          <Line dataKey="close" name="close" type="linear" dot={false} stroke={tk['series-1']} strokeWidth={1.75} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </ChartCard>

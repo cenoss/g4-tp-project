@@ -2,22 +2,23 @@
 // Everything here is FICTIONAL: the moves, ratings, recommendations and figures are illustrative scenarios
 // written to look like a realistic weekly run, not findings. No real people are named; source links point
 // to example.org. manifest.json carries "sample": true, which makes the dashboard show the SAMPLE banner
-// and tags. Replace these files with verified exports to go live.
+// and tags. Run with `npm run sample-data`; the files go to public/data-sample/, which the site loads only
+// at ?data=sample. Real data lives in public/data/.
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // Weekly triggers, rating changes, EMI context and derived ratings come from the dashboard's own rules.
 import {
-  daysBetween, emiWeek, evaluateTriggers, firedTriggers, likelihoodFor, monitoringFor, priorityFor, ratingChanges, verdictFor,
+  daysBetween, evaluateTriggers, firedTriggers, likelihoodFor, monitoringFor, priorityFor, ratingChanges, verdictFor,
 } from '../src/lib/model.js';
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data');
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data-sample');
 const RUN_DATE = '2026-11-30';
 const CHECKER = 'Member A'; // placeholder reviewer: no real people are named
 const SECOND = 'Member B';
 
-// Deterministic PRNG, used only for the price walk and subscriber noise, so regenerating gives identical files.
+// Deterministic PRNG, used only for subscriber noise, so regenerating gives identical files.
 let seed = 20261130;
 const rand = () => {
   seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
@@ -25,7 +26,6 @@ const rand = () => {
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-const r2 = (x) => Math.round(x * 100) / 100;
 const addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
 const src = (id) => `https://example.org/sample/${id}`;
 
@@ -152,33 +152,9 @@ for (const [outlet, [a, b]] of Object.entries(YT)) {
   });
 }
 
-// Parent-company context: EMI revenue by segment (MOPS, annual)
-const SEG = { 2024: { new_media: 3850, new_retail: 2920, other: 1460 }, 2025: { new_media: 4120, new_retail: 3050, other: 1510 } };
-for (const [y, segs] of Object.entries(SEG)) {
-  for (const [s, v] of Object.entries(segs)) fig('EMI', 'revenue_ntd_m', s, y, v, 'ntd_m', 'EMI annual report (MOPS)', 1, MIX_CHECKED[y]);
-}
-
-// Competition pressure evidence: Taiwan digital ad spend by format (DMA, annual). The 2025 report lands in W48.
-const ADS = { 2024: [148.2, 221.5, 96.4, 71.8], 2025: [152.9, 238.0, 92.1, 80.6] };
-const ADS_CHECKED = { 2024: '2025-07-10', 2025: '2026-11-25' };
-for (const [y, vals] of Object.entries(ADS)) {
-  ['search', 'social', 'display', 'video'].forEach((f, i) => fig('market', 'ad_spend_ntd_100m', f, y, vals[i], 'ntd_100m', 'DMA Taiwan digital ad spend report', 1, ADS_CHECKED[y]));
-}
-
 // Rival profile: app rating (Google Play) and registered capital (company registration)
 for (const [o, v] of Object.entries({ ETtoday: 4.3, NOWnews: 3.9, TVBS: 4.5, SETN: 4.4 })) fig(o, 'app_rating', null, '2026-11', v, 'rating', 'Google Play', 2, '2026-11-20');
 for (const [o, v] of Object.entries({ ETtoday: 1200, NOWnews: 380, TVBS: 2000, SETN: 1600 })) fig(o, 'capital_ntd_m', null, '2026-04', v, 'ntd_m', 'Company registration', 1, '2026-04-10');
-
-// ───────── emi_stock_daily.csv: synthetic random walk on weekdays ─────────
-const stock = [];
-let close = 18.6;
-for (let d = '2024-01-02'; d <= '2026-11-27'; d = addDays(d, 1)) {
-  const wd = new Date(d).getUTCDay();
-  if (wd === 0 || wd === 6) continue;
-  const prev = close;
-  close = r2(Math.max(8, close * (1 + (rand() - 0.49) * 0.03)));
-  stock.push({ date: d, close, change_pct: stock.length ? r2((close / prev - 1) * 100) : null });
-}
 
 // ───────── verdicts.json: one row per platform and rating round (§2.3, §4.4) ─────────
 const V = (platform, rated_date, cooperation_value, competition_pressure, reason_en, reason_zh, evidence_ids) => ({
@@ -354,7 +330,6 @@ const watch_briefs = WEEKS.map((w) => {
     moves: w.moves,
     rating_changes: ratingChanges(verdicts, outlets, win),
     triggers_fired: firedTriggers(evaluateTriggers({ events, figures }, win)),
-    emi_context: emiWeek(stock, win),
     watch_next: w.watch_next,
     status: w.status, approved_by: w.status === 'approved' ? SECOND : null,
   };
@@ -365,7 +340,6 @@ mkdirSync(OUT, { recursive: true });
 const files = {
   'events.json': events,
   'figures.csv': figures,
-  'emi_stock_daily.csv': stock,
   'verdicts.json': verdicts,
   'outlets.json': outlets,
   'recommendations.json': recommendations,
@@ -388,4 +362,4 @@ const manifest = {
 };
 writeFileSync(join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`Wrote ${manifestFiles.length + 1} files to ${OUT}`);
-for (const b of watch_briefs) console.log(b.week, JSON.stringify({ changes: b.rating_changes, triggers: b.triggers_fired, emi: b.emi_context }));
+for (const b of watch_briefs) console.log(b.week, JSON.stringify({ changes: b.rating_changes, triggers: b.triggers_fired }));

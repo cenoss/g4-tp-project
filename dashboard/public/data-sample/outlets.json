@@ -1,0 +1,445 @@
+[
+  {
+    "outlet": "ETtoday",
+    "market_commonality": null,
+    "resource_similarity": null,
+    "monitoring_priority": null,
+    "awareness": null,
+    "motivation": null,
+    "capability": null,
+    "response_likelihood": null,
+    "profile": {
+      "audience_brand": {
+        "en": "2nd in weekly online reach; trust rising",
+        "zh": "每週網路觸及第二；信任度上升",
+        "ids": [
+          "FIG-0005",
+          "FIG-0006",
+          "FIG-0085"
+        ]
+      },
+      "content": {
+        "en": "Breaking news, entertainment, pets, property; daily Shorts",
+        "zh": "即時新聞、娛樂、寵物、房產；每日 Shorts",
+        "ids": [
+          "EV-20251209-001"
+        ]
+      },
+      "channels": {
+        "en": "Website, app, LINE TODAY, YouTube, Facebook",
+        "zh": "網站、APP、LINE TODAY、YouTube、臉書",
+        "ids": [
+          "EV-20250708-001",
+          "FIG-0049"
+        ]
+      },
+      "technology": {
+        "en": "AI tools in writing and video editing",
+        "zh": "AI 工具用於撰稿與影音剪輯",
+        "ids": [
+          "EV-20260317-001",
+          "FIG-0191"
+        ]
+      },
+      "finances_partners": {
+        "en": "EMI group; property-agency partners",
+        "zh": "東森國際集團；房仲合作夥伴",
+        "ids": [
+          "EV-20250610-001",
+          "FIG-0195"
+        ]
+      }
+    },
+    "evidence_ids": [],
+    "rated_by": "Strategy pair",
+    "rated_date": "2026-09-30"
+  },
+  {
+    "outlet": "NOWnews",
+    "market_commonality": "high",
+    "resource_similarity": "moderate",
+    "monitoring_priority": "priority",
+    "awareness": "high",
+    "motivation": "high",
+    "capability": "low",
+    "response_likelihood": "low",
+    "profile": {
+      "audience_brand": {
+        "en": "Smaller reach; trust close to ETtoday",
+        "zh": "觸及較小；信任度接近 ETtoday",
+        "ids": [
+          "FIG-0041",
+          "FIG-0042"
+        ]
+      },
+      "content": {
+        "en": "Breaking and local news, now a daily newsletter",
+        "zh": "即時與地方新聞，新增每日電子報",
+        "ids": [
+          "EV-20261113-001"
+        ]
+      },
+      "channels": {
+        "en": "Website, app, newsletter; Google licensing",
+        "zh": "網站、APP、電子報；Google 授權",
+        "ids": [
+          "EV-20260908-001"
+        ]
+      },
+      "technology": {
+        "en": "App rated below peers",
+        "zh": "APP 評分低於同業",
+        "ids": [
+          "FIG-0192"
+        ]
+      },
+      "finances_partners": {
+        "en": "Smaller capital; newsroom restructured",
+        "zh": "資本額較小；編輯台改組",
+        "ids": [
+          "EV-20251021-001",
+          "FIG-0196"
+        ]
+      }
+    },
+    "evidence_ids": [
+      "EV-20251021-001",
+      "FIG-0041"
+    ],
+    "rated_by": "Strategy pair",
+    "rated_date": "2026-06-30"
+  },
+  {
+    "outlet": "NOWnews",
+    "market_commonality": "high",
+    "resource_similarity": "moderate",
+    "monitoring_priority": "priority",
+    "awareness": "high",
+    "motivation": "high",
+    "capability": "low",
+    "response_likelihood": "low",
+    "profile": {
+      "audience_brand": {
+        "en": "Smaller reach; trust close to ETtoday",
+        "zh": "觸及較小；信任度接近 ETtoday",
+        "ids": [
+          "FIG-0041",
+          "FIG-0042"
+        ]
+      },
+      "content": {
+        "en": "Breaking and local news, now a daily newsletter",
+        "zh": "即時與地方新聞，新增每日電子報",
+        "ids": [
+          "EV-20261113-001"
+        ]
+      },
+      "channels": {
+        "en": "Website, app, newsletter; Google licensing",
+        "zh": "網站、APP、電子報；Google 授權",
+        "ids": [
+          "EV-20260908-001"
+        ]
+      },
+      "technology": {
+        "en": "App rated below peers",
+        "zh": "APP 評分低於同業",
+        "ids": [
+          "FIG-0192"
+        ]
+      },
+      "finances_partners": {
+        "en": "Smaller capital; newsroom restructured",
+        "zh": "資本額較小；編輯台改組",
+        "ids": [
+          "EV-20251021-001",
+          "FIG-0196"
+        ]
+      }
+    },
+    "evidence_ids": [
+      "EV-20260908-001",
+      "EV-20251021-001"
+    ],
+    "rated_by": "Strategy pair",
+    "rated_date": "2026-09-30"
+  },
+  {
+    "outlet": "NOWnews",
+    "market_commonality": "high",
+    "resource_similarity": "moderate",
+    "monitoring_priority": "priority",
+    "awareness": "high",
+    "motivation": "high",
+    "capability": "moderate",
+    "response_likelihood": "moderate",
+    "profile": {
+      "audience_brand": {
+        "en": "Smaller reach; trust close to ETtoday",
+        "zh": "觸及較小；信任度接近 ETtoday",
+        "ids": [
+          "FIG-0041",
+          "FIG-0042"
+        ]
+      },
+      "content": {
+        "en": "Breaking and local news, now a daily newsletter",
+        "zh": "即時與地方新聞，新增每日電子報",
+        "ids": [
+          "EV-20261113-001"
+        ]
+      },
+      "channels": {
+        "en": "Website, app, newsletter; Google licensing",
+        "zh": "網站、APP、電子報；Google 授權",
+        "ids": [
+          "EV-20260908-001"
+        ]
+      },
+      "technology": {
+        "en": "App rated below peers",
+        "zh": "APP 評分低於同業",
+        "ids": [
+          "FIG-0192"
+        ]
+      },
+      "finances_partners": {
+        "en": "Smaller capital; newsroom restructured",
+        "zh": "資本額較小；編輯台改組",
+        "ids": [
+          "EV-20251021-001",
+          "FIG-0196"
+        ]
+      }
+    },
+    "evidence_ids": [
+      "EV-20261113-001",
+      "EV-20260908-001"
+    ],
+    "rated_by": "Strategy pair",
+    "rated_date": "2026-11-14"
+  },
+  {
+    "outlet": "TVBS",
+    "market_commonality": "moderate",
+    "resource_similarity": "low",
+    "monitoring_priority": "differentiation",
+    "awareness": "high",
+    "motivation": "moderate",
+    "capability": "high",
+    "response_likelihood": "moderate",
+    "profile": {
+      "audience_brand": {
+        "en": "Strong TV brand; largest YouTube audience",
+        "zh": "TV 品牌強；YouTube 訂閱最多",
+        "ids": [
+          "FIG-0120",
+          "FIG-0018"
+        ]
+      },
+      "content": {
+        "en": "TV news, live programmes, members-only shows",
+        "zh": "電視新聞、直播節目、會員限定節目",
+        "ids": [
+          "EV-20260929-001"
+        ]
+      },
+      "channels": {
+        "en": "Cable TV, YouTube live, app",
+        "zh": "有線電視、YouTube 直播、APP",
+        "ids": [
+          "EV-20250916-001"
+        ]
+      },
+      "technology": {
+        "en": "AI summaries in its app",
+        "zh": "APP 加入 AI 摘要",
+        "ids": [
+          "EV-20261127-001",
+          "FIG-0193"
+        ]
+      },
+      "finances_partners": {
+        "en": "Large capital; YouTube partnership",
+        "zh": "資本額大；與 YouTube 合作",
+        "ids": [
+          "FIG-0197",
+          "EV-20250916-001"
+        ]
+      }
+    },
+    "evidence_ids": [
+      "EV-20250916-001",
+      "FIG-0115"
+    ],
+    "rated_by": "Strategy pair",
+    "rated_date": "2026-06-30"
+  },
+  {
+    "outlet": "TVBS",
+    "market_commonality": "moderate",
+    "resource_similarity": "low",
+    "monitoring_priority": "differentiation",
+    "awareness": "high",
+    "motivation": "moderate",
+    "capability": "high",
+    "response_likelihood": "moderate",
+    "profile": {
+      "audience_brand": {
+        "en": "Strong TV brand; largest YouTube audience",
+        "zh": "TV 品牌強；YouTube 訂閱最多",
+        "ids": [
+          "FIG-0120",
+          "FIG-0018"
+        ]
+      },
+      "content": {
+        "en": "TV news, live programmes, members-only shows",
+        "zh": "電視新聞、直播節目、會員限定節目",
+        "ids": [
+          "EV-20260929-001"
+        ]
+      },
+      "channels": {
+        "en": "Cable TV, YouTube live, app",
+        "zh": "有線電視、YouTube 直播、APP",
+        "ids": [
+          "EV-20250916-001"
+        ]
+      },
+      "technology": {
+        "en": "AI summaries in its app",
+        "zh": "APP 加入 AI 摘要",
+        "ids": [
+          "EV-20261127-001",
+          "FIG-0193"
+        ]
+      },
+      "finances_partners": {
+        "en": "Large capital; YouTube partnership",
+        "zh": "資本額大；與 YouTube 合作",
+        "ids": [
+          "FIG-0197",
+          "EV-20250916-001"
+        ]
+      }
+    },
+    "evidence_ids": [
+      "EV-20260929-001",
+      "EV-20250916-001"
+    ],
+    "rated_by": "Strategy pair",
+    "rated_date": "2026-09-30"
+  },
+  {
+    "outlet": "SETN",
+    "market_commonality": "moderate",
+    "resource_similarity": "low",
+    "monitoring_priority": "differentiation",
+    "awareness": "high",
+    "motivation": "moderate",
+    "capability": "high",
+    "response_likelihood": "moderate",
+    "profile": {
+      "audience_brand": {
+        "en": "Reach close to TVBS; growing YouTube audience",
+        "zh": "觸及接近 TVBS；YouTube 訂閱成長",
+        "ids": [
+          "FIG-0023",
+          "FIG-0155"
+        ]
+      },
+      "content": {
+        "en": "TV and online news, live news tab",
+        "zh": "電視與網路新聞、直播新聞分頁",
+        "ids": [
+          "EV-20250327-001"
+        ]
+      },
+      "channels": {
+        "en": "Cable TV, app, YouTube, LINE official account",
+        "zh": "有線電視、APP、YouTube、LINE 官方帳號",
+        "ids": [
+          "EV-20261105-001"
+        ]
+      },
+      "technology": {
+        "en": "AI video subtitles and summaries",
+        "zh": "AI 影音字幕與摘要",
+        "ids": [
+          "EV-20260224-001",
+          "FIG-0194"
+        ]
+      },
+      "finances_partners": {
+        "en": "Large capital; LINE push partnership",
+        "zh": "資本額大；與 LINE 推播合作",
+        "ids": [
+          "FIG-0198",
+          "EV-20261105-001"
+        ]
+      }
+    },
+    "evidence_ids": [
+      "EV-20260224-001"
+    ],
+    "rated_by": "Strategy pair",
+    "rated_date": "2026-06-30"
+  },
+  {
+    "outlet": "SETN",
+    "market_commonality": "high",
+    "resource_similarity": "high",
+    "monitoring_priority": "priority",
+    "awareness": "high",
+    "motivation": "high",
+    "capability": "high",
+    "response_likelihood": "high",
+    "profile": {
+      "audience_brand": {
+        "en": "Reach close to TVBS; growing YouTube audience",
+        "zh": "觸及接近 TVBS；YouTube 訂閱成長",
+        "ids": [
+          "FIG-0023",
+          "FIG-0155"
+        ]
+      },
+      "content": {
+        "en": "TV and online news, live news tab",
+        "zh": "電視與網路新聞、直播新聞分頁",
+        "ids": [
+          "EV-20250327-001"
+        ]
+      },
+      "channels": {
+        "en": "Cable TV, app, YouTube, LINE official account",
+        "zh": "有線電視、APP、YouTube、LINE 官方帳號",
+        "ids": [
+          "EV-20261105-001"
+        ]
+      },
+      "technology": {
+        "en": "AI video subtitles and summaries",
+        "zh": "AI 影音字幕與摘要",
+        "ids": [
+          "EV-20260224-001",
+          "FIG-0194"
+        ]
+      },
+      "finances_partners": {
+        "en": "Large capital; LINE push partnership",
+        "zh": "資本額大；與 LINE 推播合作",
+        "ids": [
+          "FIG-0198",
+          "EV-20261105-001"
+        ]
+      }
+    },
+    "evidence_ids": [
+      "EV-20260224-001",
+      "FIG-0023"
+    ],
+    "rated_by": "Strategy pair",
+    "rated_date": "2026-09-30"
+  }
+]

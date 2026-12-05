@@ -3,7 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, CircleCheck, CircleAlert, Circle
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import {
-  breaksResponseRule, cardIssues, diffRecords, emiWeek, evaluateTriggers, firedTriggers, ratingChanges, responsesTo, verdictBoard,
+  breaksResponseRule, cardIssues, diffRecords, evaluateTriggers, firedTriggers, ratingChanges, responsesTo, verdictBoard,
 } from '../lib/model.js';
 import { Alert, CardFoot, Disclaimer, FileError, Rating, ResponseChip, VerdictBadge, fmt } from '../components/ui.jsx';
 import { ActionCard, MoveRow } from '../components/cards.jsx';
@@ -35,7 +35,6 @@ export default function WatchBrief({ section }) {
         <div className="stack">
           <VerdictStatus brief={brief} />
           <TriggersFired brief={brief} />
-          <EmiContext brief={brief} />
           <WatchNext brief={brief} />
         </div>
       </div>
@@ -232,32 +231,6 @@ function TriggersFired({ brief }) {
       {checkable && (diff.missing.length > 0 || diff.extra.length > 0) && (
         <Alert>{t('triggersMismatch', { missing: diff.missing.join('; ') || '—', extra: diff.extra.join('; ') || '—' })}</Alert>
       )}
-    </section>
-  );
-}
-
-function EmiContext({ brief }) {
-  const { t } = useI18n();
-  const { data } = useDash();
-  const e = brief.emi_context;
-  const computed = data.emi_stock_daily ? emiWeek(data.emi_stock_daily, { from: brief.period_start, to: brief.period_end }) : null;
-  const mismatch = computed && (computed.week_close !== e.week_close || computed.week_change_pct !== e.week_change_pct);
-  return (
-    <section className="card" aria-labelledby="sec-emiw">
-      <header className="card-head">
-        <div className="card-head-text">
-          <h3 id="sec-emiw">{t('emiWeekTitle')}</h3>
-          <p className="q">{t('emiWeekSub')}</p>
-        </div>
-      </header>
-      <div className="stat-value">
-        {e.week_close != null ? `NT$${fmt.num(e.week_close, 2)}` : '—'}
-        {e.week_change_pct != null && (
-          <span className="stat-delta">{fmt.signedPct(e.week_change_pct)} {t('weekChange')}</span>
-        )}
-      </div>
-      {mismatch && <Alert>{t('emiMismatch', { close: fmt.num(computed.week_close, 2), chg: fmt.signedPct(computed.week_change_pct) })}</Alert>}
-      <CardFoot source="watch_briefs.json · emi_stock_daily.csv" contextOnly />
     </section>
   );
 }

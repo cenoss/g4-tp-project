@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Rotate3d, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
-import { useFile } from '../lib/data.js';
+import { SAMPLE_MODE, useFile } from '../lib/data.js';
+import { coverageText } from '../lib/coverage.js';
 import { HORIZONS, RIVALS, topActionsByHorizon, verdictBoard } from '../lib/model.js';
 import { PriorityChip, VerdictBadge } from '../components/ui.jsx';
 import { WATCH_DAYS, watchMoves } from './harbor/watch.js';
@@ -39,7 +40,8 @@ const isHigh = (move) => move.relevance === 'high';
 const isRival = (move) => RIVALS.includes(move.actor);
 
 export default function Lighthouse() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const manifest = useFile('manifest.json');
   const page = useRef(null);
   const stage = useRef(null);
   const rings = useRef({});
@@ -83,6 +85,7 @@ export default function Lighthouse() {
   return (
     <main className="lighthouse" ref={page} onKeyDown={(event) => { if (event.key === 'Escape' && open) close(); }}>
       <h1 className="sr-only">{t('lhTitle')}</h1>
+      {!SAMPLE_MODE && manifest.status !== 'loading' && <p className="lighthouse-coverage">{coverageText(manifest.data?.coverage, lang)}</p>}
       {state === 'failed' ? <p className="lighthouse-failed" role="alert">{t('lhFailed')}</p> : (
         <div className="lighthouse-stage" ref={stage} tabIndex={0} role="application" aria-label={t('lhAria')}>
           <p className="lighthouse-hint" data-gone={looked || open || undefined}><Rotate3d size={15} aria-hidden /> {t('lhHint')}</p>
@@ -111,7 +114,7 @@ function PartCard({ name, title, manifest, onClose, children, ...rest }) {
   const card = useRef(null);
   useEffect(() => card.current.focus(), []);
   // A missing manifest is treated as sample: never present unverified data as verified.
-  const isSample = manifest.status !== 'loading' && (!manifest.data || manifest.data.sample === true);
+  const isSample = SAMPLE_MODE || (manifest.status !== 'loading' && manifest.data?.sample === true);
   return (
     <section className="headline-card lighthouse-card" ref={card} tabIndex={-1} aria-labelledby={`${name}-says`} {...rest}>
       <div className="headline-top">

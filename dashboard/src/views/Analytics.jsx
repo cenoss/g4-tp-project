@@ -1,13 +1,13 @@
 import { useI18n } from '../lib/i18n.jsx';
 import { V1VerdictGrid, V2CompetitorMatrix, V3Timeline, V4AllianceMap } from '../charts/FrameworkViews.jsx';
-import { C1UseTrust, C2TrafficMix, C3YouTube, C4EmiPrice } from '../charts/FigureCharts.jsx';
+import { C1UseTrust, C2TrafficMix, C3YouTube } from '../charts/FigureCharts.jsx';
 import { HowVerdict } from './Harbor.jsx';
 import { Disclaimer } from '../components/ui.jsx';
 
 /**
- * PRD §4.5: four framework views and four charts, in the order the frameworks are used (§4.3):
+ * PRD §4.5: four framework views and three charts, in the order the frameworks are used (§4.3):
  * evaluate rivals, position, act. Sections: #/analytics/verdicts | rivals | timeline | alliances | figures,
- * and each visual is also addressable by its ID (#/analytics/V1 … C4).
+ * and each visual is also addressable by its ID (#/analytics/V1 … C3).
  */
 export default function Analytics() {
   const { t } = useI18n();
@@ -45,7 +45,6 @@ export default function Analytics() {
           <C1UseTrust />
           <C2TrafficMix />
           <C3YouTube />
-          <C4EmiPrice />
         </div>
       </section>
 

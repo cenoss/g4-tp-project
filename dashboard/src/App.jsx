@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Anchor, BarChart3, CalendarRange, Languages, Lighthouse, Moon, Sun, Info } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
-import { useDashboardData } from './lib/data.js';
+import { SAMPLE_MODE, useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
 import { DashContext } from './lib/dash.js';
 import Harbor from './views/Harbor.jsx';
 import Analytics from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
 import LighthouseView from './views/Lighthouse.jsx';
+import { CoverageNote, DraftNote } from './components/ui.jsx';
 
 // Pages inside the dashboard's frame.
 const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics };
@@ -41,8 +42,8 @@ function Shell({ route }) {
   const { status, manifest, data, errors } = useDashboardData();
   const View = ROUTES[route.view];
 
-  // A missing manifest is treated as sample: never present unverified data as verified.
-  const isSample = !manifest || manifest.sample === true;
+  // The sample is a fictional data set, reached only at ?data=sample; real data is the default.
+  const isSample = SAMPLE_MODE || manifest?.sample === true;
   const ctx = useMemo(() => ({ data, errors, manifest, tokens, theme, isSample }), [data, errors, manifest, tokens, theme, isSample]);
 
   // Scroll to the linked section, or to the top on a new page. A move drawer (#/harbor/move-…) is an
@@ -116,6 +117,7 @@ function Shell({ route }) {
                 <span>{t('sampleBanner')}</span>
               </div>
             )}
+            {status === 'ready' && <><CoverageNote manifest={manifest} /><DraftNote /></>}
             {status === 'loading' ? <div className="state">{t('loading')}</div> : <View section={route.section} />}
           </main>
         </div>

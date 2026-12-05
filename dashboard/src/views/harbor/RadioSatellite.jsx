@@ -52,14 +52,14 @@ export function RadioSatellite({ board, scenarioBoard, player, section, watch, t
                   key={h} id={`htab-${h}`} type="button" role="tab" aria-selected={tab === h} aria-controls={`hpanel-${h}`}
                   tabIndex={tab === h ? 0 : -1} onClick={() => setTab(h)}
                 >
-                  {t(h)} <span className="sub">{t(`${h}Sub`)}</span> <span className="count tnum">· {byHorizon[h].length}</span>
+                  {t(h)} <span className="sub">{t(`${h}Sub`)}</span> <span className="count tnum">· {recs.length ? byHorizon[h].length : '—'}</span>
                   {reopen > 0 && <span className="reopen-count tnum" title={t('wouldReopen')}>{reopen}</span>}
                 </button>
               );
             })}
           </div>
           <div className="horizon-col" id={`hpanel-${tab}`} role="tabpanel" aria-labelledby={`htab-${tab}`}>
-            {byHorizon[tab].length === 0 && <p className="muted small">{player ? t('noActionsFor', { who: actor(player) }) : t('noActions')}</p>}
+            {byHorizon[tab].length === 0 && <p className="muted small">{!recs.length ? t('noData') : player ? t('noActionsFor', { who: actor(player) }) : t('noActions')}</p>}
             {byHorizon[tab].map((r) => {
               const moves = r.evidence_ids.map((id) => watch.eventById.get(id)).filter(Boolean);
               const followed = !!tracking.followed[r.rec_id];

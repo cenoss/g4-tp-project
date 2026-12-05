@@ -1,0 +1,40 @@
+{
+  "version": "2026.11.30-sample",
+  "run_date": "2026-11-30",
+  "sample": true,
+  "headline_en": "Keep LINE as a partner, co-opete with Google and cut dependence on Meta; decide on YouTube once there is enough evidence.",
+  "headline_zh": "持續與 LINE 合作，對 Google 採取競合，降低對 Meta 的依賴；YouTube 待證據充足後再判定。",
+  "files": [
+    {
+      "name": "events.json",
+      "rows": 30,
+      "checksum": "9b8a6bcbf12d32e1"
+    },
+    {
+      "name": "figures.csv",
+      "rows": 198,
+      "checksum": "8abdf95be0a1800e"
+    },
+    {
+      "name": "verdicts.json",
+      "rows": 10,
+      "checksum": "33d096782a0a71fc"
+    },
+    {
+      "name": "outlets.json",
+      "rows": 8,
+      "checksum": "70da05a50e486544"
+    },
+    {
+      "name": "recommendations.json",
+      "rows": 10,
+      "checksum": "edae46f591a29ff3"
+    },
+    {
+      "name": "watch_briefs.json",
+      "rows": 4,
+      "checksum": "51eafd4ca22b1859"
+    }
+  ],
+  "checked_by": null
+}

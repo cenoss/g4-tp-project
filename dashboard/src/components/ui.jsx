@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import {
-  AlertTriangle, ArrowLeftRight, BarChart3, CircleHelp, Handshake, Minus, ShieldCheck, Swords, Table2,
+  AlertTriangle, ArrowLeftRight, BarChart3, CalendarRange, CircleDashed, CircleHelp, Handshake, Minus, ShieldCheck, Swords, Table2,
 } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
+import { coverageText } from '../lib/coverage.js';
 
 export const fmt = {
   num: (v, d = 1) => (v == null ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })),
@@ -17,7 +18,7 @@ export const fmt = {
  * Standard visual frame. PRD §4.5: every visual shows its source and as-of date and is bilingual.
  * The table toggle is the accessible fallback for every chart.
  */
-export function ChartCard({ id, title, question, source, asOf, indicative, contextOnly, ids, legend, note, table, error, empty, height = 280, controls, className = '', children }) {
+export function ChartCard({ id, title, question, source, asOf, indicative, contextOnly, unverified, ids, legend, note, table, error, empty, height = 280, controls, className = '', children }) {
   const { t, detail } = useI18n();
   const [view, setView] = useState('chart');
 
@@ -50,7 +51,7 @@ export function ChartCard({ id, title, question, source, asOf, indicative, conte
       {legend && view === 'chart' && !error && !empty && <div className="legend">{legend}</div>}
       {body}
       {note && !error && !empty && <p className="card-note">{note}</p>}
-      <CardFoot source={source} asOf={asOf} indicative={indicative} contextOnly={contextOnly} ids={ids} detailOnlyIds />
+      <CardFoot source={source} asOf={asOf} indicative={indicative} contextOnly={contextOnly} unverified={unverified} ids={ids} detailOnlyIds />
     </section>
   );
 }
@@ -68,7 +69,7 @@ export function plainSource(source, t) {
 }
 
 /** Source line, as-of date and SAMPLE / indicative tags shared by every card. Record IDs show in Detail mode only. */
-export function CardFoot({ source, asOf, indicative, contextOnly, ids }) {
+export function CardFoot({ source, asOf, indicative, contextOnly, unverified, ids }) {
   const { t, detail } = useI18n();
   const { isSample } = useDash();
   return (
@@ -76,6 +77,7 @@ export function CardFoot({ source, asOf, indicative, contextOnly, ids }) {
       {source && <span>{t('source')}: {detail ? source : plainSource(source, t)}</span>}
       {asOf && <span>{t('asOf')}: <span className="tnum">{asOf}</span></span>}
       {isSample && <span className="tag estimate">{t('sample')}</span>}
+      {unverified && <Unverified />}
       {indicative && <span className="tag">{t('indicative')}</span>}
       {contextOnly && <span className="tag">{t('contextOnly')}</span>}
       {detail && ids?.length > 0 && <Ids ids={ids} className="foot-ids" />}
@@ -203,6 +205,29 @@ export function Disclaimer({ children }) {
   return (
     <p className="disclaimer"><ShieldCheck size={14} aria-hidden style={{ flex: 'none', marginTop: 2 }} />{children}</p>
   );
+}
+
+/** Shown wherever a record has no checked_by: nobody has checked it against its source yet. */
+export function Unverified() {
+  const { t } = useI18n();
+  return <span className="tag estimate">{t('unverified')}</span>;
+}
+
+/** What the loaded data covers (PRD: events come in weekly batches). Not shown on the fictional sample. */
+export function CoverageNote({ manifest }) {
+  const { lang } = useI18n();
+  const { isSample } = useDash();
+  if (isSample) return null;
+  return <p className="coverage-note"><CalendarRange size={14} aria-hidden />{coverageText(manifest?.coverage, lang)}</p>;
+}
+
+/** Ratings and cards the agent proposed that people have not reviewed yet (H3 for ratings, H4 for cards). */
+export function DraftNote() {
+  const { t } = useI18n();
+  const { data } = useDash();
+  const draft = [data.verdicts, data.outlets, data.recommendations, data.watch_briefs]
+    .some((rows) => rows?.some((r) => r.status === 'draft'));
+  return draft ? <p className="draft-note" role="note"><CircleDashed size={14} aria-hidden />{t('draftNote')}</p> : null;
 }
 
 export function FileError({ file }) {

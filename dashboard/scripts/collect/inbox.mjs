@@ -29,7 +29,7 @@ const URL_OK = /^https?:\/\/\S+$/;
 const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 const log = makeLogger(today, { agent: 'inbox-loader' }).for('inbox');
 const staging = openStaging();
-const report = { loaded: {}, missing: [], rejected: 0, rejected_rows: [], already_staged: [], already_verified: [], same_url_other_fields: [], documents: [] };
+const report = { loaded: {}, missing: [], rejected: 0, rejected_rows: [], already_staged: [], already_verified: [], documents: [] };
 
 // A row with the same source_url, event_date, actor and action_type as one already staged (or verified) is not staged again.
 // Tomorrow's manual_records.csv repeats earlier rows, so this is what keeps a reload from doubling them.
@@ -66,10 +66,9 @@ function loadEvents(path, folder) {
     const out = staging.addEvent({
       date: r.event_date, actor, target: r.target ?? '', title: r.summary_en || r.summary_zh || r.title, excerpt: '',
       url: r.source_url, sourceName: r.source_name, tier: Number(r.source_tier), topics: [], mentions: [], queries: [],
-      sourceId: folder ?? 'manual', submittedBy: r.submitted_by ?? '',
+      manual: true, sourceId: folder ?? 'manual', submittedBy: r.submitted_by ?? '',
     }, Object.fromEntries(['action_type', 'signal', 'relevance', 'responds_to', 'summary_zh', 'summary_en'].filter((k) => r[k]).map((k) => [k, r[k]])));
     if (out === 'added') { n++; stagedKeys.add(key); }
-    else { report.same_url_other_fields.push({ row: where, source_url: r.source_url }); log('duplicate_url', `${where}: another row already has this link or describes the same event`, 'skipped', 'Not staged'); }
   }
   return n;
 }
@@ -120,13 +119,13 @@ else {
 }
 
 staging.save();
-writeFileSync(file('inbox_report.json'), `${JSON.stringify({ loaded: report.loaded, missing: report.missing, rejected: report.rejected, rejected_rows: report.rejected_rows, already_staged: report.already_staged, already_verified: report.already_verified, same_url_other_fields: report.same_url_other_fields }, null, 2)}\n`);
+writeFileSync(file('inbox_report.json'), `${JSON.stringify({ loaded: report.loaded, missing: report.missing, rejected: report.rejected, rejected_rows: report.rejected_rows, already_staged: report.already_staged, already_verified: report.already_verified }, null, 2)}\n`);
 writeFileSync(file('inbox_files.json'), `${JSON.stringify(report.documents, null, 2)}\n`);
 console.log('Inbox loaded:');
 for (const [k, n] of Object.entries(report.loaded)) console.log(`  ${k.padEnd(24)} ${n} staged`);
 console.log(`  source documents listed for the Evidence Analyst: ${report.documents.length}`);
 console.log(report.missing.length ? `Missing (not an error): ${report.missing.join(', ')}` : 'Nothing missing.');
-for (const [label, list] of [['already staged', report.already_staged], ['already verified', report.already_verified], ['not staged: same link or same event as a staged row, other fields differ', report.same_url_other_fields]]) {
+for (const [label, list] of [['already staged', report.already_staged], ['already verified', report.already_verified]]) {
   if (list.length) console.log(`Skipped, ${label}: ${list.length}\n${list.map((x) => `    ${x.row}  ${x.source_url}`).join('\n')}`);
 }
 if (report.rejected) console.log(`Rejected rows: ${report.rejected}\n${report.rejected_rows.map((x) => `    ${x.row}  ${x.reason}`).join('\n')}`);

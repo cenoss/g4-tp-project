@@ -22,11 +22,11 @@ test('load-inbox skips a manual row already staged, reports it, and stages new r
   assert.equal(load().status, 0);
   assert.equal(staged().length, 1);
 
-  // The file now holds the old row again plus a new one, and a row with a bad date.
-  write(join(dir, 'inbox/manual_records.csv'), [row(), row({ source_url: 'https://example.test/b', actor: 'Meta' }), row({ source_url: 'https://example.test/c', event_date: '2020-01-01' })]);
+  // The file now holds the old row again, a new one, a second event from the same page, and a row with a bad date.
+  write(join(dir, 'inbox/manual_records.csv'), [row(), row({ source_url: 'https://example.test/b', actor: 'Meta' }), row({ source_url: 'https://example.test/c', event_date: '2020-01-01' }), row({ action_type: 'ai_technology' })]);
   const out = load();
   assert.equal(out.status, 0, out.stderr);
-  assert.equal(staged().length, 2);
+  assert.equal(staged().length, 3); // the new row, and a second event from the same page (other action type)
   assert.match(out.stdout, /already staged: 1/);
   assert.match(out.stdout, /Rejected rows: 1/);
 });

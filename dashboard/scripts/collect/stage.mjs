@@ -73,11 +73,13 @@ export function openStaging() {
     stats,
     /**
      * Stages one kept candidate (PRD §2.7). Returns 'added', 'duplicate' or 'capped'.
-     * `c`: { date, actor, target, title, excerpt, url, sourceName, tier, topics, mentions, queries, sourceId }
+     * `c`: { date, actor, target, title, excerpt, url, sourceName, tier, topics, mentions, queries, sourceId, manual }
+     * A `manual` row (from data_inbox) is a person's own record: the loader has already skipped exact repeats, so one page may
+     * carry several events, and the collectors' link, look-alike and weekly-cap rules do not apply.
      */
     addEvent(c, extra = {}) {
-      if (urls.has(c.url)) { stats.duplicates++; return 'duplicate'; }
-      const twin = known.find((k) => sameEvent({ actor: c.actor, date: c.date, title: c.title }, k));
+      if (!c.manual && urls.has(c.url)) { stats.duplicates++; return 'duplicate'; }
+      const twin = c.manual ? null : known.find((k) => sameEvent({ actor: c.actor, date: c.date, title: c.title }, k));
       if (twin) {
         // Same event reported twice: keep the better source (tier 1 beats 2 beats 3), note the other link.
         stats.duplicates++;
@@ -90,7 +92,7 @@ export function openStaging() {
         return 'duplicate';
       }
       const week = `${c.actor}|${isoWeek(c.date)}`;
-      if ((weekCount.get(week) ?? 0) >= WEEKLY_CAP) { stats.capped++; return 'capped'; }
+      if (!c.manual && (weekCount.get(week) ?? 0) >= WEEKLY_CAP) { stats.capped++; return 'capped'; }
       const stamp = c.date.replaceAll('-', '');
       const id = nextId(eventIds, 'EV', (n) => `EV-${stamp}-${String(n).padStart(3, '0')}`);
       eventIds.add(id); urls.add(c.url); weekCount.set(week, (weekCount.get(week) ?? 0) + 1);

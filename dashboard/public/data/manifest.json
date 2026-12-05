@@ -16,7 +16,7 @@
     "not_reached": [
       "nownews"
     ],
-    "team_added": false,
+    "team_added": true,
     "sources": [
       {
         "id": "google-blog",

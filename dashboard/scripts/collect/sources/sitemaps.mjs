@@ -8,8 +8,7 @@ const own = (outlet) => (actor) => (actor === outlet ? 2 : 3); // an outlet's re
 export const SOURCES = [
   // ETtoday's news sitemap stopped in July, so its dated day lists (news-list-YYYY-MM-DD-0.htm) are read instead.
   { id: 'ettoday', name: 'ETtoday news site', outlet: 'ETtoday', dayLists: 'https://www.ettoday.net/news/news-list-{date}-0.htm' },
-  { id: 'ettoday-house', name: 'ETtoday House', outlet: 'ETtoday', sitemaps: ['https://house.ettoday.net/news-sitemap.xml'] },
-  { id: 'ettoday-pets', name: 'ETtoday Pets', outlet: 'ETtoday', sitemaps: ['https://pets.ettoday.net/news-sitemap.xml'] },
+  // ETtoday House and Pets (house./pets.ettoday.net/news-sitemap.xml) are left out of this release: both sitemaps stopped in July.
   { id: 'nownews', name: 'NOWnews news site', outlet: 'NOWnews', sitemaps: ['https://www.nownews.com/newsSitemap-daily.xml'] },
   { id: 'tvbs', name: 'TVBS news site', outlet: 'TVBS', sitemaps: ['https://news.tvbs.com.tw/sitemap/news-sitemap'] },
   { id: 'setn', name: 'SETN news site', outlet: 'SETN', sitemaps: ['https://www.setn.com/sitemapGoogleNews.xml'] },

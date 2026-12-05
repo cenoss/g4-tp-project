@@ -49,10 +49,12 @@ test('a rule change that names an in-scope actor is kept with Government as the 
   assert.equal(r.target, 'Google');
 });
 
-test('a platform newsroom post must be about Taiwan unless the edition is Taiwan', () => {
-  const src = { fixedActor: 'Meta', requireTaiwan: true };
-  assert.equal(classify(item('Meta launches a new app', { excerpt: 'Worldwide' }), src, WIN).reason, 'not_taiwan');
-  assert.equal(classify(item('Meta launches a new app in Taiwan'), src, WIN).keep, true);
+test('a platform post is kept for a global subject when worldwide or Taiwan/Asia, dropped when for one other market', () => {
+  const src = { fixedActor: 'Meta' };
+  assert.equal(classify(item('Meta changes its news policy for publishers', { excerpt: 'Worldwide' }), src, WIN).keep, true);
+  assert.equal(classify(item('Meta changes its news policy for publishers in Brazil'), src, WIN).reason, 'other_market');
+  assert.equal(classify(item('Meta changes its news policy for publishers in Brazil and Taiwan'), src, WIN).keep, true);
+  assert.equal(classify(item('Meta shows a new headset'), src, WIN).reason, 'no_topic');
 });
 
 test('deduplicate: same actor, similar title, within 3 days', () => {

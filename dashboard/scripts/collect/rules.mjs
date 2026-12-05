@@ -1,5 +1,5 @@
 // PRD §2.5 (queries) and §2.7 (keep, drop, deduplicate) as pure functions over one candidate.
-import { ACTOR_TERMS, DROP_PATTERNS, GOVERNMENT_TERMS, TOPIC_TERMS } from './config.mjs';
+import { ACTOR_TERMS, DROP_PATTERNS, GLOBAL_TOPICS, GOVERNMENT_TERMS, OTHER_MARKETS, TOPIC_TERMS, WORLDWIDE_OR_ASIA } from './config.mjs';
 
 export const isCjk = (s) => /[㐀-鿿]/.test(s);
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -59,7 +59,8 @@ export function classify(item, source, { from, to }) {
   if (!title) return { keep: false, reason: 'no_title' };
   const text = `${title} ${item.excerpt ?? ''}`;
   for (const [reason, pattern] of DROP_PATTERNS) if (pattern.test(text)) return { keep: false, reason };
-  if (source.requireTaiwan && !/台灣|臺灣|Taiwan/i.test(text)) return { keep: false, reason: 'not_taiwan' };
+  // A platform's own post written for one other market is dropped unless it also says it applies worldwide or names Taiwan or Asia.
+  if (source.fixedActor && OTHER_MARKETS.test(title) && !WORLDWIDE_OR_ASIA.test(text)) return { keep: false, reason: 'other_market' };
 
   const queries = matchQueries({ ...item, title });
   const topics = [...new Set(queries.map((q) => q.topic))];
@@ -81,9 +82,12 @@ export function classify(item, source, { from, to }) {
     target = others[0] ?? '';
     mentions.push(...others);
   } else if (!topics.length) {
-    // A platform's own post: it must still be about one of the query topics.
+    // A platform's own post: it must still be about a query topic or one of the global subjects (news, search and AI answers, creator pay, content rules).
     const body = text;
-    const hit = Object.entries(TOPIC_TERMS).filter(([, ts]) => ts.some((t) => firstAt(body, t) >= 0)).map(([k]) => k);
+    const hit = [
+      ...Object.entries(TOPIC_TERMS).filter(([, ts]) => ts.some((t) => firstAt(body, t) >= 0)).map(([k]) => k),
+      ...Object.entries(GLOBAL_TOPICS).filter(([, re]) => re.test(body)).map(([k]) => k),
+    ];
     if (!hit.length) return { keep: false, reason: 'no_topic' };
     topics.push(...hit);
   }

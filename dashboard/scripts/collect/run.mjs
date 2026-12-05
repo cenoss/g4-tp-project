@@ -1,7 +1,7 @@
 // npm run collect [-- --source id,id --from YYYY-MM-DD --to YYYY-MM-DD --dry-run]
 // Reads the permitted sources for the event window, applies PRD §2.5 and §2.7 and stages rows in data_staging/.
 // Nothing is written to public/data. A source that fails is logged and the run goes on.
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { EVENTS_FROM, EVENTS_TO, PATHS } from './config.mjs';
 import { getText } from './http.mjs';
 import { robotsReport } from './robots.mjs';
@@ -34,6 +34,10 @@ const logger = makeLogger(today, { write: !dryRun });
 const staging = openStaging();
 const queryStats = new Map(allQueries().map((q) => [queryText(q), { language: queryLanguage(q), hits: 0 }]));
 const summary = { run_date: today, window, dry_run: dryRun, sources: {}, robots: [] };
+
+// Left out of this release: their sitemaps have listed nothing since July. Noted in the run log, not read.
+const DROPPED = { 'ettoday-house': 'ETtoday House', 'ettoday-pets': 'ETtoday Pets' };
+for (const [id, name] of Object.entries(DROPPED)) logger.for(id)('source_dropped', `${name} sitemap is stale since July (latest item 20 Jul 2026); not read in this release`, 'dropped', 'Logged');
 
 console.log(`Collecting events ${window.from} to ${window.to}${dryRun ? ' (dry run: nothing is written)' : ''}`);
 
@@ -88,6 +92,17 @@ for (const source of FIGURE_SOURCES.filter(wanted)) {
 
 summary.youtube = youtube.report;
 summary.robots = robotsReport.map((r) => ({ site: r.origin, robots: r.status, skipped_paths: r.skipped }));
+// A run limited with --source keeps what the earlier run recorded for the other sources, so coverage stays complete.
+if (only && !dryRun && existsSync(file('last_run.json'))) {
+  const earlier = JSON.parse(readFileSync(file('last_run.json'), 'utf8'));
+  if (earlier.window?.from === window.from && earlier.window?.to === window.to) {
+    summary.sources = { ...earlier.sources, ...summary.sources };
+    if (!only.has('youtube')) summary.youtube = earlier.youtube;
+    summary.robots = [...(earlier.robots ?? []).filter((r) => !summary.robots.some((n) => n.site === r.site)), ...summary.robots];
+  }
+}
+for (const id of Object.keys(DROPPED)) delete summary.sources[id]; // not part of this release
+summary.dropped_sources = Object.keys(DROPPED);
 summary.staging = staging.stats;
 if (!dryRun) {
   staging.save();

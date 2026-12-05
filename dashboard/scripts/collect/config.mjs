@@ -68,6 +68,18 @@ export const TOPIC_TERMS = {
   own_channel: ['APP', '會員', '訂閱', '電子報', '推播', '直接流量', 'app', 'newsletter', 'push notification'],
 };
 
+// A platform's own post is kept, wherever it was written, when it is about one of these subjects and applies worldwide
+// or names Taiwan or Asia. Whether it matters to ETtoday is the Evidence Analyst's call (relevance), not a keep rule.
+export const GLOBAL_TOPICS = {
+  news_publishers: /\b(news|newsroom|publishers?|journalis[mt]s?|media outlets?)\b/i,
+  search_ai_answers: /\b(search|AI Overviews?|AI Mode|AI answers?|Discover|SEO|ranking|crawl\w*|Search Console|spam)\b/i,
+  creator_pay: /monetiz\w*|revenue share|Partner Program|payouts?|(creators?|artists?)[^.]{0,60}\b(pay|paid|earn\w*|revenue)\b/i,
+  content_rules: /\b(policy|policies|guidelines?|content rules|copyright|misinformation|disclosures?|labels?|age (assurance|verification)|brand safety|Content ID)\b/i,
+};
+// A post written for one other market ("in Brazil") is not worldwide, unless it also says it is.
+export const OTHER_MARKETS = /\b(Europe(an)?|EU|UK|U\.K\.|United Kingdom|Germany|France|Spain|Italy|Brazil|Mexico|Colombia|Canada|Australia|Africa|Nigeria|Kenya|U\.S\.|US|United States|Latin America|Middle East)\b/;
+export const WORLDWIDE_OR_ASIA = /Taiwan|台灣|臺灣|Asia|APAC|Asia-Pacific|worldwide|global(ly)?|around the world|everywhere/i;
+
 // PRD §2.7 drop rules 2 and 3, plus opinion (keep rule 5: a dated action or a number, not only opinion).
 export const DROP_PATTERNS = [
   ['rumour', /傳出|據悉|市場傳聞/],

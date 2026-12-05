@@ -110,9 +110,11 @@ const done = new Set([...yes, ...no].map((r) => `${r.kind}:${r.id}`));
 writeCsv(file('events.csv'), EVENT_COLUMNS, [...stagedEvents.values()].filter((e) => !done.has(`event:${e.event_id}`)));
 writeCsv(file('figures.csv'), FIGURE_COLUMNS, [...stagedFigures.values()].filter((f) => !done.has(`figure:${f.figure_id}`)));
 writeCsv(file('review.csv'), REVIEW_COLUMNS, review.filter((r) => !done.has(`${r.kind}:${r.id}`)));
-const LOG = ['decided_date', 'decision', 'kind', 'id', 'source_url', 'note', 'changes', 'decided_by'];
+// event_date, actor and action_type are the staged values (before any fix_), so a reloaded manual row can be matched to its decision.
+const LOG = ['decided_date', 'decision', 'kind', 'id', 'source_url', 'event_date', 'actor', 'action_type', 'note', 'changes', 'decided_by'];
 const old = readCsv(file('review_log.csv'));
-writeCsv(file('review_log.csv'), LOG, [...old, ...[...yes, ...no].map((r) => ({ decided_date: today, decision: decision(r), kind: r.kind, id: r.id, source_url: r.source_url, note: r.note, changes: changes.get(`${r.kind}:${r.id}`) ?? '', decided_by: REVIEWER }))]);
+const pick = (e) => ({ event_date: e?.event_date, actor: e?.actor, action_type: e?.action_type });
+writeCsv(file('review_log.csv'), LOG, [...old, ...[...yes, ...no].map((r) => ({ decided_date: today, decision: decision(r), kind: r.kind, id: r.id, source_url: r.source_url, ...(r.kind === 'event' ? pick(stagedEvents.get(r.id)) : {}), note: r.note, changes: changes.get(`${r.kind}:${r.id}`) ?? '', decided_by: REVIEWER }))]);
 const manifest = rebuildManifest(today);
 
 console.log(`Applied: ${newEvents.length} events and ${newFigures.length} figures verified by ${REVIEWER} on ${today}.`);

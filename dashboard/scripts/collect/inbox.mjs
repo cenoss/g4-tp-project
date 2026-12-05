@@ -29,7 +29,7 @@ const URL_OK = /^https?:\/\/\S+$/;
 const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
 const log = makeLogger(today, { agent: 'inbox-loader' }).for('inbox');
 const staging = openStaging();
-const report = { loaded: {}, missing: [], rejected: 0, rejected_rows: [], already_staged: [], already_verified: [], rejected_at_tagging: [], documents: [] };
+const report = { loaded: {}, missing: [], rejected: 0, rejected_rows: [], already_staged: [], already_verified: [], rejected_in_review: [], rejected_at_tagging: [], documents: [] };
 
 // A row with the same source_url, event_date, actor and action_type as one already staged (or verified) is not staged again.
 // Tomorrow's manual_records.csv repeats earlier rows, so this is what keeps a reload from doubling them.
@@ -37,6 +37,11 @@ const eventKey = (url, date, actor, action) => [url, date, actor, action ?? ''].
 const stagedKeys = new Set(readCsv(file('events.csv')).map((e) => eventKey(e.source_url, e.event_date, e.actor, e.action_type)));
 // Rows the Evidence Analyst rejected while tagging are not sent to it again on a reload.
 const rejectedKeys = new Set(readCsv(file('tag_rejected.csv')).map((e) => [e.source_url, e.event_date, e.actor].join('|')));
+// Decisions already made in review (review_log.csv): a reloaded manual row that matches one is not staged again.
+const logged = readCsv(file('review_log.csv')).filter((r) => r.kind === 'event' && r.event_date && r.actor);
+const loggedKeys = (decision) => new Set(logged.filter((r) => r.decision === decision).map((r) => eventKey(r.source_url, r.event_date, r.actor, r.action_type)));
+const rejectedInReview = loggedKeys('n');
+const approvedInReview = loggedKeys('y');
 const verifiedKeys = new Set(readVerified('events.json').map((e) => eventKey(e.source_url, e.event_date, e.actor, e.action_type)));
 
 function checkEvent(r, folder) {
@@ -64,6 +69,8 @@ function loadEvents(path, folder) {
     const actor = r.actor || 'Government';
     const key = eventKey(r.source_url, r.event_date, actor, r.action_type);
     if (stagedKeys.has(key)) { report.already_staged.push({ row: where, source_url: r.source_url }); log('already_staged', `${where}: ${r.source_url}`, 'skipped', 'Already staged'); continue; }
+    if (rejectedInReview.has(key)) { report.rejected_in_review.push({ row: where, source_url: r.source_url }); log('rejected_in_review', `${where}: ${r.source_url}`, 'skipped', 'Already rejected in review'); continue; }
+    if (approvedInReview.has(key)) { report.already_verified.push({ row: where, source_url: r.source_url }); log('already_verified', `${where}: ${r.source_url}`, 'skipped', 'Already verified'); continue; }
     if (rejectedKeys.has([r.source_url, r.event_date, actor].join('|'))) { report.rejected_at_tagging.push({ row: where, source_url: r.source_url }); log('rejected_at_tagging', `${where}: rejected by the Evidence Analyst earlier; not sent again`, 'skipped', 'Not staged'); continue; }
     if (verifiedKeys.has(key)) { report.already_verified.push({ row: where, source_url: r.source_url }); log('already_verified', `${where}: ${r.source_url}`, 'skipped', 'Already verified'); continue; }
     const out = staging.addEvent({
@@ -122,13 +129,13 @@ else {
 }
 
 staging.save();
-writeFileSync(file('inbox_report.json'), `${JSON.stringify({ loaded: report.loaded, missing: report.missing, rejected: report.rejected, rejected_rows: report.rejected_rows, already_staged: report.already_staged, already_verified: report.already_verified, rejected_at_tagging: report.rejected_at_tagging }, null, 2)}\n`);
+writeFileSync(file('inbox_report.json'), `${JSON.stringify({ loaded: report.loaded, missing: report.missing, rejected: report.rejected, rejected_rows: report.rejected_rows, already_staged: report.already_staged, already_verified: report.already_verified, rejected_in_review: report.rejected_in_review, rejected_at_tagging: report.rejected_at_tagging }, null, 2)}\n`);
 writeFileSync(file('inbox_files.json'), `${JSON.stringify(report.documents, null, 2)}\n`);
 console.log('Inbox loaded:');
 for (const [k, n] of Object.entries(report.loaded)) console.log(`  ${k.padEnd(24)} ${n} staged`);
 console.log(`  source documents listed for the Evidence Analyst: ${report.documents.length}`);
 console.log(report.missing.length ? `Missing (not an error): ${report.missing.join(', ')}` : 'Nothing missing.');
-for (const [label, list] of [['already staged', report.already_staged], ['already verified', report.already_verified], ['rejected at tagging earlier', report.rejected_at_tagging]]) {
+for (const [label, list] of [['already staged', report.already_staged], ['already verified', report.already_verified], ['already rejected in review', report.rejected_in_review], ['rejected at tagging earlier', report.rejected_at_tagging]]) {
   if (list.length) console.log(`Skipped, ${label}: ${list.length}\n${list.map((x) => `    ${x.row}  ${x.source_url}`).join('\n')}`);
 }
 if (report.rejected) console.log(`Rejected rows: ${report.rejected}\n${report.rejected_rows.map((x) => `    ${x.row}  ${x.reason}`).join('\n')}`);

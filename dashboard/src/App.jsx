@@ -9,6 +9,7 @@ import Analytics from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
 import LighthouseView from './views/Lighthouse.jsx';
 import { CoverageNote, DraftNote } from './components/ui.jsx';
+import { EvidenceProvider } from './components/EvidenceDialog.jsx';
 import { hideRejected } from './lib/visibility.js';
 import { useReview } from './review/context.js';
 import { InboxPage, ReviewBar, ReviewGate, RunsPage } from './review/slots.jsx';
@@ -68,6 +69,7 @@ function Shell({ route }) {
   return (
     <DashContext.Provider value={ctx}>
       <ReviewGate reload={reload}>
+      <EvidenceProvider>
       <div className="shell" data-mode={detail ? 'detail' : 'summary'}>
         <aside className="sidebar" aria-label="Primary">
           <div className="brand">
@@ -131,6 +133,7 @@ function Shell({ route }) {
           </main>
         </div>
       </div>
+      </EvidenceProvider>
       </ReviewGate>
     </DashContext.Provider>
   );

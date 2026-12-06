@@ -3,7 +3,7 @@ import { ArrowRight, Crosshair, FlaskConical, History, RotateCcw } from 'lucide-
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { RATINGS, reopenedByScenario, scenarioBoard, topActionsByHorizon, verdictBoard } from '../lib/model.js';
-import { Alert, Disclaimer, FileError, Ids, Rating, VerdictBadge } from '../components/ui.jsx';
+import { Alert, Disclaimer, FileError, Ids, LinkedText, Rating, VerdictBadge } from '../components/ui.jsx';
 import { useTracking } from '../lib/tracking.js';
 import { anyApprovedByOne } from '../lib/approval.js';
 import { NO_FILTERS, filterMoves, useWatchData } from './harbor/watch.js';
@@ -168,7 +168,7 @@ export function VerdictCard({ p, focused = false, onFocus, scenario = null, onSc
         <Rating label={t('competition_pressure')} value={current.competition_pressure} />
       </div>
       {current.status === 'rejected' && <p className="tag rejected">{t('rejectedShort')}{current.rejected_reason ? `: ${current.rejected_reason}` : ''}</p>}
-      <p className="verdict-reason">{pick(current, 'reason')}</p>
+      <p className="verdict-reason"><LinkedText text={pick(current, 'reason')} /></p>
       <div className="verdict-foot">
         {changed
           ? <span className="flag-inline"><History size={12} aria-hidden /> {t('changedFrom', { v: t(`v_${previous.verdict}`) })}</span>

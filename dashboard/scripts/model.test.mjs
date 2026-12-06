@@ -59,3 +59,22 @@ test('an item approved by one member says so; two members read as before; the Ha
   assert.equal(anyApprovedByOne({}, { headline_status: 'approved', headline_approved_by: 'Peter' }), true); // the Harbor headline counts too
   assert.equal(anyApprovedByOne({}, { headline_en: 'x' }), false); // the sample manifest has no review state
 });
+
+test('evidence ids in text are split out so each can be clicked; every id in the data is found', async () => {
+  const { splitIds } = await import('../src/lib/evidence.js');
+  assert.deepEqual(splitIds('Meta (EV-20260915-002, FIG-0073).'), ['Meta (', 'EV-20260915-002', ', ', 'FIG-0073', ').']);
+  assert.deepEqual(splitIds('no ids here'), ['no ids here']);
+  assert.deepEqual(splitIds(null), ['']);
+  // Every id a record quotes in its prose or lists as evidence resolves to a verified event or figure: nothing opens "not found".
+  const dir = new URL('../public/data/', import.meta.url);
+  const events = new Set(JSON.parse(fs.readFileSync(new URL('events.json', dir), 'utf8')).map((e) => e.event_id));
+  const figures = new Set(fs.readFileSync(new URL('figures.csv', dir), 'utf8').split('\n').slice(1).map((l) => l.split(',')[0]).filter(Boolean));
+  const ids = new Set();
+  for (const f of ['verdicts', 'outlets', 'recommendations', 'watch_briefs']) {
+    const text = fs.readFileSync(new URL(`${f}.json`, dir), 'utf8');
+    for (const part of splitIds(text).filter((_, i) => i % 2)) ids.add(part);
+  }
+  assert.ok(ids.size > 20);
+  const missing = [...ids].filter((id) => !(id.startsWith('EV-') ? events : figures).has(id));
+  assert.deepEqual(missing, []);
+});

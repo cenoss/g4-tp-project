@@ -1,6 +1,6 @@
 import { CornerDownRight, Target, User } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
-import { Alert, Ids, PriorityChip, SignalTag, VerdictBadge } from './ui.jsx';
+import { Alert, Ids, LinkedText, PriorityChip, SignalTag, VerdictBadge } from './ui.jsx';
 import { ReviewActions } from '../review/slots.jsx';
 
 /**
@@ -20,9 +20,9 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
         {detail && <span className="tag mono">{r.rec_id}</span>}
       </div>
       <p className="action-text">{pick(r, 'action')}</p>
-      {!compact && <p className="action-why">{pick(r, 'rationale')}</p>}
+      {!compact && <p className="action-why"><LinkedText text={pick(r, 'rationale')} /></p>}
       <dl className="action-facts">
-        <div><dt><Target size={12} aria-hidden /> {t('goal')}</dt><dd>{pick(r, 'goal')}</dd></div>
+        <div><dt><Target size={12} aria-hidden /> {t('goal')}</dt><dd><LinkedText text={pick(r, 'goal')} /></dd></div>
         <div><dt><User size={12} aria-hidden /> {t('owner')}</dt><dd>{pick(r, 'owner_role')}{compact ? ` · ${t(r.horizon)}` : ''}</dd></div>
         {detail && (
           <div><dt>{t('lever')}</dt><dd>{t(`lever_${r.lever}`)} · {t('impact')} {t(`r_${r.impact}`)} · {t('feasibility')} {t(`r_${r.feasibility}`)} · {t('revisit')}: <span className="mono">{r.revisit_trigger}</span></dd></div>

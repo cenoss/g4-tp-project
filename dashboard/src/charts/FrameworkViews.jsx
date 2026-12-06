@@ -4,7 +4,7 @@ import { useDash } from '../lib/dash.js';
 import {
   ACTORS, PLATFORMS, REFERENCE, RIVALS, activityByQuarter, monitoringFor, outletBoard, responsesTo, verdictBoard, verdictFor,
 } from '../lib/model.js';
-import { Alert, ChartCard, Ids, LegendItem, MonitorTag, Rating, SignalTag, VerdictBadge } from '../components/ui.jsx';
+import { Alert, ChartCard, Ids, LegendItem, LinkedText, MonitorTag, Rating, SignalTag, VerdictBadge } from '../components/ui.jsx';
 import { useWidth } from './common.js';
 import { TimelineLanes } from './Timeline.jsx';
 import { ReviewList } from '../review/slots.jsx';
@@ -35,7 +35,7 @@ export function V1VerdictGrid() {
           { key: 'coop', label: t('cooperation_value'), format: (v) => t(`r_${v}`) },
           { key: 'comp', label: t('competition_pressure'), format: (v) => t(`r_${v}`) },
           { key: 'verdict', label: t('verdict'), format: (v) => t(`v_${v}`) },
-          { key: 'reason', label: t('summary'), wrap: true },
+          { key: 'reason', label: t('summary'), wrap: true, format: (v) => <LinkedText text={v} /> },
           { key: 'date', label: t('date') },
         ],
         rows: board.map((p) => ({ platform: p.platform, coop: p.current.cooperation_value, comp: p.current.competition_pressure, verdict: p.current.verdict, reason: pick(p.current, 'reason'), date: p.current.rated_date })),

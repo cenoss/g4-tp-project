@@ -75,7 +75,7 @@ export function MoveDrawer({ e, watch, shown, onOpen, onClose, tracking }) {
               {e.source_tier && <span className="muted"> · {t('tierN', { n: e.source_tier })}</span>}
             </p>
             {!e.checked_by && <p className="small"><Unverified /></p>}
-            {detail && e.checked_by && <p className="small muted">{t('checkedBy', { who: e.checked_by, date: e.checked_date ?? '—' })}</p>}
+            {detail && e.checked_by && <p className="small muted">{t('checkedByOn', { who: e.checked_by, date: e.checked_date ?? '—' })}</p>}
           </section>
 
           <section className="drawer-sec">

@@ -6,9 +6,10 @@ import { approvedLabel, approversOf } from '../lib/approval.js';
 import {
   breaksResponseRule, cardIssues, diffRecords, evaluateTriggers, firedTriggers, ratingChanges, responsesTo, verdictBoard,
 } from '../lib/model.js';
-import { Alert, CardFoot, Disclaimer, FileError, Rating, ResponseChip, VerdictBadge, fmt } from '../components/ui.jsx';
+import { Alert, CardFoot, Disclaimer, FileError, LinkedText, Rating, ResponseChip, VerdictBadge, fmt } from '../components/ui.jsx';
 import { ActionCard, MoveRow } from '../components/cards.jsx';
 import { ReviewActions } from '../review/slots.jsx';
+import { useReview } from '../review/context.js';
 
 const WEEK = /^\d{4}-W\d{2}$/;
 
@@ -199,6 +200,7 @@ const TRIGGER_ICON = { fired: CircleAlert, clear: CircleCheck, unavailable: Circ
 
 function TriggersFired({ brief }) {
   const { t, detail, actor } = useI18n();
+  const review = useReview();
   const { data } = useDash();
   const win = { from: brief.period_start, to: brief.period_end };
   const results = useMemo(() => evaluateTriggers(data, win), [data, win.from, win.to]);
@@ -225,7 +227,7 @@ function TriggersFired({ brief }) {
                 <div className="trigger-title">{t(`trig_${r.id}`)} <span className={`status-text ${status}`}>{t(status)}</span></div>
                 {stored.length > 0 ? (
                   <div className="action-meta" style={{ marginTop: 4 }}>
-                    {stored.map((s) => <span key={trigKey(s)} className="tag">{s.player ? actor(s.player) : t('allPlayers')}{detail && s.detail ? ` · ${s.detail}` : ''}</span>)}
+                    {stored.map((s) => <span key={trigKey(s)} className="tag">{s.player ? actor(s.player) : t('allPlayers')}{(detail || review.available) && s.detail && <> · <LinkedText text={s.detail} /></>}</span>)}
                   </div>
                 ) : <div className="trigger-rule">{t(`trig_${r.id}_rule`)}</div>}
               </div>
@@ -248,7 +250,7 @@ function WatchNext({ brief }) {
       {brief.watch_next.length === 0 ? <p className="muted small">{t('nothingScheduled')}</p> : (
         <ul className="next-list">
           {brief.watch_next.map((w) => (
-            <li key={`${w.date}-${w.label_en}`}><span className="tnum muted">{w.date}</span><span>{pick(w, 'label')}</span></li>
+            <li key={`${w.date}-${w.label_en}`}><span className="tnum muted">{w.date}</span><span><LinkedText text={pick(w, 'label')} /></span></li>
           ))}
         </ul>
       )}

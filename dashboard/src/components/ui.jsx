@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import {
   AlertTriangle, ArrowLeftRight, BarChart3, CalendarRange, CircleDashed, CircleHelp, Handshake, Minus, ShieldCheck, Swords, Table2,
 } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { coverageText } from '../lib/coverage.js';
+import { splitIds, useEvidence } from '../lib/evidence.js';
+import { useReview } from '../review/context.js';
 
 export const fmt = {
   num: (v, d = 1) => (v == null ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })),
@@ -80,19 +82,36 @@ export function CardFoot({ source, asOf, indicative, contextOnly, unverified, id
       {unverified && <Unverified />}
       {indicative && <span className="tag">{t('indicative')}</span>}
       {contextOnly && <span className="tag">{t('contextOnly')}</span>}
-      {detail && ids?.length > 0 && <Ids ids={ids} className="foot-ids" />}
+      <Ids ids={ids} className="foot-ids" />
     </footer>
   );
 }
 
-/** Verified record IDs behind a point. Detail mode only: Summary hides record IDs. */
+/** An evidence id that opens its record (event or figure) in the evidence panel. */
+export function EvidenceId({ id }) {
+  const { open } = useEvidence();
+  const { t } = useI18n();
+  // It can sit inside a link or a clickable card: the click is its own.
+  return <button type="button" className="link-btn ev-id mono" title={t('openEvidence', { id })} onClick={(e) => { e.preventDefault(); e.stopPropagation(); open(id); }}>{id}</button>;
+}
+
+/** Text with every evidence id in it made clickable. */
+export function LinkedText({ text }) {
+  if (!text) return null;
+  return splitIds(text).map((part, i) => (i % 2 ? <EvidenceId key={i} id={part} /> : part));
+}
+
+/** Verified record IDs behind a point, each clickable. Detail mode, or review mode (reviewers check the evidence in Summary too). */
 export function Ids({ ids, max = 6, className = '' }) {
   const { t, detail } = useI18n();
-  if (!detail || !ids?.length) return null;
-  const shown = ids.slice(0, max);
+  const review = useReview();
+  const [all, setAll] = useState(false);
+  if (!(detail || review.available) || !ids?.length) return null;
+  const shown = all ? ids : ids.slice(0, max);
   return (
-    <span className={`ids mono ${className}`} title={ids.join(', ')}>
-      {t('evidenceIds')}: {shown.join(' · ')}{ids.length > max ? ` +${ids.length - max}` : ''}
+    <span className={`ids mono ${className}`}>
+      {t('evidenceIds')}: {shown.map((id, i) => <Fragment key={id}>{i > 0 && ' · '}<EvidenceId id={id} /></Fragment>)}
+      {ids.length > shown.length && <> <button type="button" className="link-btn ev-id mono" onClick={() => setAll(true)}>+{ids.length - shown.length}</button></>}
     </span>
   );
 }

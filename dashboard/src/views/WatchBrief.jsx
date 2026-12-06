@@ -6,7 +6,7 @@ import { approvedLabel, approversOf } from '../lib/approval.js';
 import {
   breaksResponseRule, cardIssues, diffRecords, evaluateTriggers, firedTriggers, ratingChanges, responsesTo, verdictBoard,
 } from '../lib/model.js';
-import { Alert, CardFoot, Disclaimer, FileError, LinkedText, Rating, ResponseChip, VerdictBadge, fmt } from '../components/ui.jsx';
+import { Alert, CardFoot, Disclaimer, DraftTag, FileError, LinkedText, Rating, ResponseChip, VerdictBadge, fmt } from '../components/ui.jsx';
 import { ActionCard, MoveRow } from '../components/cards.jsx';
 import { ReviewActions } from '../review/slots.jsx';
 import { useReview } from '../review/context.js';
@@ -77,7 +77,7 @@ function WeekBar({ briefs, brief, idx }) {
       {brief.status === 'rejected'
         ? <span className="tag rejected">{t('rejectedShort')}{brief.rejected_reason ? `: ${brief.rejected_reason}` : ''}</span>
         : brief.status === 'draft'
-        ? <span className="tag draft">{t('draftBrief')}</span>
+        ? <DraftTag status="draft" />
         : <span className="tag">{t('approved')} · {approvedLabel(t, approversOf(brief.approved_by))}</span>}
     </div>
   );
@@ -89,6 +89,7 @@ function BriefHeadline({ brief }) {
   return (
     <section className="card headline-card" aria-labelledby="week-headline">
       <span className="eyebrow">{t('headline')} · <span className="tnum">{brief.week}</span></span>
+      <DraftTag status={brief.status} block />
       {sentence ? <h2 id="week-headline">{sentence}</h2> : <h2 id="week-headline" className="pending">{t('headlinePending')}</h2>}
       <ReviewActions id={`brief:${brief.week}`} record={brief} label={t('briefAndHeadline')} />
     </section>
@@ -276,7 +277,7 @@ function Archive({ briefs, current }) {
               <span className="tnum muted small">{t('period', { from: b.period_start, to: b.period_end })}</span>
               <span className="archive-headline">{pick(b, 'headline') ?? <em className="muted">{t('headlinePending')}</em>}</span>
               <span className="action-meta">
-                {b.status === 'draft' && <span className="tag draft">{t('draft')}</span>}
+                <DraftTag status={b.status} />
                 <span className="tag">{b.moves.length} · {t('movesTitle')}</span>
               </span>
             </a>

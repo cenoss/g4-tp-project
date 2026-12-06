@@ -8,7 +8,7 @@ import Harbor from './views/Harbor.jsx';
 import Analytics from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
 import LighthouseView from './views/Lighthouse.jsx';
-import { CoverageNote, DraftNote } from './components/ui.jsx';
+import { CoverageNote } from './components/ui.jsx';
 import { EvidenceProvider } from './components/EvidenceDialog.jsx';
 import { hideRejected } from './lib/visibility.js';
 import { useReview } from './review/context.js';
@@ -128,7 +128,7 @@ function Shell({ route }) {
                 <span>{t('sampleBanner')}</span>
               </div>
             )}
-            {status === 'ready' && <><CoverageNote manifest={manifest} /><DraftNote /></>}
+            {status === 'ready' && <CoverageNote manifest={manifest} />}
             {status === 'loading' ? <div className="state">{t('loading')}</div> : <View section={route.section} />}
           </main>
         </div>

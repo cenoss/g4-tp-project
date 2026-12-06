@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react';
 import {
-  AlertTriangle, ArrowLeftRight, BarChart3, CalendarRange, CircleDashed, CircleHelp, Handshake, Minus, ShieldCheck, Swords, Table2,
+  AlertTriangle, ArrowLeftRight, BarChart3, CalendarRange, CircleHelp, Handshake, Minus, ShieldCheck, Swords, Table2,
 } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
@@ -240,13 +240,12 @@ export function CoverageNote({ manifest }) {
   return <p className="coverage-note"><CalendarRange size={14} aria-hidden />{coverageText(manifest?.coverage, lang)}</p>;
 }
 
-/** Ratings and cards the agent proposed that people have not reviewed yet (H3 for ratings, H4 for cards). */
-export function DraftNote() {
+/** Marks one item that people have not reviewed yet (H3 for ratings, H4 for cards, briefs and the headline). Approved items carry no tag. */
+export function DraftTag({ status, block = false }) {
   const { t } = useI18n();
-  const { data } = useDash();
-  const draft = [data.verdicts, data.outlets, data.recommendations, data.watch_briefs]
-    .some((rows) => rows?.some((r) => r.status === 'draft'));
-  return draft ? <p className="draft-note" role="note"><CircleDashed size={14} aria-hidden />{t('draftNote')}</p> : null;
+  if (status !== 'draft') return null;
+  const tag = <span className="tag draft">{t('draftTag')}</span>;
+  return block ? <div className="draft-line">{tag}</div> : tag; // `block`: on a line of its own, not stretched like a paragraph
 }
 
 export function FileError({ file }) {

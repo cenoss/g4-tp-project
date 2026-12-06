@@ -4,7 +4,7 @@ import { useDash } from '../lib/dash.js';
 import {
   ACTORS, PLATFORMS, REFERENCE, RIVALS, activityByQuarter, monitoringFor, outletBoard, responsesTo, verdictBoard, verdictFor,
 } from '../lib/model.js';
-import { Alert, ChartCard, Ids, LegendItem, LinkedText, MonitorTag, Rating, SignalTag, VerdictBadge } from '../components/ui.jsx';
+import { Alert, ChartCard, DraftTag, Ids, LegendItem, LinkedText, MonitorTag, Rating, SignalTag, VerdictBadge } from '../components/ui.jsx';
 import { useWidth } from './common.js';
 import { TimelineLanes } from './Timeline.jsx';
 import { ReviewList } from '../review/slots.jsx';
@@ -31,14 +31,14 @@ export function V1VerdictGrid() {
       </>}
       table={{
         columns: [
-          { key: 'platform', label: t('platform') },
+          { key: 'platform', label: t('platform'), format: (v, row) => <>{v} <DraftTag status={row.status} /></> },
           { key: 'coop', label: t('cooperation_value'), format: (v) => t(`r_${v}`) },
           { key: 'comp', label: t('competition_pressure'), format: (v) => t(`r_${v}`) },
           { key: 'verdict', label: t('verdict'), format: (v) => t(`v_${v}`) },
           { key: 'reason', label: t('summary'), wrap: true, format: (v) => <LinkedText text={v} /> },
           { key: 'date', label: t('date') },
         ],
-        rows: board.map((p) => ({ platform: p.platform, coop: p.current.cooperation_value, comp: p.current.competition_pressure, verdict: p.current.verdict, reason: pick(p.current, 'reason'), date: p.current.rated_date })),
+        rows: board.map((p) => ({ platform: p.platform, status: p.current.status, coop: p.current.cooperation_value, comp: p.current.competition_pressure, verdict: p.current.verdict, reason: pick(p.current, 'reason'), date: p.current.rated_date })),
       }}
     >
       <div className="v1-wrap" role="img" aria-label={`${t('V1')}. ${board.map((p) => `${p.platform}: ${t(`v_${p.current.verdict}`)}`).join('; ')}`}>
@@ -96,7 +96,7 @@ export function V2CompetitorMatrix() {
 
   const Tile = ({ o }) => (
     <div className="v2-tile">
-      <div className="rival-top"><strong>{o.outlet}</strong></div>
+      <div className="rival-top"><strong>{o.outlet}</strong><DraftTag status={o.current.status} /></div>
       <span className="muted small">{t('market_commonality')}: {t(`r_${o.current.market_commonality}`)} · {t('resource_similarity')}: {t(`r_${o.current.resource_similarity}`)}</span>
       <Rating label={t('likelyToRespond')} value={o.current.response_likelihood} />
       {detail && <span className="muted small">{t('awareness')} {t(`r_${o.current.awareness}`)} · {t('motivation')} {t(`r_${o.current.motivation}`)} · {t('capability')} {t(`r_${o.current.capability}`)}</span>}
@@ -135,7 +135,7 @@ export function V2CompetitorMatrix() {
           <div className="table-wrap" tabIndex={0} style={{ maxHeight: 'none' }}>
             <table className="data profile-table">
               <thead>
-                <tr><th scope="col" />{board.map((o) => <th key={o.outlet} scope="col" className={o.self ? 'self' : ''}>{o.outlet}</th>)}</tr>
+                <tr><th scope="col" />{board.map((o) => <th key={o.outlet} scope="col" className={o.self ? 'self' : ''}>{o.outlet} <DraftTag status={o.current.status} block /></th>)}</tr>
               </thead>
               <tbody>
                 {dims.map((d) => (

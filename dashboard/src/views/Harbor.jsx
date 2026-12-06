@@ -3,7 +3,7 @@ import { ArrowRight, Crosshair, FlaskConical, History, RotateCcw } from 'lucide-
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { RATINGS, reopenedByScenario, scenarioBoard, topActionsByHorizon, verdictBoard } from '../lib/model.js';
-import { Alert, Disclaimer, FileError, Ids, LinkedText, Rating, VerdictBadge } from '../components/ui.jsx';
+import { Alert, Disclaimer, DraftTag, FileError, Ids, LinkedText, Rating, VerdictBadge } from '../components/ui.jsx';
 import { useTracking } from '../lib/tracking.js';
 import { anyApprovedByOne } from '../lib/approval.js';
 import { NO_FILTERS, filterMoves, useWatchData } from './harbor/watch.js';
@@ -33,6 +33,7 @@ export default function Harbor({ section }) {
 
   const shown = filterMoves(watch, { player, filters, reviewed: tracking.reviewed });
   const whatIf = useMemo(() => scenarioBoard(board, scenario), [board, scenario]);
+  const inReview = board.filter((p) => p.current.status === 'draft').length;
   const reopenCount = whatIf ? Object.values(topActionsByHorizon(data.recommendations)).flat().filter((r) => reopenedByScenario(r, board, whatIf)).length : 0;
 
   // The drawer follows the hash. A drawer opened from the page pushes a history entry, so Back closes it;
@@ -72,6 +73,7 @@ export default function Harbor({ section }) {
             <div className="section-head">
               <h2 id="sec-verdicts">{t('verdictBoard')}</h2>
               <p>{t('verdictBoardSub')}</p>
+              {inReview > 0 && <span className="tag">{t('stillInReview', { n: inReview })}</span>}
               <a className="section-link" href="#/analytics/V1">V1 <ArrowRight size={13} aria-hidden /></a>
             </div>
             {scenario && (
@@ -123,6 +125,7 @@ function Headline({ brief }) {
   return (
     <section className="card headline-card harbor-headline" aria-labelledby="headline">
       <span className="eyebrow">{t('headline')}</span>
+      <DraftTag status={manifest?.headline_status} block />
       {sentence ? <h2 id="headline">{sentence}</h2> : <h2 id="headline" className="pending">{t('headlinePending')}</h2>}
       <p className="headline-q">{t('question')}</p>
       {detail && (
@@ -163,6 +166,7 @@ export function VerdictCard({ p, focused = false, onFocus, scenario = null, onSc
         ) : <span className="platform-name">{p.platform}</span>}
         <VerdictBadge verdict={current.verdict} />
       </div>
+      <DraftTag status={current.status} block />
       <p className="verdict-meaning">{t(`vm_${current.verdict}`)}</p>
       <div className="rating-pair">
         <Rating label={t('cooperation_value')} value={current.cooperation_value} />

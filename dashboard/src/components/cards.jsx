@@ -1,6 +1,6 @@
 import { CornerDownRight, Target, User } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
-import { Alert, Ids, LinkedText, PriorityChip, SignalTag, VerdictBadge } from './ui.jsx';
+import { Alert, DraftTag, Ids, LinkedText, PriorityChip, SignalTag, VerdictBadge } from './ui.jsx';
 import { ReviewActions } from '../review/slots.jsx';
 
 /**
@@ -15,7 +15,7 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
         <span className="tag strong">{r.player === 'all' ? t('allPlayers') : actor(r.player)}</span>
         {r.verdict && <VerdictBadge verdict={r.verdict} size="sm" />}
         <PriorityChip value={r.priority} />
-        {r.status === 'draft' && <span className="tag draft">{t('draft')}</span>}
+        <DraftTag status={r.status} />
         {r.status === 'rejected' && <span className="tag rejected">{t('rejectedShort')}{r.rejected_reason ? `: ${r.rejected_reason}` : ''}</span>}
         {detail && <span className="tag mono">{r.rec_id}</span>}
       </div>

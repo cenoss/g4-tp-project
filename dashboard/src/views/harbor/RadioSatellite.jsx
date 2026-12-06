@@ -24,7 +24,7 @@ export function RadioSatellite({ board, scenarioBoard, player, section, watch, t
     setSeen(section);
     if (linked) setTab(linked);
   }
-  const drafts = recs.filter((r) => r.status !== 'approved').length;
+  const drafts = recs.filter((r) => r.status === 'draft').length;
   const top = topActionsByHorizon(recs);
   const byHorizon = Object.fromEntries(HORIZONS.map((h) => [h, top[h].filter((r) => !player || r.player === player || r.player === 'all')]));
   const wouldReopen = (r) => reopenedByScenario(r, board, scenarioBoard);
@@ -42,7 +42,7 @@ export function RadioSatellite({ board, scenarioBoard, player, section, watch, t
         <h2 id="sec-actions">{t('topActions')}</h2>
         <p>{t('topActionsSub')}</p>
         {player && <span className="tag">{t('showingFor', { who: actor(player) })}</span>}
-        {drafts > 0 && <span className="tag draft">{t('draftsPending', { n: drafts })}</span>}
+        {drafts > 0 && <span className="tag">{t('stillInReview', { n: drafts })}</span>}
       </div>
       {errors.recommendations ? <FileError file="recommendations.json" /> : (
         <>

@@ -27,8 +27,8 @@
     "cooperation_value": "insufficient_evidence",
     "competition_pressure": "moderate",
     "verdict": "none",
-    "reason_en": "Cooperation: insufficient evidence. No verified record shows what ETtoday gains from Facebook, Instagram or Threads (no reach, referral or payment record); the follower figure in the PRD is not a verified record. Competition (moderate, weak): one episode confirmed by two independent sources, Meta's new business terms that could let it crawl publisher sites (EV-20261023-001, news report) and Meta's statement that the update is on hold (EV-20261119-004), plus Threads communities competing for attention (EV-20261201-004). The crawl threat is paused, so this is a possible future effect, not a measured hit. No verdict until cooperation evidence exists. Draft for H3.",
-    "reason_zh": "合作：證據不足。沒有已驗證紀錄顯示ETtoday從Facebook、Instagram或Threads獲得什麼（無觸及、導流或付費紀錄）；PRD中的粉絲數不是已驗證紀錄。競爭（中，證據偏弱）：同一事件有兩個獨立來源，即Meta新商業條款可能允許抓取發布者網站（EV-20261023-001，新聞報導）及Meta表示更新暫緩（EV-20261119-004），另有Threads社群功能爭奪注意力（EV-20261201-004）。抓取威脅已暫停，屬可能的未來影響，並非已量測的衝擊。在有合作證據前不給判定。H3待審草稿。",
+    "reason_en": "Cooperation: insufficient evidence; no verified record shows reach, referral or payment for ETtoday. Competition (moderate, weak): Meta’s paused crawl terms (EV-20261023-001, EV-20261119-004) and Threads communities (EV-20261201-004). Reviewed, not counted: Meta One’s two-link limit for unpaid Pages (EV-20260915-002, Press Gazette). Publishers are excluded for now and Taiwan scope is unconfirmed, so it is a possible future effect, not a current hit. No verdict until cooperation evidence exists. Draft for H3.",
+    "reason_zh": "合作：證據不足，無已驗證紀錄顯示ETtoday獲得觸及、導流或付費。競爭（中，證據偏弱）：Meta暫緩的爬取條款（EV-20261023-001、EV-20261119-004）及Threads社群（EV-20261201-004）。已審閱但未計入：Meta One未付費粉專每月限2則連結（EV-20260915-002，Press Gazette）；新聞媒體暫不適用，且未確認涵蓋台灣，屬可能的未來影響，非現有衝擊。在有合作證據前不給判定。H3待審草稿。",
     "evidence_ids": [
       "EV-20261023-001",
       "EV-20261119-004",

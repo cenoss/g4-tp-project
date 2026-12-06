@@ -18,7 +18,10 @@ The rule gives "No verdict yet": cooperation value is Insufficient evidence (no 
 6. Fair Trade Commission and Legislative Yuan records, downloaded by a team member: proceedings on platforms paying for news in Taiwan that involve Meta.
 7. Optional manual record: ETtoday's Facebook follower count as a dated, sourced figure. The PRD figure is not a verified record.
 
-Not usable as evidence: "Meta One link limits". The Meta One launch (EV-20260915-001) was rejected at review as "not about news or publishers" (`data_staging/review_log.csv`, line 83), and its excerpt does not mention link limits. If a source for link limits exists, submit it as a new row.
+Meta One link limits (EV-20260915-002, Press Gazette, tier 3) were verified on 2026-12-06 and reviewed in a second synthesist run. They change no rating: they show no gain for ETtoday, and they only fit a possible future effect, because news publishers are excluded for now. The record does not say the test covers Taiwan, so the synthesist did not count it. Requests:
+
+8. Confirm whether the Meta One link-limit test covers Taiwan, preferably from Meta's own announcement.
+9. Any verified Taiwan record of Facebook, Instagram or Threads referral traffic, reach or payments to ETtoday or Taiwan news outlets (channel-level figures are acceptable).
 
 ### Google
 

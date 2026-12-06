@@ -18,6 +18,24 @@
     "checked_date": "2026-12-06"
   },
   {
+    "event_id": "EV-20260915-002",
+    "event_date": "2026-09-15",
+    "actor": "Meta",
+    "target": "market",
+    "action_type": "rules_policy",
+    "signal": "neutral",
+    "relevance": "moderate",
+    "responds_to": null,
+    "lag_days": null,
+    "summary_en": "Meta launches Meta One; Pages in its test may post only two links a month unless they pay. News publishers are excluded for now.",
+    "summary_zh": "Meta推出Meta One，測試中未訂閱粉專每月僅能發2則連結，新聞媒體暫不適用",
+    "source_name": "Press Gazette",
+    "source_url": "https://pressgazette.co.uk/platforms/facebook-cash-for-links-scheme-excludes-publishers-for-now/",
+    "source_tier": 3,
+    "checked_by": "Peter",
+    "checked_date": "2026-12-06"
+  },
+  {
     "event_id": "EV-20260917-001",
     "event_date": "2026-09-17",
     "actor": "Google",

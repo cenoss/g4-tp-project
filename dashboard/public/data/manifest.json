@@ -83,8 +83,8 @@
   "files": [
     {
       "name": "events.json",
-      "rows": 32,
-      "checksum": "685be51ad72e9f0b"
+      "rows": 33,
+      "checksum": "bc613064da68d1bd"
     },
     {
       "name": "figures.csv",
@@ -94,7 +94,7 @@
     {
       "name": "verdicts.json",
       "rows": 4,
-      "checksum": "a00176686a8e518f"
+      "checksum": "6718dae3d5b80ed2"
     },
     {
       "name": "outlets.json",
@@ -109,7 +109,7 @@
     {
       "name": "watch_briefs.json",
       "rows": 4,
-      "checksum": "758510c1adcc9a33"
+      "checksum": "f72a814a3e8ac6a9"
     }
   ],
   "checked_by": "Peter"

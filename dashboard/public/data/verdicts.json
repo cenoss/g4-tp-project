@@ -20,7 +20,12 @@
     ],
     "rated_by": "Research Synthesist (draft)",
     "rated_date": "2026-12-06",
-    "status": "draft"
+    "status": "approved",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_by": "Peter",
+    "approved_date": "2026-12-06"
   },
   {
     "platform": "Meta",
@@ -37,7 +42,12 @@
     ],
     "rated_by": "Research Synthesist (draft)",
     "rated_date": "2026-12-06",
-    "status": "draft"
+    "status": "approved",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_by": "Peter",
+    "approved_date": "2026-12-06"
   },
   {
     "platform": "LINE",
@@ -54,7 +64,12 @@
     ],
     "rated_by": "Research Synthesist (draft)",
     "rated_date": "2026-12-06",
-    "status": "draft"
+    "status": "approved",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_by": "Peter",
+    "approved_date": "2026-12-06"
   },
   {
     "platform": "YouTube",
@@ -82,6 +97,11 @@
     ],
     "rated_by": "Research Synthesist (draft)",
     "rated_date": "2026-12-06",
-    "status": "draft"
+    "status": "approved",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_by": "Peter",
+    "approved_date": "2026-12-06"
   }
 ]

@@ -1,0 +1,13 @@
+time,reviewer,item_id,decision,note
+"2026-12-06T14:17:30.651Z","Peter","rec:REC-001","approve",""
+"2026-12-06T14:18:04.868Z","Peter","verdict:Google:2026-12-06","approve",""
+"2026-12-06T14:18:57.835Z","Peter","outlet:NOWnews:2026-12-06","approve",""
+"2026-12-06T14:19:54.900Z","Peter","outlet:TVBS:2026-12-06","approve",""
+"2026-12-06T14:19:55.823Z","Peter","outlet:SETN:2026-12-06","approve",""
+"2026-12-06T14:20:08.259Z","Peter","verdict:Meta:2026-12-06","approve",""
+"2026-12-06T14:20:15.120Z","Peter","verdict:LINE:2026-12-06","approve",""
+"2026-12-06T14:20:16.215Z","Peter","verdict:YouTube:2026-12-06","approve",""
+"2026-12-06T14:21:05.578Z","Peter","rec:REC-005","approve",""
+"2026-12-06T14:21:18.280Z","Peter","rec:REC-008","approve",""
+"2026-12-06T14:22:00.351Z","Peter","rec:REC-009","approve",""
+"2026-12-06T14:22:12.515Z","Peter","rec:REC-007","approve",""

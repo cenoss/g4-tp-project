@@ -23,8 +23,12 @@
     "owner_role_en": "Audience growth and data analytics",
     "owner_role_zh": "受眾成長與數據分析",
     "revisit_trigger": "new_data",
-    "status": "draft",
-    "approved_by": null
+    "status": "approved",
+    "approved_by": "Peter",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_date": "2026-12-06"
   },
   {
     "rec_id": "REC-002",
@@ -127,8 +131,12 @@
     "owner_role_en": "Product and audience growth",
     "owner_role_zh": "產品與受眾成長",
     "revisit_trigger": "platform_move",
-    "status": "draft",
-    "approved_by": null
+    "status": "approved",
+    "approved_by": "Peter",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_date": "2026-12-06"
   },
   {
     "rec_id": "REC-006",
@@ -184,8 +192,12 @@
     "owner_role_en": "Video newsroom",
     "owner_role_zh": "影音新聞部",
     "revisit_trigger": "rival_move",
-    "status": "draft",
-    "approved_by": null
+    "status": "approved",
+    "approved_by": "Peter",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_date": "2026-12-06"
   },
   {
     "rec_id": "REC-008",
@@ -210,8 +222,12 @@
     "owner_role_en": "Strategy and corporate development (EMI)",
     "owner_role_zh": "策略與企業發展（東森國際）",
     "revisit_trigger": "rival_move",
-    "status": "draft",
-    "approved_by": null
+    "status": "approved",
+    "approved_by": "Peter",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_date": "2026-12-06"
   },
   {
     "rec_id": "REC-009",
@@ -240,7 +256,11 @@
     "owner_role_en": "Product (app) and audience growth",
     "owner_role_zh": "產品（App）與受眾成長",
     "revisit_trigger": "platform_move",
-    "status": "draft",
-    "approved_by": null
+    "status": "approved",
+    "approved_by": "Peter",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_date": "2026-12-06"
   }
 ]

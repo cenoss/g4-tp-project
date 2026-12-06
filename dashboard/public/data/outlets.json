@@ -149,7 +149,12 @@
     ],
     "rated_by": "Research Synthesist (draft)",
     "rated_date": "2026-12-06",
-    "status": "draft"
+    "status": "approved",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_by": "Peter",
+    "approved_date": "2026-12-06"
   },
   {
     "outlet": "TVBS",
@@ -235,7 +240,12 @@
     ],
     "rated_by": "Research Synthesist (draft)",
     "rated_date": "2026-12-06",
-    "status": "draft"
+    "status": "approved",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_by": "Peter",
+    "approved_date": "2026-12-06"
   },
   {
     "outlet": "SETN",
@@ -322,6 +332,11 @@
     ],
     "rated_by": "Research Synthesist (draft)",
     "rated_date": "2026-12-06",
-    "status": "draft"
+    "status": "approved",
+    "approvals": [
+      "Peter"
+    ],
+    "approved_by": "Peter",
+    "approved_date": "2026-12-06"
   }
 ]

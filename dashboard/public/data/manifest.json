@@ -94,22 +94,22 @@
     {
       "name": "verdicts.json",
       "rows": 4,
-      "checksum": "6718dae3d5b80ed2"
+      "checksum": "18cd9e7028d6e72b"
     },
     {
       "name": "outlets.json",
       "rows": 4,
-      "checksum": "2fcf3e719c0bb764"
+      "checksum": "c135be3c45450750"
     },
     {
       "name": "recommendations.json",
       "rows": 9,
-      "checksum": "04b8eedd299b08a2"
+      "checksum": "a1e29fff7db212cd"
     },
     {
       "name": "watch_briefs.json",
       "rows": 4,
-      "checksum": "f72a814a3e8ac6a9"
+      "checksum": "95edb6f711e17b75"
     }
   ],
   "checked_by": "Peter"

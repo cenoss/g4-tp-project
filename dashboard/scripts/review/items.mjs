@@ -20,13 +20,11 @@ export function approvalsNeeded() {
 }
 
 // Each reviewable kind: the file it lives in and how one record is named. Ids look like "rec:REC-003".
-// The Harbor headline lives in manifest.json, with its review fields prefixed "headline_".
 export const KINDS = {
   verdict: { file: 'verdicts.json', key: (r) => `${r.platform}:${r.rated_date}`, agent: 'research-synthesist' },
   outlet: { file: 'outlets.json', key: (r) => `${r.outlet}:${r.rated_date}`, agent: 'research-synthesist' },
   rec: { file: 'recommendations.json', key: (r) => r.rec_id, agent: 'business-strategist' },
   brief: { file: 'watch_briefs.json', key: (r) => r.week, agent: 'business-strategist' },
-  headline: { file: 'manifest.json', single: true, prefix: 'headline_', agent: 'business-strategist' },
 };
 
 export class ReviewError extends Error {
@@ -51,24 +49,21 @@ export function parseId(id) {
   if (!m || !KINDS[m[1]]) throw new ReviewError(`Unknown item "${id}"`);
   return { kind: m[1], key: m[2] };
 }
-export const itemId = (kind, record) => `${kind}:${KINDS[kind].single ? 'manifest' : KINDS[kind].key(record)}`;
+export const itemId = (kind, record) => `${kind}:${KINDS[kind].key(record)}`;
 
-// Field names for the review state of a record (prefixed for the headline in the manifest).
-const fields = (kind) => {
-  const p = KINDS[kind].prefix ?? '';
-  return { status: `${p}status`, approvals: `${p}approvals`, by: `${p}approved_by`, date: `${p}approved_date`, rejected: `${p}rejected_reason`, rejectedBy: `${p}rejected_by`, request: `${p}change_request` };
-};
+// Field names for the review state of a record.
+const FIELDS = { status: 'status', approvals: 'approvals', by: 'approved_by', date: 'approved_date', rejected: 'rejected_reason', rejectedBy: 'rejected_by', request: 'change_request' };
 
 /** The review state of one record, as the site and the server read it. */
 export function reviewState(kind, record) {
-  const f = fields(kind);
+  const f = FIELDS;
   const approvals = record[f.approvals] ?? (record[f.by] ? String(record[f.by]).split(/,\s*/) : []);
   return { status: record[f.status] ?? 'draft', approvals, approved_by: record[f.by] ?? null };
 }
 
 /** Clears every sign-off, so two members must approve the item again. */
 export function clearApprovals(kind, record) {
-  const f = fields(kind);
+  const f = FIELDS;
   record[f.approvals] = [];
   record[f.by] = null;
   delete record[f.date];
@@ -81,7 +76,7 @@ export function clearApprovals(kind, record) {
  */
 export function applyDecision(kind, record, { reviewer, action, note }) {
   if (!REVIEWERS.includes(reviewer)) throw new ReviewError(`"${reviewer}" is not a reviewer`, 403);
-  const f = fields(kind);
+  const f = FIELDS;
   const { status, approvals } = reviewState(kind, record);
   const text = String(note ?? '').trim();
 
@@ -128,10 +123,6 @@ export function locate(id) {
   const spec = KINDS[kind];
   const rows = readJson(spec.file);
   if (!rows) throw new ReviewError(`${spec.file} not found`, 404);
-  if (spec.single) {
-    if (!rows[`${spec.prefix}en`]) throw new ReviewError('There is no headline to review yet', 409);
-    return { kind, key, spec, rows, record: rows };
-  }
   const record = rows.find((r) => spec.key(r) === key);
   if (!record) throw new ReviewError(`${id} not found`, 404);
   return { kind, key, spec, rows, record };

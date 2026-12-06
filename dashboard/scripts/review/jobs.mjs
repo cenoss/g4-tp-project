@@ -24,16 +24,14 @@ const MUTABLE = {
   outlet: ['market_commonality', 'resource_similarity', 'monitoring_priority', 'awareness', 'motivation', 'capability', 'response_likelihood', 'profile', 'evidence_ids'],
   rec: ['player', 'verdict', 'lever', 'action_en', 'action_zh', 'rationale_en', 'rationale_zh', 'evidence_ids', 'goal_en', 'goal_zh', 'impact', 'feasibility', 'priority', 'horizon', 'owner_role_en', 'owner_role_zh', 'revisit_trigger'],
   brief: ['headline_en', 'headline_zh', 'moves', 'watch_next'],
-  headline: ['headline_en', 'headline_zh'],
 };
 
 const RULES = {
   rating: 'PRD §2.3: every rating is High, Moderate, Low or Insufficient evidence (fewer than two independent verified records). No numbers or formulas. Verdict: cooperation higher = partner; competition higher = rival; equal at High or Moderate = both; both Low = low_priority; either Insufficient evidence = none (no verdict yet). Rival outlets: market_commonality and resource_similarity give the monitoring priority (Moderate reads as High); response_likelihood is the lowest of awareness, motivation and capability.',
   card: 'PRD §5.2-§5.5: an action card is one sentence starting with a verb; rationale up to 40 words including any likely rival response; evidence_ids are verified record ids; impact and feasibility are high or low and priority follows them (high+high do_first, high+low strategic_bet, low+high quick_win, low+low deprioritise); verdict equals the platform\'s current verdict in verdicts.json (null when the card is not about one platform); a platform with verdict none gets no verdict-based card. Posture: partner = deepen; both = co-opetition, keep presence, avoid exclusivity; rival = defend and reduce dependence. Responses (§5.3): rule 1 awareness or motivation Low = monitor; rule 2 capability Low or platform rated Partner or Both = cooperate_adapt; rule 3 motivation High = respond_fast; rule 4 motivation Moderate = respond_selectively.',
   brief: 'PRD §5.7: the headline is one sentence, the week\'s most important change, or "no change"; both languages; no filler. A move\'s response is one of monitor, cooperate_adapt, respond_fast, respond_selectively and follows the §5.3 rules; rec_ids name existing action cards. watch_next holds dated, scheduled items to follow.',
-  headline: 'PRD §5.5: the headline is one sentence: what ETtoday should do with the four platforms. Both languages.',
 };
-const RULE_FOR = { verdict: 'rating', outlet: 'rating', rec: 'card', brief: 'brief', headline: 'headline' };
+const RULE_FOR = { verdict: 'rating', outlet: 'rating', rec: 'card', brief: 'brief' };
 
 const nowIso = () => new Date().toISOString();
 const verifiedEvents = () => (readJson('events.json') ?? []).filter((e) => e.checked_by);
@@ -86,7 +84,7 @@ Reply with ONLY a JSON array (empty if nothing needs to change). No other text.`
 export function draftItems(agent) {
   const out = [];
   for (const [kind, spec] of Object.entries(KINDS)) {
-    if (spec.agent !== agent || spec.single) continue;
+    if (spec.agent !== agent) continue;
     const rows = readJson(spec.file) ?? [];
     const latest = kind === 'verdict' || kind === 'outlet' ? new Map(rows.map((r) => [r.platform ?? r.outlet, r])) : null; // newest round only
     for (const r of rows) {
@@ -112,7 +110,6 @@ export function parseReply(text, want) {
  * (verdict from the two ratings, monitoring priority, card priority and verdict, evidence ids that exist).
  */
 export function checkRevised(kind, spec, rows, changedKeys) {
-  if (spec.single) return;
   VALIDATORS[spec.file]?.(rows);
   const known = new Set([...verifiedEvents().map((e) => e.event_id), ...verifiedFigures().map((f) => f.figure_id)]);
   const changed = rows.filter((r) => changedKeys.has(spec.key(r)));
@@ -146,22 +143,17 @@ export function checkRevised(kind, spec, rows, changedKeys) {
  */
 export function applyRevision(id, revised, { protectApproved = false } = {}) {
   const { kind, spec, rows, record } = locate(id);
-  if (protectApproved && (record[`${spec.prefix ?? ''}status`] ?? 'draft') !== 'draft') return [];
+  if (protectApproved && (record.status ?? 'draft') !== 'draft') return [];
   const before = JSON.parse(JSON.stringify(record));
   const changed = MUTABLE[kind].filter((k) => k in revised && JSON.stringify(revised[k]) !== JSON.stringify(record[k]));
   if (!changed.length) return [];
-  const next = spec.single ? record : rows;
   for (const k of changed) record[k] = revised[k];
-  if (spec.single) { // headline: both languages, one sentence
-    if (typeof record.headline_en !== 'string' || typeof record.headline_zh !== 'string') { Object.assign(record, before); throw new ReviewError('The headline needs both languages'); }
-  } else {
-    try { checkRevised(kind, spec, rows, new Set([spec.key(record)])); } catch (e) { Object.assign(record, before); throw e; }
-  }
+  try { checkRevised(kind, spec, rows, new Set([spec.key(record)])); } catch (e) { Object.assign(record, before); throw e; }
   clearApprovals(kind, record);
-  record[`${spec.prefix ?? ''}status`] = 'draft';
-  delete record[`${spec.prefix ?? ''}change_request`];
-  delete record[`${spec.prefix ?? ''}rejected_reason`];
-  writeJsonAtomic(dataPath(spec.file), next);
+  record.status = 'draft';
+  delete record.change_request;
+  delete record.rejected_reason;
+  writeJsonAtomic(dataPath(spec.file), rows);
   rebuildManifest();
   return changed;
 }

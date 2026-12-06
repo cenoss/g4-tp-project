@@ -4,20 +4,20 @@ import { useI18n } from '../lib/i18n.jsx';
 import { FULL_REVIEW, approvedLabel } from '../lib/approval.js';
 import { useReview } from './context.js';
 
-/** The sign-off state of a record. `prefix` is "headline_" for the Harbor headline, which lives in the manifest. */
-function stateOf(record, prefix = '') {
-  const by = record[`${prefix}approved_by`] ?? null;
+/** The sign-off state of a record. */
+function stateOf(record) {
+  const by = record.approved_by ?? null;
   return {
-    status: record[`${prefix}status`] ?? 'draft',
-    approvals: record[`${prefix}approvals`] ?? (by ? by.split(/,\s*/) : []),
-    reason: record[`${prefix}rejected_reason`],
-    rejectedBy: record[`${prefix}rejected_by`],
-    request: record[`${prefix}change_request`],
+    status: record.status ?? 'draft',
+    approvals: record.approvals ?? (by ? by.split(/,\s*/) : []),
+    reason: record.rejected_reason,
+    rejectedBy: record.rejected_by,
+    request: record.change_request,
   };
 }
 
 /** Approve, Reject (reason required) and Request changes (note required) for one item, with who has approved so far. */
-export function ReviewActions({ id, record, prefix = '', label }) {
+export function ReviewActions({ id, record, label }) {
   const { t } = useI18n();
   const r = useReview();
   const [form, setForm] = useState(null); // 'reject' | 'request_changes' while the note is being written
@@ -26,7 +26,7 @@ export function ReviewActions({ id, record, prefix = '', label }) {
   const [error, setError] = useState('');
   if (!r.available) return null;
 
-  const s = stateOf(record, prefix);
+  const s = stateOf(record);
   const mine = s.approvals.includes(r.reviewer);
   const send = async (action, text) => {
     setBusy(true); setError('');

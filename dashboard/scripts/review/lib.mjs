@@ -46,7 +46,22 @@ export function coverageFromRuns(old = null) {
   };
 }
 
-/** Rows and checksum of every data file, so the site can show what it was built from. Keeps the headline. */
+/**
+ * The Harbor headline is the latest brief's headline, once that brief is approved (PRD §5.7). A rejected brief is
+ * skipped, as the site skips it in Summary. A draft latest brief leaves the headline waiting: the site shows "Awaiting approval".
+ */
+export function headlineFromBriefs(briefs) {
+  const latest = briefs.filter((b) => b.status !== 'rejected').sort((a, b) => a.week.localeCompare(b.week)).at(-1);
+  const approved = latest?.status === 'approved' && latest.headline_en && latest.headline_zh;
+  return {
+    headline_en: approved ? latest.headline_en : null,
+    headline_zh: approved ? latest.headline_zh : null,
+    headline_status: approved ? 'approved' : 'draft',
+    headline_approved_by: approved ? latest.approved_by ?? null : null,
+  };
+}
+
+/** Rows and checksum of every data file, so the site can show what it was built from, plus the headline taken from the latest brief. */
 export function rebuildManifest(runDate = taipeiToday()) {
   const old = existsSync(vpath('manifest.json')) ? JSON.parse(readFileSync(vpath('manifest.json'), 'utf8')) : {};
   const files = DATA_FILES.map((name) => {
@@ -59,9 +74,7 @@ export function rebuildManifest(runDate = taipeiToday()) {
     version: `${runDate.replaceAll('-', '.')}-real`,
     run_date: runDate,
     sample: false,
-    ...Object.fromEntries(Object.entries(old).filter(([k]) => k.startsWith('headline_'))), // the headline and its review state
-    headline_en: old.headline_en ?? null,
-    headline_zh: old.headline_zh ?? null,
+    ...headlineFromBriefs(existsSync(vpath('watch_briefs.json')) ? JSON.parse(readFileSync(vpath('watch_briefs.json'), 'utf8')) : []),
     coverage: { ...DEFAULT_COVERAGE, ...(coverageFromRuns(old.coverage) ?? old.coverage) },
     files,
     checked_by: files.some((f) => f.rows) ? REVIEWER : null,

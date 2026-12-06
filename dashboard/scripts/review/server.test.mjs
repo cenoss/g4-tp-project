@@ -180,6 +180,29 @@ test('REQUIRED_APPROVALS=1: one member approves, a second can still sign, a thir
   } finally { process.env.REQUIRED_APPROVALS = '2'; }
 });
 
+test('the Harbor headline in manifest.json is the latest brief\'s, once that brief is approved, and follows every decision', async () => {
+  const { headlineFromBriefs } = await import('./lib.mjs');
+  const brief = (week, status, extra = {}) => ({ week, status, headline_en: `${week} en`, headline_zh: `${week} zh`, approved_by: status === 'approved' ? 'Peter' : null, ...extra });
+  const none = { headline_en: null, headline_zh: null, headline_status: 'draft', headline_approved_by: null };
+  assert.deepEqual(headlineFromBriefs([]), none);
+  assert.deepEqual(headlineFromBriefs([brief('2026-W47', 'approved'), brief('2026-W48', 'draft')]), none); // the latest is not approved yet
+  assert.deepEqual(headlineFromBriefs([brief('2026-W48', 'approved'), brief('2026-W47', 'draft')]), { headline_en: '2026-W48 en', headline_zh: '2026-W48 zh', headline_status: 'approved', headline_approved_by: 'Peter' });
+  assert.equal(headlineFromBriefs([brief('2026-W47', 'approved'), brief('2026-W48', 'rejected')]).headline_en, '2026-W47 en'); // a rejected brief is skipped, as in Summary
+  assert.deepEqual(headlineFromBriefs([brief('2026-W48', 'approved', { headline_en: null })]), none); // no sentence, nothing to publish
+
+  const manifest = () => JSON.parse(readFileSync(join(dir, 'verified/manifest.json'), 'utf8'));
+  const week = JSON.parse(readFileSync(join(dir, 'verified/watch_briefs.json'), 'utf8')).find((b) => b.week === '2026-W48');
+  assert.equal((await decide('Peter', 'brief:2026-W48', 'approve')).status, 200);
+  assert.deepEqual([manifest().headline_status, manifest().headline_en], ['draft', null]); // one of two: still awaiting
+  assert.equal((await decide('Helena', 'brief:2026-W48', 'approve')).status, 200);
+  assert.deepEqual(
+    [manifest().headline_en, manifest().headline_zh, manifest().headline_status, manifest().headline_approved_by],
+    [week.headline_en, week.headline_zh, 'approved', 'Peter, Helena'],
+  );
+  assert.equal((await decide('Adam', 'brief:2026-W48', 'request_changes', 'Lead with the response, not the number.')).status, 200);
+  assert.deepEqual([manifest().headline_status, manifest().headline_en], ['draft', null]); // sent back: awaiting again
+});
+
 test('a Claude Pro limit message stops the job and every run after it', async () => {
   const { jobs } = await (await fetch(`${base}/api/jobs`)).json();
   const job = jobs.find((j) => j.item === 'outlet:TVBS:2026-12-06');

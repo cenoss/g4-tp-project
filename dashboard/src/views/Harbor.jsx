@@ -60,7 +60,7 @@ export default function Harbor({ section }) {
         <p>{t('briefSub')}</p>
       </div>
 
-      <Headline />
+      <Headline brief={latestBrief} />
 
       <div className="grid grid-2 harbor-cols">
         <WatchTower
@@ -113,10 +113,11 @@ export default function Harbor({ section }) {
   );
 }
 
-function Headline() {
+/** The latest weekly brief's headline, once two members (or one, tonight) have approved that brief; the manifest carries it. */
+function Headline({ brief }) {
   const { t, pick, detail } = useI18n();
   const { manifest } = useDash();
-  // A headline waiting for two sign-offs is not published; manifests without a review state (the sample) show theirs.
+  // A headline waiting for sign-off is not published; manifests without a review state (the sample) show theirs.
   const published = (manifest?.headline_status ?? 'approved') === 'approved';
   const sentence = published ? pick(manifest, 'headline') : null;
   return (
@@ -129,7 +130,7 @@ function Headline() {
           <div><span>{t('version')}</span><span className="mono">{manifest?.version ?? '—'}</span></div>
         </div>
       )}
-      {manifest?.headline_en && <ReviewActions id="headline:manifest" record={manifest} prefix="headline_" />}
+      {brief && <ReviewActions id={`brief:${brief.week}`} record={brief} label={`${t('briefAndHeadline')} · ${brief.week}`} />}
     </section>
   );
 }

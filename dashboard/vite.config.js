@@ -7,6 +7,6 @@ export default defineConfig({
   plugins: [react()],
   base: './',
   // Review mode (dev only): the page reaches the local review server through this proxy. The built site never calls it.
-  server: { proxy: { '/review-api': { target: 'http://127.0.0.1:8787', rewrite: (p) => p.replace(/^\/review-api/, '/api') } } },
+  server: { proxy: { '/review-api': { target: `http://127.0.0.1:${process.env.REVIEW_PORT ?? 39217}`, rewrite: (p) => p.replace(/^\/review-api/, '/api') } } },
   build: { rolldownOptions: { input: ['index.html', 'lighthouse.html'] } },
 });

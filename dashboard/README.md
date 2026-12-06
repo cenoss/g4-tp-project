@@ -69,3 +69,20 @@ The app reads only `public/data/*` (the PRD §4.4 `/data` folder): `events.json`
 10. **Horizon labels:** Next is shown as 3–6 months and Later as 6–12+ months, where §5.5 says 3–12 and more than 12. Only the labels changed; `horizon` stays `now`, `next` or `later`.
 11. **What-if verdicts on Harbor** are worked out in the page from the §2.3 rule and shown as a dashed "scenario" badge. They are never saved and never replace a stored rating or verdict.
 12. **Personal marks on Harbor** (moves reviewed, cards followed up, "new since your last visit") are kept in the reader's own browser (`localStorage`). They are not shared with the team and do not touch the data files. A move counts as new when its `checked_date` (else `event_date`) is after the reader's previous visit.
+
+## Review mode (team demo, local only)
+
+Review mode lets the team approve, reject or send back items in the site itself (PRD H2 to H4). It exists only in the local preview: the built and published site is read-only and contains no review code.
+
+```
+# one-time: add REVIEW_PIN=<the team PIN> to dashboard/.env (never committed, never printed)
+npm run review-mode     # terminal 1: review server on 127.0.0.1:39217 (REVIEW_PORT to change it)
+npm run dev             # terminal 2: the preview, http://localhost:5173
+```
+
+- Top bar: pick your name and enter the PIN (kept for the browser session). Without the PIN the server refuses every write.
+- An item (platform verdict, rival-outlet rating, action card, weekly brief with its headline, the Harbor headline) becomes **approved** only when **two different members** approve it. Reject needs a reason, Request changes needs a note and adds a job for the owning agent (Research Synthesist for verdicts and ratings; Business Strategist for cards, briefs and headlines).
+- **Runs** page: the job queue, **Run now** per job, and a fresh run per agent. Nothing starts by itself; one job at a time; Hermes runs from `~/work/hermes-runs` (never inside the project). An agent's answer is checked against the schema and PRD rules, only the item named can change, and it returns as a draft with its sign-offs cleared. A Claude Pro limit message stops everything until review mode is restarted. Logs: `data_staging/runs/`.
+- **Inbox** page: `data_staging/review.csv` as a table (Keep / Drop, note, fix tags), Collect, Load inbox, Refresh list, and Apply (Peter only).
+- Every decision and agent revision is appended to `data_staging/decisions_log.csv`.
+- Summary mode hides rejected items; Detail mode shows them with the reason. "Mark as read (only you)" stays personal to the browser and is not an approval.

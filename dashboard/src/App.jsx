@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Anchor, BarChart3, CalendarRange, Languages, Lighthouse, Moon, Play, Sun, Info } from 'lucide-react';
+import { Anchor, BarChart3, CalendarRange, Inbox, Languages, Lighthouse, Moon, Play, Sun, Info } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { SAMPLE_MODE, useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
@@ -11,11 +11,11 @@ import LighthouseView from './views/Lighthouse.jsx';
 import { CoverageNote, DraftNote } from './components/ui.jsx';
 import { hideRejected } from './lib/visibility.js';
 import { useReview } from './review/context.js';
-import { ReviewBar, ReviewGate, RunsPage } from './review/slots.jsx';
+import { InboxPage, ReviewBar, ReviewGate, RunsPage } from './review/slots.jsx';
 
 // Pages inside the dashboard's frame.
 // The Runs page exists only in the dev preview, and shows only while review mode is on.
-const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, ...(import.meta.env.DEV ? { runs: RunsPage } : {}) };
+const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, ...(import.meta.env.DEV ? { runs: RunsPage, inbox: InboxPage } : {}) };
 // Lighthouse stands alone: it fills the window, with no sidebar or toolbar round it, and nothing links to
 // it. It is reached by its address, #/lighthouse, only.
 const STANDALONE = { lighthouse: LighthouseView };
@@ -141,9 +141,14 @@ function RunsLink({ route }) {
   const review = useReview();
   if (!review.available) return null;
   return (
-    <a href="#/runs" aria-current={route.view === 'runs' ? 'page' : undefined}>
-      <Play size={17} aria-hidden /> {t('navRuns')}
-    </a>
+    <>
+      <a href="#/runs" aria-current={route.view === 'runs' ? 'page' : undefined}>
+        <Play size={17} aria-hidden /> {t('navRuns')}
+      </a>
+      <a href="#/inbox" aria-current={route.view === 'inbox' ? 'page' : undefined}>
+        <Inbox size={17} aria-hidden /> {t('navInbox')}
+      </a>
+    </>
   );
 }
 

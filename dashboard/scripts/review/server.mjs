@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { PATHS } from '../collect/config.mjs';
 import { REVIEWERS, ReviewError, decide } from './items.mjs';
 import { createRunner } from './jobs.mjs';
+import { readInbox, saveInbox } from './inbox.mjs';
 
 export const HOST = '127.0.0.1';
 const DECISIONS = ['approve', 'reject', 'request_changes'];
@@ -25,7 +26,11 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runn
   mkdirSync(staging, { recursive: true });
   if (!existsSync(logFile)) writeFileSync(logFile, LOG_COLUMNS);
   const logDecision = ({ reviewer, id, action, note }) => appendFileSync(logFile, `${[new Date().toISOString(), reviewer, id, action, note ?? ''].map(csvCell).join(',')}\n`);
-  const runner = createRunner({ staging, ...runnerOptions });
+  // An agent's revision is logged beside the reviewers' decisions: who asked, which agent changed what.
+  const onFinish = (job) => {
+    if (job.status === 'done') for (const id of job.changed) logDecision({ reviewer: job.agent, id, action: 'revised', note: `${job.id}${job.note ? `; ${job.requested_by} asked: ${job.note}` : ''}` });
+  };
+  const runner = createRunner({ staging, onFinish, ...runnerOptions });
 
   const send = (res, status, body) => {
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -47,6 +52,7 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runn
 
       if (req.method === 'GET') {
         if (path === '/api/status') return send(res, 200, { ok: true, reviewers: REVIEWERS, running: runner.state.running, halted: runner.state.halted });
+        if (path === '/api/inbox') return send(res, 200, readInbox());
         if (path === '/api/jobs') return send(res, 200, { jobs: runner.jobs.slice().reverse().map(publicJob), running: runner.state.running, halted: runner.state.halted });
         throw new ReviewError('Not found', 404);
       }
@@ -66,10 +72,18 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runn
       }
       let m;
       if ((m = /^\/api\/jobs\/([\w-]+)\/run$/.exec(path))) return send(res, 200, { job: publicJob(runner.run(m[1])) });
+      if (path === '/api/inbox/save') return send(res, 200, { ok: true, rows: saveInbox(body.rows) });
+      if (path === '/api/scripts') { // Collect, Load inbox, build the list, apply the rows marked Keep
+        if (!REVIEWERS.includes(body.reviewer)) throw new ReviewError('Pick a reviewer first', 403);
+        if (body.script === 'apply-review' && body.reviewer !== 'Peter') throw new ReviewError('Only Peter may apply approved rows', 403);
+        const job = runner.startOrDrop(runner.addScript(body.script, body.reviewer));
+        if (body.script === 'apply-review') logDecision({ reviewer: body.reviewer, id: 'inbox', action: 'apply-review', note: job.id });
+        return send(res, 200, { job: publicJob(job) });
+      }
       if (path === '/api/runs') {
         if (!REVIEWERS.includes(body.reviewer)) throw new ReviewError('Pick a reviewer first', 403);
         const job = runner.addFresh(body.agent, body.reviewer);
-        return send(res, 200, { job: publicJob(runner.run(job.id)) });
+        return send(res, 200, { job: publicJob(runner.startOrDrop(job)) });
       }
       throw new ReviewError('Not found', 404);
     } catch (e) {
@@ -87,7 +101,7 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runn
 // npm run review-mode
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pin = process.env.REVIEW_PIN; // from dashboard/.env (loaded by collect/config.mjs); never printed
-  const port = Number(process.env.REVIEW_PORT ?? 8787);
+  const port = Number(process.env.REVIEW_PORT ?? 39217);
   startReviewServer({ pin, port }).then(({ port: p }) => {
     console.log(`Review server on http://${HOST}:${p} (local only). Start the preview in another terminal: npm run dev`);
     console.log('Decisions go to data_staging/decisions_log.csv; agent runs to data_staging/runs/. Press Ctrl+C to stop.');

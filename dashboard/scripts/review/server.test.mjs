@@ -10,6 +10,15 @@ const dir = mkdtempSync(join(tmpdir(), 'etl-server-'));
 const real = new URL('../../public/data/', import.meta.url).pathname;
 for (const d of ['staging', 'verified', 'inbox', 'cwd']) mkdirSync(join(dir, d));
 cpSync(real, join(dir, 'verified'), { recursive: true });
+// The team's real decisions must not matter to the tests: start every reviewable item as an untouched draft.
+for (const name of ['verdicts.json', 'outlets.json', 'recommendations.json', 'watch_briefs.json']) {
+  const path = join(dir, 'verified', name);
+  const rows = JSON.parse(readFileSync(path, 'utf8')).map((r) => {
+    for (const k of ['approvals', 'approved_date', 'rejected_reason', 'rejected_by', 'change_request']) delete r[k];
+    return { ...r, status: 'draft', ...('approved_by' in r ? { approved_by: null } : {}) };
+  });
+  writeFileSync(path, `${JSON.stringify(rows, null, 2)}\n`);
+}
 Object.assign(process.env, { ETL_STAGING: join(dir, 'staging'), ETL_VERIFIED: join(dir, 'verified'), ETL_INBOX: join(dir, 'inbox') });
 
 const fake = join(dir, 'fake-hermes.sh'); // copies the prompt and its own folder aside, then prints the canned reply
@@ -114,6 +123,8 @@ test('running a job: hermes runs outside the project, the item comes back a draf
   assert.equal(r.change_request, undefined);
   assert.equal(JSON.stringify(recs().filter((c) => c.rec_id !== 'REC-008')), others);
   assert.match(readFileSync(process.env.FAKE_PROMPT, 'utf8'), /only this item: rec:REC-008/);
+  const log = readFileSync(join(dir, 'staging/decisions_log.csv'), 'utf8').trim().split('\n');
+  assert.match(log.at(-1), /business-strategist.*rec:REC-008.*revised/); // the revision is in the decision log
   assert.equal(readFileSync(process.env.FAKE_CWD, 'utf8').trim(), realpathSync(join(dir, 'cwd'))); // hermes ran in its own folder, not in the project
 });
 
@@ -128,6 +139,27 @@ test('an agent answer that breaks the rules (unknown evidence id) is refused and
   assert.equal(done.status, 'failed');
   assert.match(done.message, /Unknown evidence ids/);
   assert.equal(readFileSync(join(dir, 'verified/verdicts.json'), 'utf8'), before);
+});
+
+test('Inbox: saving Keep/Drop writes only the reviewer columns, refuses bad values, and only Peter may apply', async () => {
+  const header = 'kind,id,date,who,what,detail,source_name,source_url,source_tier,ok,note,fix_actor,fix_signal,fix_relevance,fix_responds_to\n';
+  const rowsCsv = 'event,EV-20261201-009,2026-12-01,Google,A move,x · y · z,Blog,https://example.test/a,2,,,,,,\nevent,EV-20261202-009,2026-12-02,Meta,Another,x · y · z,Blog,https://example.test/b,2,,,,,,\n';
+  const path = join(dir, 'staging/review.csv');
+  writeFileSync(path, header + rowsCsv);
+  const body = (rows) => ({ rows });
+  assert.equal((await post('/api/inbox/save', body([{ kind: 'event', id: 'EV-20261201-009', ok: 'maybe' }]))).status, 400);
+  assert.equal((await post('/api/inbox/save', body([{ kind: 'event', id: 'EV-29990101-009', ok: 'y' }]))).status, 404);
+  assert.equal((await post('/api/inbox/save', body([{ kind: 'event', id: 'EV-20261201-009', ok: 'y', note: 'fine', fix_signal: 'competition', what: 'ignored' }]), null)).status, 401);
+  assert.equal((await post('/api/inbox/save', body([{ kind: 'event', id: 'EV-20261201-009', ok: 'y', note: 'fine', fix_signal: 'competition', what: 'ignored' }]))).status, 200);
+  const shown = (await (await fetch(`${base}/api/inbox`)).json()).rows;
+  assert.deepEqual([shown[0].ok, shown[0].note, shown[0].fix_signal, shown[0].what], ['y', 'fine', 'competition', 'A move']); // "what" is not the reviewer's to change
+  assert.equal(shown[1].ok, '');
+  assert.equal((await post('/api/scripts', { script: 'apply-review', reviewer: 'Adam' })).status, 403);
+  assert.equal((await post('/api/scripts', { script: 'rm -rf', reviewer: 'Peter' })).status, 400);
+  const res = await post('/api/scripts', { script: 'review', reviewer: 'Adam' }); // builds the list from staged events: runs npm in the sandbox
+  assert.equal(res.status, 200);
+  const done = await wait((await res.json()).job.id);
+  assert.equal(done.status, 'done', done.message);
 });
 
 test('a Claude Pro limit message stops the job and every run after it', async () => {

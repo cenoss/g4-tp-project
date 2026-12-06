@@ -13,6 +13,8 @@ import { rebuildManifest } from './lib.mjs';
 import { KINDS, ReviewError, clearApprovals, dataPath, itemId, locate, readJson, writeJsonAtomic } from './items.mjs';
 
 export const AGENTS = ['evidence-analyst', 'research-synthesist', 'business-strategist'];
+// Data-review scripts the Inbox page can start (npm run <name>). apply-review is Peter's alone, checked by the server.
+export const SCRIPTS = ['review', 'load-inbox', 'collect', 'apply-review'];
 const LIMIT_WORDS = /usage limit|rate.?limit|limit (has been )?reached|quota|too many requests|\b429\b|overloaded|try again (later|in)/i;
 const TIMEOUT_MS = 20 * 60e3;
 
@@ -194,6 +196,16 @@ export function createRunner({ staging = PATHS.staging, hermes = 'hermes', cwd =
     return add({ type: 'fresh', agent, item: null, note: '', requested_by: by });
   };
 
+  const addScript = (script, by) => {
+    if (!SCRIPTS.includes(script)) throw new ReviewError(`Unknown script "${script}"`);
+    return add({ type: 'script', agent: 'npm', script, item: null, note: '', requested_by: by });
+  };
+
+  /** A job that could not start (another is running, or a Pro limit stopped the queue) is dropped, so it cannot be run later by someone else. */
+  const startOrDrop = (job) => {
+    try { return run(job.id); } catch (e) { jobs.splice(jobs.indexOf(job), 1); save(); throw e; }
+  };
+
   function finish(job, status, message, changed = []) {
     Object.assign(job, { status, message, changed, finished: nowIso(), duration_s: Math.round((Date.now() - Date.parse(job.started)) / 1000) });
     state.running = null;
@@ -237,7 +249,9 @@ export function createRunner({ staging = PATHS.staging, hermes = 'hermes', cwd =
     writeFileSync(logPath(job.id), `job ${job.id} · ${job.agent} · ${job.type} ${job.item ?? ''}\n`);
 
     let command, args, opts;
-    if (job.agent === 'evidence-analyst') { // tag the untagged rows with the existing script; it talks to hermes itself
+    if (job.type === 'script') {
+      [command, args, opts] = ['npm', ['run', job.script], { cwd: DASHBOARD }];
+    } else if (job.agent === 'evidence-analyst') { // tag the untagged rows with the existing script; it talks to hermes itself
       [command, args, opts] = ['npm', ['run', 'tag'], { cwd: DASHBOARD }];
     } else {
       let prompt;
@@ -261,6 +275,10 @@ export function createRunner({ staging = PATHS.staging, hermes = 'hermes', cwd =
     child.on('close', (code, signal) => {
       clearTimeout(timer);
       if (job.status !== 'running') return;
+      if (job.type === 'script') {
+        const last = out.trim().split('\n').filter(Boolean).at(-1) ?? '';
+        return finish(job, code === 0 ? 'done' : 'failed', code === 0 ? last : `npm run ${job.script} exited ${code}: ${last}`);
+      }
       if (job.agent === 'evidence-analyst') {
         if (LIMIT_WORDS.test(out)) return finish(job, 'stopped_limit', 'Claude Pro usage limit reached; nothing else will run');
         return finish(job, code === 0 ? 'done' : 'failed', code === 0 ? 'Tagging finished (see the log)' : `npm run tag exited ${code}`);
@@ -278,7 +296,7 @@ export function createRunner({ staging = PATHS.staging, hermes = 'hermes', cwd =
   }
 
   const tail = (id, n = 50) => (existsSync(logPath(id)) ? readFileSync(logPath(id), 'utf8').split('\n').slice(-n - 1).join('\n').trimEnd() : '');
-  return { jobs, state, add, addRevision, addFresh, run, tail };
+  return { jobs, state, add, addRevision, addFresh, addScript, startOrDrop, run, tail };
 }
 
 const parseKind = (id) => id.slice(0, id.indexOf(':'));

@@ -1,1 +1,86 @@
 figure_id,subject,metric,detail,period,value,unit,source_name,source_url,source_tier,checked_by,checked_date
+FIG-0001,ETtoday,youtube_subscribers,,2026-12-05,836000,count,YouTube Data API v3,https://www.youtube.com/channel/UCl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0002,ETtoday,youtube_views,,2026-12-05,892402320,count,YouTube Data API v3,https://www.youtube.com/channel/UCl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0003,ETtoday,youtube_videos,all,2026-09,723,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0004,ETtoday,youtube_videos,shorts,2026-09,547,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0005,ETtoday,youtube_videos,all,2026-10,878,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0006,ETtoday,youtube_videos,shorts,2026-10,626,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0007,ETtoday,youtube_videos,all,2026-11,957,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0008,ETtoday,youtube_videos,shorts,2026-11,746,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0009,ETtoday,youtube_videos,all,2026-12,152,count,"YouTube Data API v3, uploads playlist, 2026-12-01 to 2026-12-05",https://www.youtube.com/playlist?list=UUl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0010,ETtoday,youtube_videos,shorts,2026-12,111,count,"YouTube Data API v3, uploads playlist, 2026-12-01 to 2026-12-05",https://www.youtube.com/playlist?list=UUl3aKvzB7uC5mTlVEWiCogA,1,Peter,2026-12-06
+FIG-0011,NOWnews,youtube_subscribers,,2026-12-05,888000,count,YouTube Data API v3,https://www.youtube.com/channel/UCg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0012,NOWnews,youtube_views,,2026-12-05,1108580151,count,YouTube Data API v3,https://www.youtube.com/channel/UCg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0013,NOWnews,youtube_videos,all,2026-09,263,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0014,NOWnews,youtube_videos,shorts,2026-09,209,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0015,NOWnews,youtube_videos,all,2026-10,312,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0016,NOWnews,youtube_videos,shorts,2026-10,260,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0017,NOWnews,youtube_videos,all,2026-11,308,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0018,NOWnews,youtube_videos,shorts,2026-11,260,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0019,NOWnews,youtube_videos,all,2026-12,37,count,"YouTube Data API v3, uploads playlist, 2026-12-01 to 2026-12-05",https://www.youtube.com/playlist?list=UUg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0020,NOWnews,youtube_videos,shorts,2026-12,31,count,"YouTube Data API v3, uploads playlist, 2026-12-01 to 2026-12-05",https://www.youtube.com/playlist?list=UUg8EwsqYmiw7G267xxPyXsg,1,Peter,2026-12-06
+FIG-0021,TVBS,youtube_subscribers,,2026-12-05,3340000,count,YouTube Data API v3,https://www.youtube.com/channel/UC5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0022,TVBS,youtube_views,,2026-12-05,9537380532,count,YouTube Data API v3,https://www.youtube.com/channel/UC5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0023,TVBS,youtube_videos,all,2026-09,5159,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UU5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0024,TVBS,youtube_videos,shorts,2026-09,3351,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UU5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0025,TVBS,youtube_videos,all,2026-10,5359,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UU5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0026,TVBS,youtube_videos,shorts,2026-10,3470,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UU5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0027,TVBS,youtube_videos,all,2026-11,5382,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UU5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0028,TVBS,youtube_videos,shorts,2026-11,3435,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UU5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0029,TVBS,youtube_videos,all,2026-12,849,count,"YouTube Data API v3, uploads playlist, 2026-12-01 to 2026-12-05",https://www.youtube.com/playlist?list=UU5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0030,TVBS,youtube_videos,shorts,2026-12,534,count,"YouTube Data API v3, uploads playlist, 2026-12-01 to 2026-12-05",https://www.youtube.com/playlist?list=UU5nwNW4KdC0SzrhF9BXEYOQ,1,Peter,2026-12-06
+FIG-0031,SETN,youtube_subscribers,,2026-12-05,3150000,count,YouTube Data API v3,https://www.youtube.com/channel/UCIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0032,SETN,youtube_views,,2026-12-05,7428586584,count,YouTube Data API v3,https://www.youtube.com/channel/UCIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0033,SETN,youtube_videos,all,2026-09,3507,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0034,SETN,youtube_videos,shorts,2026-09,2006,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0035,SETN,youtube_videos,all,2026-10,3685,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0036,SETN,youtube_videos,shorts,2026-10,1838,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0037,SETN,youtube_videos,all,2026-11,3490,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0038,SETN,youtube_videos,shorts,2026-11,1651,count,"YouTube Data API v3, uploads playlist",https://www.youtube.com/playlist?list=UUIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0039,SETN,youtube_videos,all,2026-12,555,count,"YouTube Data API v3, uploads playlist, 2026-12-01 to 2026-12-05",https://www.youtube.com/playlist?list=UUIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0040,SETN,youtube_videos,shorts,2026-12,277,count,"YouTube Data API v3, uploads playlist, 2026-12-01 to 2026-12-05",https://www.youtube.com/playlist?list=UUIU8ha-NHmLjtUwU7dFiXUA,1,Peter,2026-12-06
+FIG-0041,ETtoday,app_rating,app_store,2026-12-05,3,rating,App Store,https://apps.apple.com/tw/app/id503783839,2,Peter,2026-12-06
+FIG-0042,ETtoday,app_rating,google_play,2026-12-05,3.730337142944336,rating,Google Play,https://play.google.com/store/apps/details?id=net.ettoday.phone&hl=zh_TW&gl=TW,2,Peter,2026-12-06
+FIG-0043,NOWnews,app_rating,app_store,2026-12-05,3.4,rating,App Store,https://apps.apple.com/tw/app/id388356807,2,Peter,2026-12-06
+FIG-0044,TVBS,app_rating,app_store,2026-12-05,4.5,rating,App Store,https://apps.apple.com/tw/app/id1098078285,2,Peter,2026-12-06
+FIG-0045,TVBS,app_rating,google_play,2026-12-05,4.57446813583374,rating,Google Play,https://play.google.com/store/apps/details?id=com.tvbs.news&hl=zh_TW&gl=TW,2,Peter,2026-12-06
+FIG-0046,SETN,app_rating,app_store,2026-12-05,3.5,rating,App Store,https://apps.apple.com/tw/app/id888252566,2,Peter,2026-12-06
+FIG-0047,ETtoday,weekly_use_pct,online,2024,36,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0048,TVBS,weekly_use_pct,online,2024,28,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0049,SETN,weekly_use_pct,online,2024,20,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0050,Yahoo News,weekly_use_pct,online,2024,44,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0051,EBC,weekly_use_pct,online,2024,22,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0052,LTN,weekly_use_pct,online,2024,16,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0053,UDN,weekly_use_pct,online,2024,15,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0054,ETtoday,trust_pct,,2024,51,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0055,TVBS,trust_pct,,2024,55,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0056,SETN,trust_pct,,2024,38,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0057,EBC,trust_pct,,2024,50,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0058,LTN,trust_pct,,2024,41,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0059,UDN,trust_pct,,2024,51,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1,Peter,2026-12-06
+FIG-0060,ETtoday,weekly_use_pct,online,2025,34,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0061,TVBS,weekly_use_pct,online,2025,26,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0062,SETN,weekly_use_pct,online,2025,18,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0063,Yahoo News,weekly_use_pct,online,2025,44,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0064,EBC,weekly_use_pct,online,2025,23,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0065,LTN,weekly_use_pct,online,2025,17,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0066,UDN,weekly_use_pct,online,2025,13,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0067,ETtoday,trust_pct,,2025,49,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0068,TVBS,trust_pct,,2025,54,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0069,SETN,trust_pct,,2025,38,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0070,EBC,trust_pct,,2025,49,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0071,LTN,trust_pct,,2025,40,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0072,UDN,trust_pct,,2025,48,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1,Peter,2026-12-06
+FIG-0073,ETtoday,weekly_use_pct,online,2026,38,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0074,TVBS,weekly_use_pct,online,2026,31,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0075,SETN,weekly_use_pct,online,2026,20,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0076,Yahoo News,weekly_use_pct,online,2026,45,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0077,EBC,weekly_use_pct,online,2026,23,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0078,LTN,weekly_use_pct,online,2026,18,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0079,UDN,weekly_use_pct,online,2026,14,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0080,ETtoday,trust_pct,,2026,46,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0081,TVBS,trust_pct,,2026,52,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0082,SETN,trust_pct,,2026,36,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0083,EBC,trust_pct,,2026,48,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0084,LTN,trust_pct,,2026,40,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06
+FIG-0085,UDN,trust_pct,,2026,48,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1,Peter,2026-12-06

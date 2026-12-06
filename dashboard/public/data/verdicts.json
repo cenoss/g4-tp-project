@@ -1,1 +1,87 @@
-[]
+[
+  {
+    "platform": "Google",
+    "cooperation_value": "moderate",
+    "competition_pressure": "moderate",
+    "verdict": "both",
+    "reason_en": "Cooperation (moderate): seven verified moves offer publishers tools and programmes, including a Taiwan media AI lab run with the AI Foundation (EV-20261006-002, the only record not from Google itself). No verified record shows ETtoday's search traffic, payments or participation, so the gain still needs verifying. Competition (moderate): three Google statements expand AI answers in Search (EV-20261016-002, EV-20261113-001, EV-20261124-001), but no verified figure shows an effect on ETtoday's traffic, so High is not supported. Missing: ETtoday traffic by channel (EMI annual report), news fund terms. All moves date from Sep to Dec 2026. Draft for H3.",
+    "reason_zh": "合作（中）：七筆已驗證紀錄顯示Google提供發布者工具與計畫，包括與人工智慧科技基金會合辦的台灣新聞AI實驗室（EV-20261006-002，唯一非Google自述的來源）。但沒有已驗證紀錄顯示ETtoday的搜尋流量、獲得的款項或參與情形，效益仍待確認。競爭（中）：三筆Google自述紀錄擴大搜尋中的AI回答（EV-20261016-002、EV-20261113-001、EV-20261124-001），但沒有已驗證數據顯示對ETtoday流量的影響，不足以評為高。缺少：ETtoday各管道流量（東森國際年報）、新聞基金條件。紀錄皆集中於2026年9至12月。H3待審草稿。",
+    "evidence_ids": [
+      "EV-20260917-001",
+      "EV-20260924-001",
+      "EV-20261006-002",
+      "EV-20261016-001",
+      "EV-20261116-004",
+      "EV-20261201-001",
+      "EV-20261201-003",
+      "EV-20261016-002",
+      "EV-20261113-001",
+      "EV-20261124-001"
+    ],
+    "rated_by": "Research Synthesist (draft)",
+    "rated_date": "2026-12-06",
+    "status": "draft"
+  },
+  {
+    "platform": "Meta",
+    "cooperation_value": "insufficient_evidence",
+    "competition_pressure": "moderate",
+    "verdict": "none",
+    "reason_en": "Cooperation: insufficient evidence. No verified record shows what ETtoday gains from Facebook, Instagram or Threads (no reach, referral or payment record); the follower figure in the PRD is not a verified record. Competition (moderate, weak): one episode confirmed by two independent sources, Meta's new business terms that could let it crawl publisher sites (EV-20261023-001, news report) and Meta's statement that the update is on hold (EV-20261119-004), plus Threads communities competing for attention (EV-20261201-004). The crawl threat is paused, so this is a possible future effect, not a measured hit. No verdict until cooperation evidence exists. Draft for H3.",
+    "reason_zh": "合作：證據不足。沒有已驗證紀錄顯示ETtoday從Facebook、Instagram或Threads獲得什麼（無觸及、導流或付費紀錄）；PRD中的粉絲數不是已驗證紀錄。競爭（中，證據偏弱）：同一事件有兩個獨立來源，即Meta新商業條款可能允許抓取發布者網站（EV-20261023-001，新聞報導）及Meta表示更新暫緩（EV-20261119-004），另有Threads社群功能爭奪注意力（EV-20261201-004）。抓取威脅已暫停，屬可能的未來影響，並非已量測的衝擊。在有合作證據前不給判定。H3待審草稿。",
+    "evidence_ids": [
+      "EV-20261023-001",
+      "EV-20261119-004",
+      "EV-20261201-004",
+      "EV-20261014-003"
+    ],
+    "rated_by": "Research Synthesist (draft)",
+    "rated_date": "2026-12-06",
+    "status": "draft"
+  },
+  {
+    "platform": "LINE",
+    "cooperation_value": "moderate",
+    "competition_pressure": "moderate",
+    "verdict": "both",
+    "reason_en": "Cooperation (moderate): LINE TODAY is an active news distribution channel, shown by its relaunch (EV-20261113-002, LINE) and independently by TVBS using it for election coverage (EV-20261128-001); an Official Account AI agent platform is due in early 2027 (EV-20261013-005). No verified record shows ETtoday's carriage or traffic on LINE, so the gain still needs verifying. Competition (moderate): the relaunch keeps reading inside LINE and the Reuters partnership adds translated international news (EV-20261113-003); these come only from LINE's own statements and no effect on ETtoday is measured. Missing: ETtoday's LINE TODAY carriage and referrals. Draft for H3.",
+    "reason_zh": "合作（中）：LINE TODAY是活躍的新聞發行管道，由其改版（EV-20261113-002，LINE自述）及TVBS以其發布選舉報導（EV-20261128-001，獨立來源）可證；官方帳號AI代理平台預計2027年初推出（EV-20261013-005）。沒有已驗證紀錄顯示ETtoday在LINE的上架或流量，效益仍待確認。競爭（中）：改版讓閱讀留在LINE內，與路透社合作加入AI翻譯國際新聞（EV-20261113-003）；這些僅來自LINE自述，未量測對ETtoday的影響。缺少：ETtoday在LINE TODAY的上架與導流數據。H3待審草稿。",
+    "evidence_ids": [
+      "EV-20261113-002",
+      "EV-20261128-001",
+      "EV-20261013-005",
+      "EV-20261113-003"
+    ],
+    "rated_by": "Research Synthesist (draft)",
+    "rated_date": "2026-12-06",
+    "status": "draft"
+  },
+  {
+    "platform": "YouTube",
+    "cooperation_value": "moderate",
+    "competition_pressure": "moderate",
+    "verdict": "both",
+    "reason_en": "Cooperation (moderate): ETtoday has a real YouTube audience, 836,000 subscribers and 892 million views (FIG-0001, FIG-0002, API), and raised uploads each month from Sep to Nov 2026 (FIG-0003 to FIG-0008); YouTube added news tools including Channel Memberships (EV-20261001-004). Revenue from YouTube is not in the verified data and subscribers are a single snapshot, so High is not supported. Competition (moderate): TVBS and SETN have about four times ETtoday's subscribers (FIG-0021, FIG-0031) and TVBS drew 6.59 million election-night views (EV-20261128-001, self-reported); AI discovery and custom feeds keep viewers inside YouTube (EV-20260923-007, EV-20261007-001). This affects ETtoday's video business, not a measured loss of traffic. Draft for H3.",
+    "reason_zh": "合作（中）：ETtoday在YouTube有實際觀眾，訂閱83.6萬、觀看8.92億次（FIG-0001、FIG-0002，API數據），2026年9至11月每月上片數增加（FIG-0003至FIG-0008）；YouTube推出新聞工具，包括頻道會員（EV-20261001-004）。已驗證資料中沒有YouTube收益，訂閱數僅一個時間點，不足以評為高。競爭（中）：TVBS與三立訂閱數約為ETtoday的四倍（FIG-0021、FIG-0031），TVBS選舉夜直播觀看659萬次（EV-20261128-001，自述數字）；AI探索與自訂動態讓觀眾留在YouTube（EV-20260923-007、EV-20261007-001）。影響在ETtoday的影音業務，並非已量測的流量損失。H3待審草稿。",
+    "evidence_ids": [
+      "FIG-0001",
+      "FIG-0002",
+      "FIG-0003",
+      "FIG-0004",
+      "FIG-0005",
+      "FIG-0006",
+      "FIG-0007",
+      "FIG-0008",
+      "EV-20261001-004",
+      "EV-20260923-010",
+      "FIG-0021",
+      "FIG-0031",
+      "EV-20261128-001",
+      "EV-20260923-007",
+      "EV-20261007-001"
+    ],
+    "rated_by": "Research Synthesist (draft)",
+    "rated_date": "2026-12-06",
+    "status": "draft"
+  }
+]

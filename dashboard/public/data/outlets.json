@@ -1,1 +1,327 @@
-[]
+[
+  {
+    "outlet": "ETtoday",
+    "market_commonality": null,
+    "resource_similarity": null,
+    "monitoring_priority": null,
+    "awareness": null,
+    "motivation": null,
+    "capability": null,
+    "response_likelihood": null,
+    "profile": {
+      "audience_brand": {
+        "en": "Weekly online use 36% / 34% / 38% (2024-2026); trust 51% / 49% / 46%; YouTube 836,000 subscribers, 892 million views.",
+        "zh": "每週線上使用率36%／34%／38%（2024–2026）；信任度51%／49%／46%；YouTube訂閱83.6萬、觀看8.92億次。",
+        "ids": [
+          "FIG-0047",
+          "FIG-0060",
+          "FIG-0073",
+          "FIG-0054",
+          "FIG-0067",
+          "FIG-0080",
+          "FIG-0001",
+          "FIG-0002"
+        ]
+      },
+      "content": {
+        "en": "YouTube uploads 723 / 878 / 957 a month (Sep-Nov 2026), of which Shorts 547 / 626 / 746; election guide site; FansWorld popularity poll.",
+        "zh": "YouTube每月上片723／878／957支（2026年9–11月），其中短影音547／626／746支；選舉投票所查詢網站；FansWorld人氣投票。",
+        "ids": [
+          "FIG-0003",
+          "FIG-0004",
+          "FIG-0005",
+          "FIG-0006",
+          "FIG-0007",
+          "FIG-0008",
+          "EV-20261118-002",
+          "EV-20261109-003"
+        ]
+      },
+      "channels": {
+        "en": "Website, YouTube, app (App Store 3.0, Google Play 3.7). No verified record of LINE, social reach or traffic by channel.",
+        "zh": "網站、YouTube、App（App Store 3.0、Google Play 3.7）。LINE、社群觸及及各管道流量無已驗證紀錄。",
+        "ids": [
+          "EV-20261118-002",
+          "FIG-0001",
+          "FIG-0041",
+          "FIG-0042"
+        ]
+      },
+      "technology": {
+        "en": "App ratings App Store 3.0, Google Play 3.7. No verified record of AI adoption.",
+        "zh": "App評分App Store 3.0、Google Play 3.7。AI導入無已驗證紀錄。",
+        "ids": [
+          "FIG-0041",
+          "FIG-0042"
+        ]
+      },
+      "finances_partners": {
+        "en": "No verified record. EMI ownership and losses are in the PRD but not in the verified data.",
+        "zh": "無已驗證紀錄。東森國際持股與虧損見於PRD，但不在已驗證資料中。",
+        "ids": []
+      }
+    },
+    "evidence_ids": [
+      "FIG-0047",
+      "FIG-0060",
+      "FIG-0073",
+      "FIG-0054",
+      "FIG-0067",
+      "FIG-0080",
+      "FIG-0001",
+      "FIG-0002",
+      "FIG-0003",
+      "FIG-0004",
+      "FIG-0005",
+      "FIG-0006",
+      "FIG-0007",
+      "FIG-0008",
+      "FIG-0041",
+      "FIG-0042",
+      "EV-20261118-002",
+      "EV-20261109-003"
+    ],
+    "rated_by": "Research Synthesist (draft)",
+    "rated_date": "2026-12-06",
+    "status": "draft"
+  },
+  {
+    "outlet": "NOWnews",
+    "market_commonality": "insufficient_evidence",
+    "resource_similarity": "insufficient_evidence",
+    "monitoring_priority": null,
+    "awareness": "insufficient_evidence",
+    "motivation": "insufficient_evidence",
+    "capability": "insufficient_evidence",
+    "response_likelihood": "insufficient_evidence",
+    "profile": {
+      "audience_brand": {
+        "en": "Not in the Reuters Institute brand lists in the verified data. YouTube 888,000 subscribers, 1.11 billion views.",
+        "zh": "已驗證資料中的路透研究所品牌名單未列入。YouTube訂閱88.8萬、觀看11.1億次。",
+        "ids": [
+          "FIG-0011",
+          "FIG-0012"
+        ]
+      },
+      "content": {
+        "en": "YouTube uploads 263 / 312 / 308 a month (Sep-Nov 2026), of which Shorts 209 / 260 / 260. No verified record of its moves.",
+        "zh": "YouTube每月上片263／312／308支（2026年9–11月），其中短影音209／260／260支。其動態無已驗證紀錄。",
+        "ids": [
+          "FIG-0013",
+          "FIG-0014",
+          "FIG-0015",
+          "FIG-0016",
+          "FIG-0017",
+          "FIG-0018"
+        ]
+      },
+      "channels": {
+        "en": "YouTube; app (App Store 3.4).",
+        "zh": "YouTube；App（App Store 3.4）。",
+        "ids": [
+          "FIG-0011",
+          "FIG-0043"
+        ]
+      },
+      "technology": {
+        "en": "App Store rating 3.4. No verified record of AI adoption.",
+        "zh": "App Store評分3.4。AI導入無已驗證紀錄。",
+        "ids": [
+          "FIG-0043"
+        ]
+      },
+      "finances_partners": {
+        "en": "No verified record. Owner, 2025 losses and staff cuts are in the PRD but not in the verified data.",
+        "zh": "無已驗證紀錄。母公司、2025年虧損與裁員見於PRD，但不在已驗證資料中。",
+        "ids": []
+      }
+    },
+    "evidence_ids": [
+      "FIG-0011",
+      "FIG-0012",
+      "FIG-0013",
+      "FIG-0014",
+      "FIG-0015",
+      "FIG-0016",
+      "FIG-0017",
+      "FIG-0018",
+      "FIG-0043"
+    ],
+    "rated_by": "Research Synthesist (draft)",
+    "rated_date": "2026-12-06",
+    "status": "draft"
+  },
+  {
+    "outlet": "TVBS",
+    "market_commonality": "high",
+    "resource_similarity": "moderate",
+    "monitoring_priority": "priority",
+    "awareness": "high",
+    "motivation": "insufficient_evidence",
+    "capability": "high",
+    "response_likelihood": "insufficient_evidence",
+    "profile": {
+      "audience_brand": {
+        "en": "Weekly online use 28% / 26% / 31% (2024-2026); trust 55% / 54% / 52%; YouTube 3.34 million subscribers, 9.54 billion views.",
+        "zh": "每週線上使用率28%／26%／31%（2024–2026）；信任度55%／54%／52%；YouTube訂閱334萬、觀看95.4億次。",
+        "ids": [
+          "FIG-0048",
+          "FIG-0061",
+          "FIG-0074",
+          "FIG-0055",
+          "FIG-0068",
+          "FIG-0081",
+          "FIG-0021",
+          "FIG-0022"
+        ]
+      },
+      "content": {
+        "en": "YouTube uploads 5,159 / 5,359 / 5,382 a month (Sep-Nov 2026), Shorts 3,351 / 3,470 / 3,435; election-night live stream; TVBS TECH programme on AI.",
+        "zh": "YouTube每月上片5,159／5,359／5,382支（2026年9–11月），短影音3,351／3,470／3,435支；選舉夜直播；TVBS TECH科技節目。",
+        "ids": [
+          "FIG-0023",
+          "FIG-0024",
+          "FIG-0025",
+          "FIG-0026",
+          "FIG-0027",
+          "FIG-0028",
+          "EV-20261128-001",
+          "EV-20261001-005"
+        ]
+      },
+      "channels": {
+        "en": "YouTube, long and short video, LINE TODAY, app (App Store 4.5, Google Play 4.6).",
+        "zh": "YouTube長短影音、LINE TODAY、App（App Store 4.5、Google Play 4.6）。",
+        "ids": [
+          "EV-20261128-001",
+          "FIG-0021",
+          "FIG-0044",
+          "FIG-0045"
+        ]
+      },
+      "technology": {
+        "en": "App ratings App Store 4.5, Google Play 4.6. No verified record of AI adoption in its newsroom.",
+        "zh": "App評分App Store 4.5、Google Play 4.6。新聞室AI導入無已驗證紀錄。",
+        "ids": [
+          "FIG-0044",
+          "FIG-0045"
+        ]
+      },
+      "finances_partners": {
+        "en": "No verified record.",
+        "zh": "無已驗證紀錄。",
+        "ids": []
+      }
+    },
+    "evidence_ids": [
+      "FIG-0048",
+      "FIG-0061",
+      "FIG-0074",
+      "FIG-0055",
+      "FIG-0068",
+      "FIG-0081",
+      "FIG-0021",
+      "FIG-0022",
+      "FIG-0023",
+      "FIG-0024",
+      "FIG-0025",
+      "FIG-0026",
+      "FIG-0027",
+      "FIG-0028",
+      "FIG-0044",
+      "FIG-0045",
+      "EV-20261128-001",
+      "EV-20261001-005"
+    ],
+    "rated_by": "Research Synthesist (draft)",
+    "rated_date": "2026-12-06",
+    "status": "draft"
+  },
+  {
+    "outlet": "SETN",
+    "market_commonality": "moderate",
+    "resource_similarity": "moderate",
+    "monitoring_priority": "priority",
+    "awareness": "moderate",
+    "motivation": "insufficient_evidence",
+    "capability": "high",
+    "response_likelihood": "insufficient_evidence",
+    "profile": {
+      "audience_brand": {
+        "en": "Weekly online use 20% / 18% / 20% (2024-2026); trust 38% / 38% / 36%; YouTube 3.15 million subscribers, 7.43 billion views.",
+        "zh": "每週線上使用率20%／18%／20%（2024–2026）；信任度38%／38%／36%；YouTube訂閱315萬、觀看74.3億次。",
+        "ids": [
+          "FIG-0049",
+          "FIG-0062",
+          "FIG-0075",
+          "FIG-0056",
+          "FIG-0069",
+          "FIG-0082",
+          "FIG-0031",
+          "FIG-0032"
+        ]
+      },
+      "content": {
+        "en": "YouTube uploads 3,507 / 3,685 / 3,490 a month (Sep-Nov 2026), Shorts 2,006 / 1,838 / 1,651; affiliate shows AI short dramas and virtual humans.",
+        "zh": "YouTube每月上片3,507／3,685／3,490支（2026年9–11月），短影音2,006／1,838／1,651支；關係企業展示AI短劇與虛擬人。",
+        "ids": [
+          "FIG-0033",
+          "FIG-0034",
+          "FIG-0035",
+          "FIG-0036",
+          "FIG-0037",
+          "FIG-0038",
+          "EV-20261109-004"
+        ]
+      },
+      "channels": {
+        "en": "YouTube; app (App Store 3.5).",
+        "zh": "YouTube；App（App Store 3.5）。",
+        "ids": [
+          "FIG-0031",
+          "FIG-0046"
+        ]
+      },
+      "technology": {
+        "en": "SETN-backed Creation Intelligence is an OpenAI Select Partner and trained a Taiwanese speech model on SETN content (SETN's own reports); App Store rating 3.5.",
+        "zh": "三立投資的Creation Intelligence成為OpenAI Select Partner，並以三立內容訓練台語語音模型（三立自述）；App Store評分3.5。",
+        "ids": [
+          "EV-20261104-002",
+          "EV-20261109-004",
+          "FIG-0046"
+        ]
+      },
+      "finances_partners": {
+        "en": "AI partnership via its affiliate Creation Intelligence. Two anchors leaving by 10 December (reported by ETtoday Star). No verified capital or revenue record.",
+        "zh": "透過關係企業Creation Intelligence建立AI合作。兩位主播12月10日前離職（ETtoday星光雲報導）。資本額或營收無已驗證紀錄。",
+        "ids": [
+          "EV-20261104-002",
+          "EV-20261202-002"
+        ]
+      }
+    },
+    "evidence_ids": [
+      "FIG-0049",
+      "FIG-0062",
+      "FIG-0075",
+      "FIG-0056",
+      "FIG-0069",
+      "FIG-0082",
+      "FIG-0031",
+      "FIG-0032",
+      "FIG-0033",
+      "FIG-0034",
+      "FIG-0035",
+      "FIG-0036",
+      "FIG-0037",
+      "FIG-0038",
+      "FIG-0046",
+      "EV-20261104-002",
+      "EV-20261109-004",
+      "EV-20261202-002"
+    ],
+    "rated_by": "Research Synthesist (draft)",
+    "rated_date": "2026-12-06",
+    "status": "draft"
+  }
+]

@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.05-real",
-  "run_date": "2026-12-05",
+  "version": "2026.12.06-real",
+  "run_date": "2026-12-06",
   "sample": false,
   "headline_en": null,
   "headline_zh": null,
@@ -83,34 +83,34 @@
   "files": [
     {
       "name": "events.json",
-      "rows": 0,
-      "checksum": "37517e5f3dc66819"
+      "rows": 32,
+      "checksum": "685be51ad72e9f0b"
     },
     {
       "name": "figures.csv",
-      "rows": 0,
-      "checksum": "88e739a774967157"
+      "rows": 85,
+      "checksum": "a49057005689b52d"
     },
     {
       "name": "verdicts.json",
-      "rows": 0,
-      "checksum": "37517e5f3dc66819"
+      "rows": 4,
+      "checksum": "a00176686a8e518f"
     },
     {
       "name": "outlets.json",
-      "rows": 0,
-      "checksum": "37517e5f3dc66819"
+      "rows": 4,
+      "checksum": "2fcf3e719c0bb764"
     },
     {
       "name": "recommendations.json",
-      "rows": 0,
-      "checksum": "37517e5f3dc66819"
+      "rows": 9,
+      "checksum": "04b8eedd299b08a2"
     },
     {
       "name": "watch_briefs.json",
-      "rows": 0,
-      "checksum": "37517e5f3dc66819"
+      "rows": 4,
+      "checksum": "758510c1adcc9a33"
     }
   ],
-  "checked_by": null
+  "checked_by": "Peter"
 }

@@ -1,7 +1,7 @@
 import { CalendarRange, Check, ClipboardList, PanelRightOpen, X } from 'lucide-react';
 import { useI18n } from '../../lib/i18n.jsx';
 import { useDash } from '../../lib/dash.js';
-import { SIGNALS, likelyResponders, suggestedResponse } from '../../lib/model.js';
+import { PLATFORMS, SIGNALS, likelyResponders, suggestedResponse } from '../../lib/model.js';
 import { CardFoot, FileError, Rating, ResponseChip } from '../../components/ui.jsx';
 import { MoveRow } from '../../components/cards.jsx';
 import { NO_FILTERS, WATCH_DAYS } from './watch.js';
@@ -146,7 +146,7 @@ export function MoveResponse({ e, chosen, explain = false }) {
           <span className="muted small">{t('responseSuggested')}{detail || explain ? ` · ${t('suggestionBasis')}` : ''}</span>
         </>
       ) : (
-        <span className="muted small">{e.action_type === 'rules_policy' ? t('rulesResponse') : t('noSuggestion')}</span>
+        <span className="muted small">{e.action_type === 'rules_policy' ? t('rulesResponse') : t(PLATFORMS.includes(e.actor) ? 'noSuggestionVerdict' : 'noSuggestion')}</span>
       )}
     </div>
   );

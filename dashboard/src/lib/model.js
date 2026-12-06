@@ -219,28 +219,39 @@ export function activityByQuarter(events, actor) {
 }
 
 /**
+ * The verdict that governs a platform's move: the latest round rated on or before the move's date or, when
+ * every round was rated after it, the first round on record (a draft verdict still applies to earlier moves).
+ */
+function verdictOn(verdicts, platform, date) {
+  const list = rounds(verdicts, 'platform').get(platform);
+  return list && (list.filter((r) => r.rated_date <= date).at(-1) ?? list[0]).verdict;
+}
+
+/**
  * §5.3 rule order check for a stored response: a move by a platform rated Partner or Both, once it is
  * not a Monitor case, must be answered by Cooperate or adapt, not by a fast or selective response.
  * Returns true when the stored response breaks that rule.
  */
 export function breaksResponseRule(event, response, verdicts) {
   if (!event || !PLATFORMS.includes(event.actor)) return false;
-  const v = verdictBoard(verdicts, event.event_date).find((p) => p.platform === event.actor)?.current.verdict;
+  const v = verdictOn(verdicts, event.actor, event.event_date);
   return (v === 'partner' || v === 'both') && (response === 'respond_fast' || response === 'respond_selectively');
 }
 
 /**
  * §5.3 suggested response to a platform or rival move, for moves no weekly brief has assessed yet.
  * The AMC reading on ETtoday is not stored per move, so the move's relevance stands in for awareness and
- * motivation, and capability is taken as not Low. Rules run in PRD order; the first that fits sets the response.
+ * motivation (rules 1, 3, 4), and capability is taken as not Low. Rules run in PRD order; the first that fits sets the response.
+ * A platform that has a verdict follows it: Partner or Both gives Cooperate or adapt (rule 2). Any other verdict
+ * gives no suggestion, because rules 3 and 4 need ETtoday's motivation, which relevance cannot stand in for there.
  * Returns null for moves the rules do not cover (ETtoday's own, government, reference outlets, others).
  */
 export function suggestedResponse(event, verdicts) {
   if (!event || !(PLATFORMS.includes(event.actor) || RIVALS.includes(event.actor))) return null;
   if (event.relevance === 'low') return 'monitor';
   if (PLATFORMS.includes(event.actor)) {
-    const v = verdictBoard(verdicts ?? [], event.event_date).find((p) => p.platform === event.actor)?.current.verdict;
-    if (v === 'partner' || v === 'both') return 'cooperate_adapt';
+    const v = verdictOn(verdicts, event.actor, event.event_date);
+    if (v) return v === 'partner' || v === 'both' ? 'cooperate_adapt' : null;
   }
   return event.relevance === 'high' ? 'respond_fast' : 'respond_selectively';
 }

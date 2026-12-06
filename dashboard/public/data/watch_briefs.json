@@ -1,1 +1,167 @@
-[]
+[
+  {
+    "week": "2026-W45",
+    "period_start": "2026-11-02",
+    "period_end": "2026-11-08",
+    "run_date": "2026-12-06",
+    "headline_en": null,
+    "headline_zh": null,
+    "moves": [
+      {
+        "event_id": "EV-20261104-002",
+        "response": "monitor",
+        "rec_ids": [
+          "REC-008"
+        ]
+      }
+    ],
+    "rating_changes": [],
+    "triggers_fired": [],
+    "watch_next": [],
+    "status": "draft",
+    "approved_by": null
+  },
+  {
+    "week": "2026-W46",
+    "period_start": "2026-11-09",
+    "period_end": "2026-11-15",
+    "run_date": "2026-12-06",
+    "headline_en": null,
+    "headline_zh": null,
+    "moves": [
+      {
+        "event_id": "EV-20261109-004",
+        "response": "monitor",
+        "rec_ids": [
+          "REC-008"
+        ]
+      },
+      {
+        "event_id": "EV-20261113-001",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-001",
+          "REC-002",
+          "REC-009"
+        ]
+      },
+      {
+        "event_id": "EV-20261113-002",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-004"
+        ]
+      },
+      {
+        "event_id": "EV-20261113-003",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-004"
+        ]
+      }
+    ],
+    "rating_changes": [],
+    "triggers_fired": [
+      {
+        "trigger": "platform_move",
+        "player": "Google",
+        "detail": "EV-20261113-001"
+      },
+      {
+        "trigger": "platform_move",
+        "player": "LINE",
+        "detail": "EV-20261113-002, EV-20261113-003"
+      }
+    ],
+    "watch_next": [],
+    "status": "draft",
+    "approved_by": null
+  },
+  {
+    "week": "2026-W47",
+    "period_start": "2026-11-16",
+    "period_end": "2026-11-22",
+    "run_date": "2026-12-06",
+    "headline_en": null,
+    "headline_zh": null,
+    "moves": [
+      {
+        "event_id": "EV-20261116-004",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-001"
+        ]
+      },
+      {
+        "event_id": "EV-20261119-004",
+        "response": "monitor",
+        "rec_ids": []
+      }
+    ],
+    "rating_changes": [],
+    "triggers_fired": [
+      {
+        "trigger": "platform_move",
+        "player": "Google",
+        "detail": "EV-20261116-004"
+      },
+      {
+        "trigger": "platform_move",
+        "player": "Meta",
+        "detail": "EV-20261119-004"
+      }
+    ],
+    "watch_next": [
+      {
+        "date": "2026-11-28",
+        "label_en": "Local elections: watch rival outlets' live coverage on YouTube and LINE TODAY (ETtoday's election guide, EV-20261118-002).",
+        "label_zh": "地方選舉：觀察對手媒體在YouTube與LINE TODAY的直播報導（ETtoday選舉指南網站，EV-20261118-002）。"
+      }
+    ],
+    "status": "draft",
+    "approved_by": null
+  },
+  {
+    "week": "2026-W48",
+    "period_start": "2026-11-23",
+    "period_end": "2026-11-29",
+    "run_date": "2026-12-06",
+    "headline_en": "TVBS's election-night YouTube live stream drew 6.59 million views (self-reported), the month's only verified rival move above low relevance; ETtoday answers selectively, on big-event live video.",
+    "headline_zh": "TVBS選舉夜YouTube直播觀看659萬次（自述），是本月唯一關聯度高於「低」的已驗證對手動態；ETtoday僅在重大事件直播上選擇性回應。",
+    "moves": [
+      {
+        "event_id": "EV-20261124-001",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-001",
+          "REC-009"
+        ]
+      },
+      {
+        "event_id": "EV-20261128-001",
+        "response": "respond_selectively",
+        "rec_ids": [
+          "REC-007",
+          "REC-004"
+        ]
+      }
+    ],
+    "rating_changes": [],
+    "triggers_fired": [
+      {
+        "trigger": "platform_move",
+        "player": "Google",
+        "detail": "EV-20261124-001"
+      }
+    ],
+    "watch_next": [
+      {
+        "date": "2026-12-10",
+        "label_en": "SETN: anchors Huang Chien-ping and Lin Jung-an due to leave by this date (EV-20261202-002, low relevance); recheck SETN only if its news video line-up changes.",
+        "label_zh": "三立：主播黃倩萍、林容安預計於此日前離開崗位（EV-20261202-002，低關聯度）；僅在其新聞影音陣容改變時重新檢視三立。"
+      }
+    ],
+    "status": "approved",
+    "approved_by": "Peter, Helena"
+  }
+]

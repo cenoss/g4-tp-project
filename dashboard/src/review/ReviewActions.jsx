@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Check, MessageSquareWarning, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
+import { FULL_REVIEW, approvedLabel } from '../lib/approval.js';
 import { useReview } from './context.js';
-
-const NEEDED = 2; // the two-member rule (PRD §3.4 H4); the server enforces it
 
 /** The sign-off state of a record. `prefix` is "headline_" for the Harbor headline, which lives in the manifest. */
 function stateOf(record, prefix = '') {
@@ -39,8 +38,8 @@ export function ReviewActions({ id, record, prefix = '', label }) {
     <div className={`review-box status-${s.status}`} onClick={(e) => e.stopPropagation()}>
       <div className="review-state">
         {label && <strong>{label}</strong>}
-        {s.status === 'approved' && <span className="tag"><Check size={11} aria-hidden /> {t('approvedBy')}: {s.approvals.join(', ')}</span>}
-        {s.status === 'draft' && <span className="tag draft">{t('approvalsSoFar', { n: s.approvals.length, need: NEEDED })}{s.approvals.length ? `: ${s.approvals.join(', ')}` : ''}</span>}
+        {s.status === 'approved' && <span className="tag"><Check size={11} aria-hidden /> {approvedLabel(t, s.approvals)}</span>}
+        {s.status === 'draft' && <span className="tag draft">{t('approvalsSoFar', { n: s.approvals.length, need: r.required })}{s.approvals.length ? `: ${s.approvals.join(', ')}` : ''}</span>}
         {s.status === 'rejected' && <span className="tag"><X size={11} aria-hidden /> {t('rejectedBy', { who: s.rejectedBy ?? '—', why: s.reason ?? '' })}</span>}
         {s.request && s.status === 'draft' && <span className="muted small">{t('changesRequested', { who: s.request.by, note: s.request.note })}</span>}
       </div>
@@ -54,6 +53,10 @@ export function ReviewActions({ id, record, prefix = '', label }) {
       )}
       {s.status === 'approved' && (
         <div className="review-buttons">
+          {s.approvals.length < FULL_REVIEW && ( // the second review of an item one member approved
+            <button type="button" className="icon-btn" disabled={busy || !r.ready || mine} onClick={() => send('approve')}
+              title={!r.ready ? t('reviewNeedsLogin') : mine ? t('alreadyApprovedByYou') : undefined}><Check size={13} aria-hidden /> {t('approve')}</button>
+          )}
           <button type="button" className="icon-btn" disabled={busy || !r.ready} onClick={() => setForm('request_changes')}><MessageSquareWarning size={13} aria-hidden /> {t('requestChanges')}</button>
         </div>
       )}

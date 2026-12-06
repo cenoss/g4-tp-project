@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PATHS } from '../collect/config.mjs';
-import { REVIEWERS, ReviewError, decide } from './items.mjs';
+import { REVIEWERS, ReviewError, approvalsNeeded, decide } from './items.mjs';
 import { createRunner } from './jobs.mjs';
 import { readInbox, saveInbox } from './inbox.mjs';
 
@@ -22,6 +22,7 @@ const pinOk = (given, pin) => !!pin && !!given && timingSafeEqual(digest(given),
 /** Starts the server. `pin` is required; `runnerOptions` lets tests swap hermes for a stand-in. */
 export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runnerOptions = {} } = {}) {
   if (!pin) throw new Error('REVIEW_PIN is not set: add it to dashboard/.env');
+  approvalsNeeded(); // a bad REQUIRED_APPROVALS stops the server now, not at the first decision
   const logFile = join(staging, 'decisions_log.csv');
   mkdirSync(staging, { recursive: true });
   if (!existsSync(logFile)) writeFileSync(logFile, LOG_COLUMNS);
@@ -51,7 +52,7 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runn
       const path = url.pathname;
 
       if (req.method === 'GET') {
-        if (path === '/api/status') return send(res, 200, { ok: true, reviewers: REVIEWERS, running: runner.state.running, halted: runner.state.halted });
+        if (path === '/api/status') return send(res, 200, { ok: true, reviewers: REVIEWERS, required: approvalsNeeded(), running: runner.state.running, halted: runner.state.halted });
         if (path === '/api/inbox') return send(res, 200, readInbox());
         if (path === '/api/jobs') return send(res, 200, { jobs: runner.jobs.slice().reverse().map(publicJob), running: runner.state.running, halted: runner.state.halted });
         throw new ReviewError('Not found', 404);

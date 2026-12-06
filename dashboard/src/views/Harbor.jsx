@@ -5,6 +5,7 @@ import { useDash } from '../lib/dash.js';
 import { RATINGS, reopenedByScenario, scenarioBoard, topActionsByHorizon, verdictBoard } from '../lib/model.js';
 import { Alert, Disclaimer, FileError, Ids, Rating, VerdictBadge } from '../components/ui.jsx';
 import { useTracking } from '../lib/tracking.js';
+import { anyApprovedByOne } from '../lib/approval.js';
 import { NO_FILTERS, filterMoves, useWatchData } from './harbor/watch.js';
 import { WatchTower } from './harbor/WatchTower.jsx';
 import { RadioSatellite } from './harbor/RadioSatellite.jsx';
@@ -20,7 +21,7 @@ import { ReviewActions } from '../review/slots.jsx';
  */
 export default function Harbor({ section }) {
   const { t, actor } = useI18n();
-  const { data, errors } = useDash();
+  const { data, errors, manifest } = useDash();
   const board = useMemo(() => verdictBoard(data.verdicts ?? []), [data.verdicts]);
   const latestBrief = useMemo(() => [...(data.watch_briefs ?? [])].sort((a, b) => a.week.localeCompare(b.week)).at(-1), [data.watch_briefs]);
   const watch = useWatchData(latestBrief);
@@ -106,6 +107,7 @@ export default function Harbor({ section }) {
       </div>
 
       <MoveDrawer e={openMove} watch={watch} shown={shown} onOpen={open} onClose={close} tracking={tracking} />
+      {anyApprovedByOne(data, manifest) && <Disclaimer>{t('oneReviewerNote')}</Disclaimer>}
       <Disclaimer>{t('outsideView')}</Disclaimer>
     </>
   );

@@ -32,6 +32,7 @@ export default function ReviewProvider({ reload, children }) {
   const value = useMemo(() => (server ? {
     available: true,
     reviewers: server.reviewers,
+    required: server.required ?? 2, // REQUIRED_APPROVALS on the server
     reviewer: session.reviewer ?? '',
     pin: session.pin ?? '',
     setReviewer: (reviewer) => setSession((s) => ({ ...s, reviewer })),

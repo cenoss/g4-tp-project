@@ -6,7 +6,18 @@ import { PATHS } from '../collect/config.mjs';
 import { rebuildManifest, taipeiToday } from './lib.mjs';
 
 export const REVIEWERS = ['Peter', 'Adam', 'Calista', 'Bella', 'Helena'];
-export const APPROVALS_NEEDED = 2; // the two-member rule
+export const FULL_REVIEW = 2; // the two-member rule (PRD §3.4 H4): an item is fully reviewed with two different members
+
+/**
+ * How many members must approve before an item counts as approved: REQUIRED_APPROVALS in dashboard/.env, default 2.
+ * 1 is for a night when only one member can review; the site then says "second review pending" until a second member signs.
+ */
+export function approvalsNeeded() {
+  const raw = process.env.REQUIRED_APPROVALS?.trim() || String(FULL_REVIEW);
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1 || n > FULL_REVIEW) throw new Error(`REQUIRED_APPROVALS must be 1 or ${FULL_REVIEW}, got "${raw}"`);
+  return n;
+}
 
 // Each reviewable kind: the file it lives in and how one record is named. Ids look like "rec:REC-003".
 // The Harbor headline lives in manifest.json, with its review fields prefixed "headline_".
@@ -75,15 +86,15 @@ export function applyDecision(kind, record, { reviewer, action, note }) {
   const text = String(note ?? '').trim();
 
   if (action === 'approve') {
-    if (status === 'approved') throw new ReviewError('Already approved', 409);
+    if (status === 'approved' && approvals.length >= FULL_REVIEW) throw new ReviewError('Already approved by two members', 409);
     if (status === 'rejected') throw new ReviewError('Rejected: request changes before approving again', 409);
     if (approvals.includes(reviewer)) throw new ReviewError(`${reviewer} has already approved this item; a second, different member must approve`, 409);
     const next = [...approvals, reviewer];
     record[f.approvals] = next;
-    if (next.length >= APPROVALS_NEEDED) {
+    if (next.length >= approvalsNeeded()) {
       record[f.status] = 'approved';
       record[f.by] = next.join(', ');
-      record[f.date] = taipeiToday();
+      record[f.date] ??= taipeiToday(); // a second sign-off on an approved item keeps its approval date
     } else {
       record[f.status] = 'draft';
       record[f.by] = null;

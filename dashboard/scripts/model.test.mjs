@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { breaksResponseRule, suggestedResponse } from '../src/lib/model.js';
+import { anyApprovedByOne, approvedLabel, approversOf } from '../src/lib/approval.js';
 
 const data = (f) => JSON.parse(fs.readFileSync(new URL(`../public/data/${f}`, import.meta.url), 'utf8'));
 const round = (platform, verdict, rated_date = '2026-12-06') => ({ platform, verdict, rated_date });
@@ -44,4 +45,17 @@ test('every response stored in a weekly brief for a platform with a Partner or B
       assert.equal(breaksResponseRule(e, m.response, verdicts), false, `${b.week} ${m.event_id}`);
     }
   }
+});
+
+test('an item approved by one member says so; two members read as before; the Harbor note shows only while one exists', () => {
+  const t = (key, p) => (key === 'approvedByOne' ? `Approved by ${p.who} (one reviewer; second review pending)` : 'Approved by');
+  assert.equal(approvedLabel(t, approversOf('Peter')), 'Approved by Peter (one reviewer; second review pending)');
+  assert.equal(approvedLabel(t, approversOf('Peter, Helena')), 'Approved by: Peter, Helena');
+  assert.equal(approvedLabel(t, approversOf(null)), 'Approved by: —');
+  const two = { status: 'approved', approved_by: 'Peter, Helena' };
+  const one = { status: 'approved', approved_by: 'Peter' };
+  assert.equal(anyApprovedByOne({ watch_briefs: [two], recommendations: [{ status: 'draft', approved_by: null }] }, {}), false);
+  assert.equal(anyApprovedByOne({ watch_briefs: [two, one] }, {}), true);
+  assert.equal(anyApprovedByOne({}, { headline_status: 'approved', headline_approved_by: 'Peter' }), true); // the Harbor headline counts too
+  assert.equal(anyApprovedByOne({}, { headline_en: 'x' }), false); // the sample manifest has no review state
 });

@@ -19,7 +19,7 @@ for (const name of ['verdicts.json', 'outlets.json', 'recommendations.json', 'wa
   });
   writeFileSync(path, `${JSON.stringify(rows, null, 2)}\n`);
 }
-Object.assign(process.env, { ETL_STAGING: join(dir, 'staging'), ETL_VERIFIED: join(dir, 'verified'), ETL_INBOX: join(dir, 'inbox') });
+Object.assign(process.env, { REQUIRED_APPROVALS: '2', ETL_STAGING: join(dir, 'staging'), ETL_VERIFIED: join(dir, 'verified'), ETL_INBOX: join(dir, 'inbox') });
 
 const fake = join(dir, 'fake-hermes.sh'); // copies the prompt and its own folder aside, then prints the canned reply
 writeFileSync(fake, '#!/bin/sh\ncp "$7" "$FAKE_PROMPT"\npwd > "$FAKE_CWD"\ncat "$FAKE_REPLY"\n');
@@ -160,6 +160,24 @@ test('Inbox: saving Keep/Drop writes only the reviewer columns, refuses bad valu
   assert.equal(res.status, 200);
   const done = await wait((await res.json()).job.id);
   assert.equal(done.status, 'done', done.message);
+});
+
+test('REQUIRED_APPROVALS=1: one member approves, a second can still sign, a third is refused; a bad value stops the server', async () => {
+  const status = async () => (await (await fetch(`${base}/api/status`)).json()).required;
+  assert.equal(await status(), 2); // the default
+  process.env.REQUIRED_APPROVALS = '1';
+  try {
+    assert.equal(await status(), 1);
+    assert.equal((await decide('Peter', 'rec:REC-006', 'approve')).status, 200);
+    assert.deepEqual([rec('REC-006').status, rec('REC-006').approved_by], ['approved', 'Peter']); // one reviewer is enough tonight
+    const date = rec('REC-006').approved_date;
+    assert.equal((await decide('Peter', 'rec:REC-006', 'approve')).status, 409); // not twice
+    assert.equal((await decide('Helena', 'rec:REC-006', 'approve')).status, 200); // the pending second review
+    assert.deepEqual([rec('REC-006').approved_by, rec('REC-006').approved_date], ['Peter, Helena', date]);
+    assert.equal((await decide('Adam', 'rec:REC-006', 'approve')).status, 409); // two members is the most it takes
+    process.env.REQUIRED_APPROVALS = '3';
+    assert.throws(() => startReviewServer({ pin: PIN, staging: join(dir, 'staging') }), /REQUIRED_APPROVALS must be 1 or 2/);
+  } finally { process.env.REQUIRED_APPROVALS = '2'; }
 });
 
 test('a Claude Pro limit message stops the job and every run after it', async () => {

@@ -81,6 +81,7 @@ npm run dev             # terminal 2: the preview, http://localhost:5173
 ```
 
 - Top bar: pick your name and enter the PIN (kept for the browser session). Without the PIN the server refuses every write.
+- `REQUIRED_APPROVALS` in `dashboard/.env` (1 or 2, default 2) sets how many different members must approve. With 1, an approved item shows "Approved by Peter (one reviewer; second review pending)", Harbor shows a note, and a second member can still add the second sign-off. Back to 2 when the team is whole.
 - An item (platform verdict, rival-outlet rating, action card, weekly brief with its headline, the Harbor headline) becomes **approved** only when **two different members** approve it. Reject needs a reason, Request changes needs a note and adds a job for the owning agent (Research Synthesist for verdicts and ratings; Business Strategist for cards, briefs and headlines).
 - **Runs** page: the job queue, **Run now** per job, and a fresh run per agent. Nothing starts by itself; one job at a time; Hermes runs from `~/work/hermes-runs` (never inside the project). An agent's answer is checked against the schema and PRD rules, only the item named can change, and it returns as a draft with its sign-offs cleared. A Claude Pro limit message stops everything until review mode is restarted. Logs: `data_staging/runs/`.
 - **Inbox** page: `data_staging/review.csv` as a table (Keep / Drop, note, fix tags), Collect, Load inbox, Refresh list, and Apply (Peter only).

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, CircleCheck, CircleAlert, CircleDashed, Leaf } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
+import { approvedLabel, approversOf } from '../lib/approval.js';
 import {
   breaksResponseRule, cardIssues, diffRecords, evaluateTriggers, firedTriggers, ratingChanges, responsesTo, verdictBoard,
 } from '../lib/model.js';
@@ -76,7 +77,7 @@ function WeekBar({ briefs, brief, idx }) {
         ? <span className="tag rejected">{t('rejectedShort')}{brief.rejected_reason ? `: ${brief.rejected_reason}` : ''}</span>
         : brief.status === 'draft'
         ? <span className="tag draft">{t('draftBrief')}</span>
-        : <span className="tag">{t('approved')} · {t('approvedBy')}: {brief.approved_by ?? '—'}</span>}
+        : <span className="tag">{t('approved')} · {approvedLabel(t, approversOf(brief.approved_by))}</span>}
     </div>
   );
 }

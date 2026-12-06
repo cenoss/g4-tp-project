@@ -1,0 +1,95 @@
+// npm run review-mode: the local review server. Plain Node, 127.0.0.1 only. Every write needs the team PIN
+// (REVIEW_PIN in dashboard/.env, never printed). The site reaches it through the dev server's /review-api proxy,
+// so the built, published site never calls it.
+import { createHash, timingSafeEqual } from 'node:crypto';
+import { appendFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PATHS } from '../collect/config.mjs';
+import { REVIEWERS, ReviewError, decide } from './items.mjs';
+import { createRunner } from './jobs.mjs';
+
+export const HOST = '127.0.0.1';
+const DECISIONS = ['approve', 'reject', 'request_changes'];
+const LOG_COLUMNS = 'time,reviewer,item_id,decision,note\n';
+const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+const digest = (s) => createHash('sha256').update(String(s)).digest();
+const pinOk = (given, pin) => !!pin && !!given && timingSafeEqual(digest(given), digest(pin));
+
+/** Starts the server. `pin` is required; `runnerOptions` lets tests swap hermes for a stand-in. */
+export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runnerOptions = {} } = {}) {
+  if (!pin) throw new Error('REVIEW_PIN is not set: add it to dashboard/.env');
+  const logFile = join(staging, 'decisions_log.csv');
+  mkdirSync(staging, { recursive: true });
+  if (!existsSync(logFile)) writeFileSync(logFile, LOG_COLUMNS);
+  const logDecision = ({ reviewer, id, action, note }) => appendFileSync(logFile, `${[new Date().toISOString(), reviewer, id, action, note ?? ''].map(csvCell).join(',')}\n`);
+  const runner = createRunner({ staging, ...runnerOptions });
+
+  const send = (res, status, body) => {
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    res.end(JSON.stringify(body));
+  };
+  const readBody = (req) => new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', (c) => { raw += c; if (raw.length > 1e6) { reject(new ReviewError('Body too large', 413)); req.destroy(); } });
+    req.on('end', () => { try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new ReviewError('Body is not JSON')); } });
+  });
+  const publicJob = (j) => ({ ...j, log: runner.tail(j.id) });
+  const sameHost = (req) => /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host ?? ''); // refuses DNS-rebinding names
+
+  const server = createServer(async (req, res) => {
+    try {
+      if (!sameHost(req)) throw new ReviewError('Not a local address', 403);
+      const url = new URL(req.url, `http://${HOST}`);
+      const path = url.pathname;
+
+      if (req.method === 'GET') {
+        if (path === '/api/status') return send(res, 200, { ok: true, reviewers: REVIEWERS, running: runner.state.running, halted: runner.state.halted });
+        if (path === '/api/jobs') return send(res, 200, { jobs: runner.jobs.slice().reverse().map(publicJob), running: runner.state.running, halted: runner.state.halted });
+        throw new ReviewError('Not found', 404);
+      }
+
+      // Everything below writes: it needs the PIN, whatever it is.
+      if (req.method !== 'POST') throw new ReviewError('Method not allowed', 405);
+      if (!pinOk(req.headers['x-review-pin'], pin)) throw new ReviewError('Wrong or missing PIN', 401);
+      const body = await readBody(req);
+
+      if (path === '/api/decide') {
+        const { reviewer, id, action, note } = body;
+        if (!DECISIONS.includes(action)) throw new ReviewError(`Unknown decision "${action}"`);
+        const result = decide({ reviewer, id, action, note });
+        logDecision({ reviewer, id, action, note });
+        const job = action === 'request_changes' ? runner.addRevision({ id, kind: result.kind, by: reviewer, note: result.change.note }) : null;
+        return send(res, 200, { ok: true, id, job: job && publicJob(job) });
+      }
+      let m;
+      if ((m = /^\/api\/jobs\/([\w-]+)\/run$/.exec(path))) return send(res, 200, { job: publicJob(runner.run(m[1])) });
+      if (path === '/api/runs') {
+        if (!REVIEWERS.includes(body.reviewer)) throw new ReviewError('Pick a reviewer first', 403);
+        const job = runner.addFresh(body.agent, body.reviewer);
+        return send(res, 200, { job: publicJob(runner.run(job.id)) });
+      }
+      throw new ReviewError('Not found', 404);
+    } catch (e) {
+      if (!(e instanceof ReviewError)) console.error('review server:', e.message);
+      send(res, e.status ?? 500, { ok: false, error: e instanceof ReviewError ? e.message : 'Server error' });
+    }
+  });
+
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, HOST, () => resolve({ server, runner, port: server.address().port, close: () => new Promise((r) => server.close(r)) }));
+  });
+}
+
+// npm run review-mode
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const pin = process.env.REVIEW_PIN; // from dashboard/.env (loaded by collect/config.mjs); never printed
+  const port = Number(process.env.REVIEW_PORT ?? 8787);
+  startReviewServer({ pin, port }).then(({ port: p }) => {
+    console.log(`Review server on http://${HOST}:${p} (local only). Start the preview in another terminal: npm run dev`);
+    console.log('Decisions go to data_staging/decisions_log.csv; agent runs to data_staging/runs/. Press Ctrl+C to stop.');
+  }).catch((e) => { console.error(e.message); process.exit(1); });
+}

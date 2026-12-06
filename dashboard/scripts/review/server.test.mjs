@@ -1,0 +1,142 @@
+// node --test scripts/review : the review server in a sandbox (ETL_* point every folder away from the real data,
+// and a stand-in script replaces hermes, so no agent runs and no real file is touched).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const dir = mkdtempSync(join(tmpdir(), 'etl-server-'));
+const real = new URL('../../public/data/', import.meta.url).pathname;
+for (const d of ['staging', 'verified', 'inbox', 'cwd']) mkdirSync(join(dir, d));
+cpSync(real, join(dir, 'verified'), { recursive: true });
+Object.assign(process.env, { ETL_STAGING: join(dir, 'staging'), ETL_VERIFIED: join(dir, 'verified'), ETL_INBOX: join(dir, 'inbox') });
+
+const fake = join(dir, 'fake-hermes.sh'); // copies the prompt and its own folder aside, then prints the canned reply
+writeFileSync(fake, '#!/bin/sh\ncp "$7" "$FAKE_PROMPT"\npwd > "$FAKE_CWD"\ncat "$FAKE_REPLY"\n');
+chmodSync(fake, 0o755);
+Object.assign(process.env, { FAKE_PROMPT: join(dir, 'prompt.txt'), FAKE_CWD: join(dir, 'cwd.txt'), FAKE_REPLY: join(dir, 'reply.txt') });
+
+const { startReviewServer } = await import('./server.mjs');
+const { hideRejected } = await import('../../src/lib/visibility.js');
+const PIN = 'test-pin-1234';
+const srv = await startReviewServer({ pin: PIN, port: 0, staging: join(dir, 'staging'), runnerOptions: { hermes: fake, cwd: join(dir, 'cwd') } });
+const base = `http://127.0.0.1:${srv.port}`;
+test.after(() => srv.close());
+
+const post = (path, body, pin = PIN) => fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', ...(pin ? { 'x-review-pin': pin } : {}) }, body: JSON.stringify(body) });
+const decide = (reviewer, id, action, note) => post('/api/decide', { reviewer, id, action, note });
+const recs = () => JSON.parse(readFileSync(join(dir, 'verified/recommendations.json'), 'utf8'));
+const rec = (id) => recs().find((r) => r.rec_id === id);
+const wait = async (id) => { for (let i = 0; i < 100; i++) { const { jobs } = await (await fetch(`${base}/api/jobs`)).json(); const j = jobs.find((x) => x.id === id); if (j.status !== 'queued' && j.status !== 'running') return j; await new Promise((r) => setTimeout(r, 50)); } throw new Error('job did not finish'); };
+
+test('the server listens on 127.0.0.1 only and refuses a foreign Host header', async () => {
+  assert.equal(srv.server.address().address, '127.0.0.1');
+  const res = await new Promise((resolve) => {
+    import('node:http').then(({ request }) => request({ host: '127.0.0.1', port: srv.port, path: '/api/status', headers: { host: 'evil.example' } }, resolve).end());
+  });
+  assert.equal(res.statusCode, 403);
+});
+
+test('a write without the PIN, or with a wrong one, is refused and changes nothing', async () => {
+  const before = readFileSync(join(dir, 'verified/recommendations.json'), 'utf8');
+  for (const pin of [null, 'nope']) {
+    assert.equal((await post('/api/decide', { reviewer: 'Peter', id: 'rec:REC-003', action: 'approve' }, pin)).status, 401);
+    assert.equal((await post('/api/runs', { reviewer: 'Peter', agent: 'research-synthesist' }, pin)).status, 401);
+    assert.equal((await post('/api/jobs/J-1/run', {}, pin)).status, 401);
+  }
+  assert.equal(readFileSync(join(dir, 'verified/recommendations.json'), 'utf8'), before);
+});
+
+test('two-member rule: one approval stays draft, the same name twice is refused, a second name approves', async () => {
+  assert.equal((await decide('Peter', 'rec:REC-003', 'approve')).status, 200);
+  assert.equal(rec('REC-003').status, 'draft');
+  assert.deepEqual(rec('REC-003').approvals, ['Peter']);
+  const again = await decide('Peter', 'rec:REC-003', 'approve');
+  assert.equal(again.status, 409);
+  assert.equal(rec('REC-003').status, 'draft');
+  assert.equal((await decide('Helena', 'rec:REC-003', 'approve')).status, 200);
+  assert.equal(rec('REC-003').status, 'approved');
+  assert.equal(rec('REC-003').approved_by, 'Peter, Helena');
+  assert.match(rec('REC-003').approved_date, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal((await decide('Adam', 'rec:REC-003', 'approve')).status, 409); // already approved
+  assert.equal((await decide('Mallory', 'rec:REC-005', 'approve')).status, 403); // not a reviewer
+  const manifest = JSON.parse(readFileSync(join(dir, 'verified/manifest.json'), 'utf8'));
+  assert.equal(manifest.files.find((f) => f.name === 'recommendations.json').rows, recs().length); // manifest rebuilt
+});
+
+test('reject needs a reason and hides the item in Summary mode only', async () => {
+  assert.equal((await decide('Calista', 'rec:REC-005', 'reject', '  ')).status, 400);
+  assert.equal(rec('REC-005').status, 'draft');
+  assert.equal((await decide('Calista', 'rec:REC-005', 'reject', 'Not supported by two sources')).status, 200);
+  const r = rec('REC-005');
+  assert.equal(r.status, 'rejected');
+  assert.equal(r.rejected_reason, 'Not supported by two sources');
+  const data = { recommendations: recs() };
+  assert.ok(!hideRejected(data).recommendations.some((c) => c.rec_id === 'REC-005')); // Summary
+  assert.ok(data.recommendations.some((c) => c.rec_id === 'REC-005')); // Detail reads the data as it is
+});
+
+test('request changes needs a note, keeps the draft, clears sign-offs and queues a job for the right agent', async () => {
+  assert.equal((await decide('Peter', 'rec:REC-008', 'approve')).status, 200);
+  assert.equal((await decide('Adam', 'rec:REC-008', 'request_changes', '')).status, 400);
+  const res = await decide('Adam', 'rec:REC-008', 'request_changes', 'Name the likely rival response');
+  const { job } = await res.json();
+  assert.equal(job.agent, 'business-strategist');
+  assert.equal(job.item, 'rec:REC-008');
+  assert.equal(job.note, 'Name the likely rival response');
+  assert.equal(job.status, 'queued');
+  assert.equal(rec('REC-008').status, 'draft');
+  assert.deepEqual(rec('REC-008').approvals, []);
+
+  const v = await (await decide('Adam', 'verdict:Meta:2026-12-06', 'request_changes', 'Re-check cooperation')).json();
+  assert.equal(v.job.agent, 'research-synthesist');
+  const o = await (await decide('Adam', 'outlet:TVBS:2026-12-06', 'request_changes', 'Re-check motivation')).json();
+  assert.equal(o.job.agent, 'research-synthesist');
+});
+
+test('running a job: hermes runs outside the project, the item comes back a draft with no sign-offs, and only it changes', async () => {
+  const { jobs } = await (await fetch(`${base}/api/jobs`)).json();
+  const job = jobs.find((j) => j.item === 'rec:REC-008');
+  await decide('Peter', 'rec:REC-008', 'approve'); // one sign-off that the revision must clear
+  const others = JSON.stringify(recs().filter((r) => r.rec_id !== 'REC-008'));
+  const revised = { ...rec('REC-008'), action_en: 'Watch SETN video moves and name the likely rival response.', rec_id: 'REC-999' };
+  writeFileSync(process.env.FAKE_REPLY, `Here is the revision:\n${JSON.stringify(revised)}\n`);
+  assert.equal((await post(`/api/jobs/${job.id}/run`, {})).status, 200);
+  const done = await wait(job.id);
+  assert.equal(done.status, 'done', done.message);
+  assert.deepEqual(done.changed, ['rec:REC-008']);
+  const r = rec('REC-008');
+  assert.equal(r.action_en, 'Watch SETN video moves and name the likely rival response.');
+  assert.equal(r.rec_id, 'REC-008'); // ids are never the agent's to change
+  assert.equal(r.status, 'draft');
+  assert.deepEqual(r.approvals, []);
+  assert.equal(r.change_request, undefined);
+  assert.equal(JSON.stringify(recs().filter((c) => c.rec_id !== 'REC-008')), others);
+  assert.match(readFileSync(process.env.FAKE_PROMPT, 'utf8'), /only this item: rec:REC-008/);
+  assert.equal(readFileSync(process.env.FAKE_CWD, 'utf8').trim(), realpathSync(join(dir, 'cwd'))); // hermes ran in its own folder, not in the project
+});
+
+test('an agent answer that breaks the rules (unknown evidence id) is refused and nothing is written', async () => {
+  const { jobs } = await (await fetch(`${base}/api/jobs`)).json();
+  const job = jobs.find((j) => j.item === 'verdict:Meta:2026-12-06');
+  const before = readFileSync(join(dir, 'verified/verdicts.json'), 'utf8');
+  const v = JSON.parse(before).find((x) => x.platform === 'Meta');
+  writeFileSync(process.env.FAKE_REPLY, JSON.stringify({ ...v, evidence_ids: ['EV-29990101-001'] }));
+  await post(`/api/jobs/${job.id}/run`, {});
+  const done = await wait(job.id);
+  assert.equal(done.status, 'failed');
+  assert.match(done.message, /Unknown evidence ids/);
+  assert.equal(readFileSync(join(dir, 'verified/verdicts.json'), 'utf8'), before);
+});
+
+test('a Claude Pro limit message stops the job and every run after it', async () => {
+  const { jobs } = await (await fetch(`${base}/api/jobs`)).json();
+  const job = jobs.find((j) => j.item === 'outlet:TVBS:2026-12-06');
+  writeFileSync(process.env.FAKE_REPLY, 'Error: Claude usage limit reached. Try again later.');
+  await post(`/api/jobs/${job.id}/run`, {});
+  const done = await wait(job.id);
+  assert.equal(done.status, 'stopped_limit');
+  const next = await post('/api/runs', { reviewer: 'Peter', agent: 'business-strategist' });
+  assert.equal(next.status, 409);
+});

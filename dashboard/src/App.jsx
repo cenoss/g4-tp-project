@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Anchor, BarChart3, CalendarRange, Languages, Lighthouse, Moon, Sun, Info } from 'lucide-react';
+import { Anchor, BarChart3, CalendarRange, Languages, Lighthouse, Moon, Play, Sun, Info } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { SAMPLE_MODE, useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
@@ -9,9 +9,13 @@ import Analytics from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
 import LighthouseView from './views/Lighthouse.jsx';
 import { CoverageNote, DraftNote } from './components/ui.jsx';
+import { hideRejected } from './lib/visibility.js';
+import { useReview } from './review/context.js';
+import { ReviewBar, ReviewGate, RunsPage } from './review/slots.jsx';
 
 // Pages inside the dashboard's frame.
-const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics };
+// The Runs page exists only in the dev preview, and shows only while review mode is on.
+const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, ...(import.meta.env.DEV ? { runs: RunsPage } : {}) };
 // Lighthouse stands alone: it fills the window, with no sidebar or toolbar round it, and nothing links to
 // it. It is reached by its address, #/lighthouse, only.
 const STANDALONE = { lighthouse: LighthouseView };
@@ -39,7 +43,9 @@ function Shell({ route }) {
   // Theme effect is declared before token reading so tokens resolve against the new theme.
   const [theme, setTheme] = useTheme();
   const tokens = useChartTokens(theme);
-  const { status, manifest, data, errors } = useDashboardData();
+  const { status, manifest, data: allData, errors, reload } = useDashboardData();
+  // Summary mode hides rejected items; Detail mode shows them with the reviewer's reason.
+  const data = useMemo(() => (detail ? allData : hideRejected(allData)), [allData, detail]);
   const View = ROUTES[route.view];
 
   // The sample is a fictional data set, reached only at ?data=sample; real data is the default.
@@ -61,6 +67,7 @@ function Shell({ route }) {
 
   return (
     <DashContext.Provider value={ctx}>
+      <ReviewGate reload={reload}>
       <div className="shell" data-mode={detail ? 'detail' : 'summary'}>
         <aside className="sidebar" aria-label="Primary">
           <div className="brand">
@@ -77,6 +84,7 @@ function Shell({ route }) {
             <a href="#/analytics" aria-current={route.view === 'analytics' && !route.section ? 'page' : undefined}>
               <BarChart3 size={17} aria-hidden /> {t('navAnalytics')}
             </a>
+            <RunsLink route={route} />
             <div className="sub">
               {[['verdicts', 'secVerdicts'], ['rivals', 'secRivals'], ['timeline', 'secTimeline'], ['alliances', 'secAlliances'], ['figures', 'secFigures']].map(([id, key]) => (
                 <a key={id} href={`#/analytics/${id}`} aria-current={route.view === 'analytics' && route.section === id ? 'page' : undefined}>{t(key)}</a>
@@ -95,6 +103,7 @@ function Shell({ route }) {
 
         <div className="main">
           <div className="toolbar">
+            <ReviewBar />
             <div className="segmented" role="group" aria-label={t('modeLabel')}>
               <button type="button" aria-pressed={!detail} onClick={() => setDetail(false)}>{t('modeSummary')}</button>
               <button type="button" aria-pressed={detail} onClick={() => setDetail(true)}>{t('modeDetail')}</button>
@@ -122,7 +131,19 @@ function Shell({ route }) {
           </main>
         </div>
       </div>
+      </ReviewGate>
     </DashContext.Provider>
+  );
+}
+
+function RunsLink({ route }) {
+  const { t } = useI18n();
+  const review = useReview();
+  if (!review.available) return null;
+  return (
+    <a href="#/runs" aria-current={route.view === 'runs' ? 'page' : undefined}>
+      <Play size={17} aria-hidden /> {t('navRuns')}
+    </a>
   );
 }
 

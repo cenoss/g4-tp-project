@@ -7,7 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { ACTION_TYPES, RELEVANCE, SIGNALS } from '../../src/lib/model.js';
-import { PATHS } from '../collect/config.mjs';
+import { HERMES_CWD, PATHS } from '../collect/config.mjs';
 import { file, readCsv, writeCsv } from '../collect/stage.mjs';
 import { EVENT_COLUMNS } from '../collect/config.mjs';
 
@@ -96,8 +96,9 @@ for (let b = 0, n = 1; b < todo.length && n <= MAX_BATCHES; b += BATCH, n++) {
   const stamp = `${today}-${new Date().toISOString().slice(11, 19).replaceAll(':', '')}-b${n}`;
   const queryFile = file(`tag_runs/${stamp}.query.txt`);
   writeFileSync(queryFile, prompt(batch, others));
+  mkdirSync(HERMES_CWD, { recursive: true });
   const t0 = Date.now();
-  const run = spawnSync('hermes', ['-p', PROFILE, 'chat', '-Q', '--oneshot', '--query-file', queryFile], { encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 });
+  const run = spawnSync('hermes', ['-p', PROFILE, 'chat', '-Q', '--oneshot', '--query-file', queryFile], { cwd: HERMES_CWD, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 });
   const seconds = Math.round((Date.now() - t0) / 1000);
   const out = `${run.stdout ?? ''}`;
   writeFileSync(file(`tag_runs/${stamp}.out.txt`), `${out}\n--- stderr ---\n${run.stderr ?? ''}\n--- exit ${run.status} ${run.signal ?? ''} ${run.error?.message ?? ''}\n`);

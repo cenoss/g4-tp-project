@@ -827,3 +827,21 @@ table.data td.wrap { white-space: normal; min-width: 180px; }
 .coverage-note svg, .draft-note svg { flex: none; margin-top: 2px; }
 .draft-note { color: var(--sample-ink); background: var(--sample-bg); border: 1px solid var(--sample-border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
 .lighthouse-coverage { position: absolute; left: 16px; bottom: 12px; z-index: 3; max-width: min(560px, calc(100% - 32px)); margin: 0; font-size: 12px; color: rgb(255 255 255 / 0.78); text-shadow: 0 1px 3px rgb(0 0 0 / 0.7); pointer-events: none; }
+
+/* ───────── Review mode (dev preview only) ───────── */
+.review-bar { display: flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--focus); border-radius: 8px; background: var(--brand-soft); color: var(--ink); font-size: 13px; }
+.review-bar .select { min-width: 120px; }
+.review-box { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--axis); border-radius: 8px; background: var(--surface-2); display: grid; gap: 6px; }
+.review-box.status-rejected { border-color: var(--rival); }
+.review-state, .review-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.review-form { display: grid; gap: 6px; }
+.review-form textarea { width: 100%; font: inherit; padding: 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.review-error { margin: 0; color: var(--critical-ink); font-size: 13px; }
+.review-list { display: grid; gap: 8px; margin-top: 12px; }
+.tag.rejected { border-color: var(--rival); color: var(--rival-ink); }
+.job-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.job { border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: grid; gap: 4px; background: var(--surface); }
+.job-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.job-status.running { border-color: var(--focus); }
+.job-status.failed, .job-status.stopped_limit { border-color: var(--rival); color: var(--rival-ink); }
+.job-log { max-height: 220px; overflow: auto; margin: 4px 0 0; padding: 8px; background: var(--surface-2); border-radius: 6px; font-family: var(--font-mono); font-size: 12px; white-space: pre-wrap; }

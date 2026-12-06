@@ -9,6 +9,7 @@ import { NO_FILTERS, filterMoves, useWatchData } from './harbor/watch.js';
 import { WatchTower } from './harbor/WatchTower.jsx';
 import { RadioSatellite } from './harbor/RadioSatellite.jsx';
 import { MoveDrawer } from './harbor/MoveDrawer.jsx';
+import { ReviewActions } from '../review/slots.jsx';
 
 /**
  * Harbor: the dashboard home page, built as the PRD §5.5 one-page executive brief, and interactive:
@@ -113,7 +114,9 @@ export default function Harbor({ section }) {
 function Headline() {
   const { t, pick, detail } = useI18n();
   const { manifest } = useDash();
-  const sentence = pick(manifest, 'headline');
+  // A headline waiting for two sign-offs is not published; manifests without a review state (the sample) show theirs.
+  const published = (manifest?.headline_status ?? 'approved') === 'approved';
+  const sentence = published ? pick(manifest, 'headline') : null;
   return (
     <section className="card headline-card harbor-headline" aria-labelledby="headline">
       <span className="eyebrow">{t('headline')}</span>
@@ -124,6 +127,7 @@ function Headline() {
           <div><span>{t('version')}</span><span className="mono">{manifest?.version ?? '—'}</span></div>
         </div>
       )}
+      {manifest?.headline_en && <ReviewActions id="headline:manifest" record={manifest} prefix="headline_" />}
     </section>
   );
 }
@@ -138,7 +142,7 @@ export function VerdictCard({ p, focused = false, onFocus, scenario = null, onSc
   const changed = previous && previous.verdict !== current.verdict;
   const interactive = !!onFocus;
   const onCardClick = (ev) => {
-    if (interactive && !ev.target.closest('button, select, a, label, details')) onFocus();
+    if (interactive && !ev.target.closest('button, select, a, label, details, textarea, input, form')) onFocus();
   };
   const set = (key, value) => onScenario({ ...scenario, [key]: value });
   const scenarioVerdict = scenario && scenarioBoard([p], scenario)[0].current.verdict;
@@ -161,6 +165,7 @@ export function VerdictCard({ p, focused = false, onFocus, scenario = null, onSc
         <Rating label={t('cooperation_value')} value={current.cooperation_value} />
         <Rating label={t('competition_pressure')} value={current.competition_pressure} />
       </div>
+      {current.status === 'rejected' && <p className="tag rejected">{t('rejectedShort')}{current.rejected_reason ? `: ${current.rejected_reason}` : ''}</p>}
       <p className="verdict-reason">{pick(current, 'reason')}</p>
       <div className="verdict-foot">
         {changed
@@ -169,6 +174,7 @@ export function VerdictCard({ p, focused = false, onFocus, scenario = null, onSc
         <Ids ids={current.evidence_ids} max={3} />
       </div>
       {mismatch && <Alert>{t('integrity')}</Alert>}
+      <ReviewActions id={`verdict:${p.platform}:${current.rated_date}`} record={current} />
 
       {onScenario && (scenario ? (
         <div className="whatif">

@@ -1,6 +1,6 @@
 // Shared by the review scripts: the verified files, and the manifest that describes them.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Papa from 'papaparse';
 import { FIGURE_COLUMNS, PATHS } from '../collect/config.mjs';
@@ -59,12 +59,15 @@ export function rebuildManifest(runDate = taipeiToday()) {
     version: `${runDate.replaceAll('-', '.')}-real`,
     run_date: runDate,
     sample: false,
+    ...Object.fromEntries(Object.entries(old).filter(([k]) => k.startsWith('headline_'))), // the headline and its review state
     headline_en: old.headline_en ?? null,
     headline_zh: old.headline_zh ?? null,
     coverage: { ...DEFAULT_COVERAGE, ...(coverageFromRuns(old.coverage) ?? old.coverage) },
     files,
     checked_by: files.some((f) => f.rows) ? REVIEWER : null,
   };
-  writeFileSync(vpath('manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  const tmp = `${vpath('manifest.json')}.${process.pid}.tmp`; // temp file, then rename: readers never see half a file
+  writeFileSync(tmp, `${JSON.stringify(manifest, null, 2)}\n`);
+  renameSync(tmp, vpath('manifest.json'));
   return manifest;
 }

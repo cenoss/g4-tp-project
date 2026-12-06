@@ -39,6 +39,8 @@ const unique = (key) => (rows) => {
 };
 const pipe = (...fns) => (x) => fns.reduce((v, f) => f(v), x);
 
+// A reviewer can reject an item; Summary mode hides it, Detail mode shows it with the reason (review mode).
+const STATUSES = ['draft', 'approved', 'rejected'];
 const rating = oneOf(RATINGS);
 const ratingOrNull = orNull(rating);
 const profileCell = (c) => c && isStr(c.en) && isStr(c.zh) && isList(c.ids, isStr);
@@ -77,7 +79,7 @@ export const VALIDATORS = {
     reason_en: isStr, reason_zh: isStr,
     evidence_ids: (v) => isList(v, isStr),
     rated_date: isDate,
-    status: optional(oneOf(['draft', 'approved'])), rated_by: optional(isStr),
+    status: optional(oneOf(STATUSES)), rated_by: optional(isStr),
   }, (r) => r.platform), unique((r) => `${r.platform} ${r.rated_date}`)),
 
   'outlets.json': pipe(schema({
@@ -88,7 +90,7 @@ export const VALIDATORS = {
     profile: (p) => p && PROFILE_DIMS.every((d) => profileCell(p[d])),
     evidence_ids: (v) => isList(v, isStr),
     rated_date: isDate,
-    status: optional(oneOf(['draft', 'approved'])), rated_by: optional(isStr),
+    status: optional(oneOf(STATUSES)), rated_by: optional(isStr),
   }, (r) => r.outlet), unique((r) => `${r.outlet} ${r.rated_date}`)),
 
   'recommendations.json': pipe(schema({
@@ -102,7 +104,7 @@ export const VALIDATORS = {
     impact: oneOf(['high', 'low']), feasibility: oneOf(['high', 'low']), priority: oneOf(PRIORITIES),
     horizon: oneOf(HORIZONS),
     revisit_trigger: oneOf(TRIGGERS),
-    status: oneOf(['draft', 'approved']), approved_by: isStrOrNull,
+    status: oneOf(STATUSES), approved_by: isStrOrNull,
   }, (r) => r.rec_id), unique((r) => r.rec_id)),
 
   'watch_briefs.json': pipe(schema({
@@ -113,6 +115,6 @@ export const VALIDATORS = {
     rating_changes: (v) => isList(v, (c) => c && isStr(c.player) && isStr(c.rating) && rating(c.from) && rating(c.to)),
     triggers_fired: (v) => isList(v, (t) => t && TRIGGERS.includes(t.trigger) && isStrOrNull(t.player) && isStrOrNull(t.detail)),
     watch_next: (v) => isList(v, (w) => w && isDate(w.date) && isStr(w.label_en) && isStr(w.label_zh)),
-    status: oneOf(['draft', 'approved']), approved_by: isStrOrNull,
+    status: oneOf(STATUSES), approved_by: isStrOrNull,
   }, (r) => r.week), unique((r) => r.week)),
 };

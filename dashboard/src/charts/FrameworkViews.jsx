@@ -7,6 +7,7 @@ import {
 import { Alert, ChartCard, Ids, LegendItem, MonitorTag, Rating, SignalTag, VerdictBadge } from '../components/ui.jsx';
 import { useWidth } from './common.js';
 import { TimelineLanes } from './Timeline.jsx';
+import { ReviewList } from '../review/slots.jsx';
 
 const AXIS = ['insufficient_evidence', 'low', 'moderate', 'high'];
 
@@ -65,6 +66,7 @@ export function V1VerdictGrid() {
         <div className="v1-xlabel">{t('cooperation_value')} →</div>
       </div>
       {board.some((p) => p.mismatch) && <Alert>{t('integrity')}</Alert>}
+      <ReviewList items={board.map((p) => ({ id: `verdict:${p.platform}:${p.current.rated_date}`, label: p.platform, record: p.current }))} />
     </ChartCard>
   );
 }
@@ -154,6 +156,7 @@ export function V2CompetitorMatrix() {
           </div>
         </div>
       </div>
+      <ReviewList items={rivals.map((o) => ({ id: `outlet:${o.outlet}:${o.current.rated_date}`, label: o.outlet, record: o.current }))} />
     </ChartCard>
   );
 }

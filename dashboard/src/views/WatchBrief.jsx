@@ -7,6 +7,7 @@ import {
 } from '../lib/model.js';
 import { Alert, CardFoot, Disclaimer, FileError, Rating, ResponseChip, VerdictBadge, fmt } from '../components/ui.jsx';
 import { ActionCard, MoveRow } from '../components/cards.jsx';
+import { ReviewActions } from '../review/slots.jsx';
 
 const WEEK = /^\d{4}-W\d{2}$/;
 
@@ -71,7 +72,9 @@ function WeekBar({ briefs, brief, idx }) {
       <button type="button" className="icon-btn" disabled={!newer} onClick={() => go(newer.week)} aria-label={t('nextWeek')}>{t('nextWeek')} <ChevronRight size={14} aria-hidden /></button>
       <span className="filter-hint tnum">{t('period', { from: brief.period_start, to: brief.period_end })} · {t('runDate')} {brief.run_date}</span>
       <span className="topbar-spacer" />
-      {brief.status === 'draft'
+      {brief.status === 'rejected'
+        ? <span className="tag rejected">{t('rejectedShort')}{brief.rejected_reason ? `: ${brief.rejected_reason}` : ''}</span>
+        : brief.status === 'draft'
         ? <span className="tag draft">{t('draftBrief')}</span>
         : <span className="tag">{t('approved')} · {t('approvedBy')}: {brief.approved_by ?? '—'}</span>}
     </div>
@@ -85,6 +88,7 @@ function BriefHeadline({ brief }) {
     <section className="card headline-card" aria-labelledby="week-headline">
       <span className="eyebrow">{t('headline')} · <span className="tnum">{brief.week}</span></span>
       {sentence ? <h2 id="week-headline">{sentence}</h2> : <h2 id="week-headline" className="pending">{t('headlinePending')}</h2>}
+      <ReviewActions id={`brief:${brief.week}`} record={brief} label={t('briefAndHeadline')} />
     </section>
   );
 }

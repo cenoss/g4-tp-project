@@ -12,6 +12,7 @@
     "load-inbox": "node scripts/collect/inbox.mjs",
     "review": "node scripts/review/build-review.mjs",
     "apply-review": "node scripts/review/apply-review.mjs",
+    "review-mode": "node scripts/review/server.mjs",
     "manifest": "node -e \"import('./scripts/review/lib.mjs').then(m=>console.log(m.rebuildManifest().files))\"",
     "test": "node --test scripts/",
     "tag": "node scripts/tag/tag.mjs"

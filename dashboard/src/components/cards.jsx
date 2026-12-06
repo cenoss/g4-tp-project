@@ -1,6 +1,7 @@
 import { CornerDownRight, Target, User } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { Alert, Ids, PriorityChip, SignalTag, VerdictBadge } from './ui.jsx';
+import { ReviewActions } from '../review/slots.jsx';
 
 /**
  * §5.5 action card: player, posture, action, priority, owner role, horizon, goal; revisit trigger in Detail.
@@ -15,6 +16,7 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
         {r.verdict && <VerdictBadge verdict={r.verdict} size="sm" />}
         <PriorityChip value={r.priority} />
         {r.status === 'draft' && <span className="tag draft">{t('draft')}</span>}
+        {r.status === 'rejected' && <span className="tag rejected">{t('rejectedShort')}{r.rejected_reason ? `: ${r.rejected_reason}` : ''}</span>}
         {detail && <span className="tag mono">{r.rec_id}</span>}
       </div>
       <p className="action-text">{pick(r, 'action')}</p>
@@ -29,6 +31,7 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
       <Ids ids={r.evidence_ids} />
       {issues.map((code) => <Alert key={code}>{t(`issue_${code}`)}</Alert>)}
       {children}
+      <ReviewActions id={`rec:${r.rec_id}`} record={r} />
     </article>
   );
 }

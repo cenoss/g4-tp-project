@@ -1,5 +1,6 @@
 // Settings and the fixed lists for the collectors (PRD v3 §2.4, §2.5, §2.7). One place for every constant.
 import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,6 +12,9 @@ export const PATHS = {
   staging: process.env.ETL_STAGING ?? join(REPO, 'data_staging'),
   verified: process.env.ETL_VERIFIED ?? join(DASHBOARD, 'public', 'data'),
 };
+
+// Hermes runs from here, outside the project: run inside it, hermes updates itself.
+export const HERMES_CWD = join(homedir(), 'work', 'hermes-runs');
 
 // dashboard/.env holds YOUTUBE_API_KEY and optional EVENTS_FROM / EVENTS_TO. Real environment variables win.
 const envFile = join(DASHBOARD, '.env');

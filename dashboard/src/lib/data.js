@@ -1,5 +1,5 @@
 import Papa from 'papaparse';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { VALIDATORS } from './schema.js';
 
 // Every view reads exactly these files from /data (PRD v3 §4.4).
@@ -57,6 +57,7 @@ export function useFile(name) {
  */
 export function useDashboardData() {
   const [state, setState] = useState({ status: 'loading', manifest: null, data: {}, errors: {} });
+  const [tick, setTick] = useState(0); // review mode bumps it after a decision, so the page shows the change at once
 
   useEffect(() => {
     let cancelled = false;
@@ -74,7 +75,8 @@ export function useDashboardData() {
       setState({ status: 'ready', manifest, data, errors });
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [tick]);
 
-  return state;
+  const reload = useCallback(() => new Promise((resolve) => { setTick((n) => n + 1); setTimeout(resolve, 300); }), []);
+  return { ...state, reload };
 }

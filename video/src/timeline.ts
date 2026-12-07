@@ -2,9 +2,9 @@
 // The narration drives timing: every scene is as long as its sentences need (lead-in + clips + gaps +
 // tail), and The News Factory (S5) takes up the remaining frames so the total is exactly 3,600.
 // Re-run `npm run voice` after a wording change and everything below follows.
-import audio from "./data/audio.json";
-import { SENTENCES } from "./narration";
-import { VIDEO } from "./theme";
+import audio from "./data/audio.json" with { type: "json" };
+import { SENTENCES } from "./narration.ts";
+import { VIDEO } from "./theme.ts";
 
 export type SceneId = "S1Hook" | "S2Game" | "S3Why" | "S4Users" | "S5Factory" | "S6Charts" | "S7Monday" | "S8Close";
 export type SceneSpan = { id: SceneId; number: number; title: string; start: number; duration: number };

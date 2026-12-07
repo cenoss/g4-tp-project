@@ -74,6 +74,7 @@ if (samples) {
   renderAll(clips.map((c) => ({ voice: config.voice, text: c.spoken, speed: c.speed, out: join(raw, c.file) })), raw);
   for (const c of clips) {
     normalise(join(raw, c.file), join(audioDir, c.file));
+    c.words = JSON.parse(readFileSync(join(raw, `${c.file}.words.json`), "utf8"));
     c.seconds = Number(duration(join(audioDir, c.file)).toFixed(3));
     c.frames = Math.ceil(c.seconds * FPS);
   }

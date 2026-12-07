@@ -1,6 +1,10 @@
 import React from "react";
 import { AbsoluteFill, interpolate, Sequence, useCurrentFrame } from "remotion";
-import { CROSSFADE, SCENES, SceneId } from "./timeline";
+import { Audio } from "@remotion/media";
+import { staticFile } from "remotion";
+import { SubtitleBand } from "./components/SubtitleBand";
+import { cueAt } from "./cues";
+import { CROSSFADE, SCENES, SENTENCE_SPANS, SceneId } from "./timeline";
 import { S1Hook } from "./scenes/S1Hook";
 import { S2Game } from "./scenes/S2Game";
 import { S3Why } from "./scenes/S3Why";
@@ -30,8 +34,17 @@ export const ETLighthouse: React.FC = () => (
         </Sequence>
       );
     })}
+    {SENTENCE_SPANS.map((s) => (
+      <Audio key={s.n} src={staticFile(`audio/${s.file}`)} from={s.start} durationInFrames={s.frames + 15} name={`Sentence ${s.n}`} />
+    ))}
+    <Subtitles />
   </AbsoluteFill>
 );
+
+const Subtitles: React.FC = () => {
+  const cue = cueAt(useCurrentFrame());
+  return cue ? <SubtitleBand en={cue.en} zh={cue.zh} /> : null;
+};
 
 const FadeIn: React.FC<{ frames: number; children: React.ReactNode }> = ({ frames, children }) => {
   const frame = useCurrentFrame();

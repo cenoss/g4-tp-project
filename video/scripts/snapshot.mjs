@@ -106,6 +106,12 @@ const s2 = {
   line: { reuters: ev("2026-11-13", "LINE", /Reuters/) },
   youtube: { tvbs: ev("2026-11-28", "TVBS") },
 };
+// TVBS view count parsed from the event text (the scene shows it as "6.59M").
+s2.youtube.tvbs.views_million = Number(/([\d.]+) million views/.exec(s2.youtube.tvbs.summary_en)?.[1]);
+if (!Number.isFinite(s2.youtube.tvbs.views_million)) throw new Error("Could not read TVBS view count from the event text");
+// Example moves that ride the factory conveyor (S5), found by id.
+const evById = (id) => evRef(one(events.filter((e) => e.event_id === id), id));
+const crates = { meta: evById("EV-20261023-001"), tvbs: evById("EV-20261128-001"), youtube: evById("EV-20261001-004") };
 const dayGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 s2.meta.days_on_hold_gap = dayGap(s2.meta.terms.date, s2.meta.hold.date);
 
@@ -154,7 +160,7 @@ const expected = [
 ];
 const differences = expected.filter(([, e, a]) => e !== a).map(([name, exp, actual]) => ({ name, expected: exp, actual }));
 
-const snapshot = { generated_from: "dashboard/public/data", counts, verdicts: verdictsOut, outlets: outletsOut, cards, reuters, youtube_uploads, s2, headline, facts, differences };
+const snapshot = { generated_from: "dashboard/public/data", counts, verdicts: verdictsOut, outlets: outletsOut, cards, reuters, youtube_uploads, s2, crates, headline, facts, differences };
 mkdirSync(join(root, "src", "data"), { recursive: true });
 writeFileSync(join(root, "src", "data", "snapshot.json"), JSON.stringify(snapshot, null, 2) + "\n");
 

@@ -298,8 +298,35 @@
         "actor": "TVBS",
         "signal": "competition",
         "relevance": "moderate",
-        "summary_en": "TVBS's election-night YouTube live stream reaches 6.59 million views, using long and short video plus LINE TODAY."
+        "summary_en": "TVBS's election-night YouTube live stream reaches 6.59 million views, using long and short video plus LINE TODAY.",
+        "views_million": 6.59
       }
+    }
+  },
+  "crates": {
+    "meta": {
+      "event_id": "EV-20261023-001",
+      "date": "2026-10-23",
+      "actor": "Meta",
+      "signal": "competition",
+      "relevance": "high",
+      "summary_en": "Meta's new business terms, effective 30 October, may let it crawl sites whose links Pages share, worrying news publishers."
+    },
+    "tvbs": {
+      "event_id": "EV-20261128-001",
+      "date": "2026-11-28",
+      "actor": "TVBS",
+      "signal": "competition",
+      "relevance": "moderate",
+      "summary_en": "TVBS's election-night YouTube live stream reaches 6.59 million views, using long and short video plus LINE TODAY."
+    },
+    "youtube": {
+      "event_id": "EV-20261001-004",
+      "date": "2026-10-01",
+      "actor": "YouTube",
+      "signal": "cooperation",
+      "relevance": "high",
+      "summary_en": "YouTube introduces tools for news organisations, including story feedback in Studio, expanded Channel Memberships and likeness detection for journalists."
     }
   },
   "headline": {

@@ -1,0 +1,8 @@
+{
+  "voice": "af_heart",
+  "speed": 1.0,
+  "speedRange": [0.9, 1.1],
+  "overrides": {},
+  "sampleVoices": ["af_heart", "af_bella", "am_michael"],
+  "sampleSentences": [1, 17, 24]
+}

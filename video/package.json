@@ -30,7 +30,8 @@
     "studio": "remotion studio",
     "render": "remotion render ETLighthouse out/et-lighthouse-2min.mp4 --codec h264",
     "fonts": "node scripts/fonts.mjs",
-    "snapshot": "node scripts/snapshot.mjs"
+    "snapshot": "node scripts/snapshot.mjs",
+    "voice": "node scripts/voice.mjs"
   },
   "allowScripts": {
     "esbuild": false

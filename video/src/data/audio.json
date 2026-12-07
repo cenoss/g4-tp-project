@@ -1,0 +1,309 @@
+{
+  "engine": "Kokoro (hexgrad/Kokoro-82M, Apache-2.0)",
+  "voice": "af_heart",
+  "speed": 1,
+  "lufs": -16,
+  "sampleRate": 24000,
+  "clips": [
+    {
+      "n": 1,
+      "scene": 1,
+      "k": 1,
+      "file": "s01_01.wav",
+      "spoken": "Search engines now answer readers' questions directly.",
+      "speed": 1,
+      "seconds": 3.875,
+      "frames": 117
+    },
+    {
+      "n": 2,
+      "scene": 1,
+      "k": 2,
+      "file": "s01_02.wav",
+      "spoken": "Social platforms limit links.",
+      "speed": 1,
+      "seconds": 2.325,
+      "frames": 70
+    },
+    {
+      "n": 3,
+      "scene": 1,
+      "k": 3,
+      "file": "s01_03.wav",
+      "spoken": "Fewer readers click through to news sites like E-T today.",
+      "speed": 1,
+      "seconds": 3.7,
+      "frames": 111
+    },
+    {
+      "n": 4,
+      "scene": 2,
+      "k": 1,
+      "file": "s02_01.wav",
+      "spoken": "And the players keep changing roles.",
+      "speed": 1,
+      "seconds": 2.45,
+      "frames": 74
+    },
+    {
+      "n": 5,
+      "scene": 2,
+      "k": 2,
+      "file": "s02_02.wav",
+      "spoken": "Google sends readers, but its AI answers keep them.",
+      "speed": 1,
+      "seconds": 3.675,
+      "frames": 111
+    },
+    {
+      "n": 6,
+      "scene": 2,
+      "k": 3,
+      "file": "s02_03.wav",
+      "spoken": "LINE TODAY carries E-T today, and now carries Reuters too.",
+      "speed": 1,
+      "seconds": 4.15,
+      "frames": 125
+    },
+    {
+      "n": 7,
+      "scene": 2,
+      "k": 4,
+      "file": "s02_04.wav",
+      "spoken": "Today a platform is your complementor.",
+      "speed": 1,
+      "seconds": 2.825,
+      "frames": 85
+    },
+    {
+      "n": 8,
+      "scene": 2,
+      "k": 5,
+      "file": "s02_05.wav",
+      "spoken": "Tomorrow it can be your biggest rival.",
+      "speed": 1,
+      "seconds": 2.625,
+      "frames": 79
+    },
+    {
+      "n": 9,
+      "scene": 3,
+      "k": 1,
+      "file": "s03_01.wav",
+      "spoken": "So we built ET Lighthouse to answer one question for E-M-I:",
+      "speed": 1,
+      "seconds": 4.275,
+      "frames": 129
+    },
+    {
+      "n": 10,
+      "scene": 3,
+      "k": 2,
+      "file": "s03_02.wav",
+      "spoken": "which platforms to partner with, and which to treat as rivals?",
+      "speed": 1,
+      "seconds": 4.025,
+      "frames": 121
+    },
+    {
+      "n": 11,
+      "scene": 4,
+      "k": 1,
+      "file": "s04_01.wav",
+      "spoken": "E-M-I senior management decides.",
+      "speed": 1,
+      "seconds": 2.625,
+      "frames": 79
+    },
+    {
+      "n": 12,
+      "scene": 4,
+      "k": 2,
+      "file": "s04_02.wav",
+      "spoken": "Our strategy team prepares and checks.",
+      "speed": 1,
+      "seconds": 2.725,
+      "frames": 82
+    },
+    {
+      "n": 13,
+      "scene": 4,
+      "k": 3,
+      "file": "s04_03.wav",
+      "spoken": "Function owners act.",
+      "speed": 1,
+      "seconds": 1.925,
+      "frames": 58
+    },
+    {
+      "n": 14,
+      "scene": 4,
+      "k": 4,
+      "file": "s04_04.wav",
+      "spoken": "The agents draft. People decide.",
+      "speed": 1,
+      "seconds": 2.75,
+      "frames": 83
+    },
+    {
+      "n": 15,
+      "scene": 5,
+      "k": 1,
+      "file": "s05_01.wav",
+      "spoken": "Here is the news factory.",
+      "speed": 1,
+      "seconds": 2.05,
+      "frames": 62
+    },
+    {
+      "n": 16,
+      "scene": 5,
+      "k": 2,
+      "file": "s05_02.wav",
+      "spoken": "Every day, scripts collect moves only from sites that allow us.",
+      "speed": 1,
+      "seconds": 4.3,
+      "frames": 129
+    },
+    {
+      "n": 17,
+      "scene": 5,
+      "k": 3,
+      "file": "s05_03.wav",
+      "spoken": "The Evidence Analyst tags each move as cooperation, competition, or both.",
+      "speed": 1,
+      "seconds": 5.075,
+      "frames": 153
+    },
+    {
+      "n": 18,
+      "scene": 5,
+      "k": 4,
+      "file": "s05_04.wav",
+      "spoken": "A person checks every fact against its source.",
+      "speed": 1,
+      "seconds": 3.175,
+      "frames": 96
+    },
+    {
+      "n": 19,
+      "scene": 5,
+      "k": 5,
+      "file": "s05_05.wav",
+      "spoken": "The Research Synthesist rates each platform and rival.",
+      "speed": 1,
+      "seconds": 3.625,
+      "frames": 109
+    },
+    {
+      "n": 20,
+      "scene": 5,
+      "k": 6,
+      "file": "s05_06.wav",
+      "spoken": "Two members must approve, or send it back for changes.",
+      "speed": 1,
+      "seconds": 3.725,
+      "frames": 112
+    },
+    {
+      "n": 21,
+      "scene": 5,
+      "k": 7,
+      "file": "s05_07.wav",
+      "spoken": "The Business Strategist turns the ratings into action cards.",
+      "speed": 1,
+      "seconds": 3.95,
+      "frames": 119
+    },
+    {
+      "n": 22,
+      "scene": 5,
+      "k": 8,
+      "file": "s05_08.wav",
+      "spoken": "Two members approve again, and only approved work reaches management.",
+      "speed": 1,
+      "seconds": 4.45,
+      "frames": 134
+    },
+    {
+      "n": 23,
+      "scene": 6,
+      "k": 1,
+      "file": "s06_01.wav",
+      "spoken": "The charts show the picture.",
+      "speed": 1,
+      "seconds": 1.925,
+      "frames": 58
+    },
+    {
+      "n": 24,
+      "scene": 6,
+      "k": 2,
+      "file": "s06_02.wav",
+      "spoken": "E-T today is read more than T-V-B-S, but trusted less.",
+      "speed": 1,
+      "seconds": 4.375,
+      "frames": 132
+    },
+    {
+      "n": 25,
+      "scene": 6,
+      "k": 3,
+      "file": "s06_03.wav",
+      "spoken": "Google, LINE and YouTube are both partner and rival.",
+      "speed": 1,
+      "seconds": 3.55,
+      "frames": 107
+    },
+    {
+      "n": 26,
+      "scene": 6,
+      "k": 4,
+      "file": "s06_04.wav",
+      "spoken": "T-V-B-S and S-E-T-N need the closest watch, and they publish far more video.",
+      "speed": 1,
+      "seconds": 5.675,
+      "frames": 171
+    },
+    {
+      "n": 27,
+      "scene": 7,
+      "k": 1,
+      "file": "s07_01.wav",
+      "spoken": "Every Monday, management reads six screens in about ten minutes,",
+      "speed": 1,
+      "seconds": 4.2,
+      "frames": 126
+    },
+    {
+      "n": 28,
+      "scene": 7,
+      "k": 2,
+      "file": "s07_02.wav",
+      "spoken": "decides, and assigns owners.",
+      "speed": 1,
+      "seconds": 2.4,
+      "frames": 72
+    },
+    {
+      "n": 29,
+      "scene": 7,
+      "k": 3,
+      "file": "s07_03.wav",
+      "spoken": "Then the factory watches again.",
+      "speed": 1,
+      "seconds": 2.35,
+      "frames": 71
+    },
+    {
+      "n": 30,
+      "scene": 8,
+      "k": 1,
+      "file": "s08_01.wav",
+      "spoken": "ET Lighthouse. Agents draft. People decide.",
+      "speed": 1,
+      "seconds": 3.6,
+      "frames": 108
+    }
+  ]
+}

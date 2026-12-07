@@ -23,6 +23,7 @@ export const COPY = {
     question: "Which Platforms Should ETtoday Partner With, and Which Should It Treat as Rivals?",
   },
   s4: {
+    tagline: "Agents Draft. People Decide.",
     consoles: [
       { label: "EMI Senior Management", verb: "Decides", note: "Reads the summary in about 10 minutes" },
       { label: "ETtoday Strategy Team (Group 4)", verb: "Prepares", note: "Checks data and approves" },
@@ -46,6 +47,11 @@ export const COPY = {
     dailyCollect: "Daily Collect",
     runNow: "Run Now",
     rejectedChute: "Rejected",
+    offTopic: "Off Topic",
+    verified: "Verified",
+    verifiedData: "Verified Data",
+    reason: "Reason Noted",
+    example: "Example",
     sourcePage: "Source Page",
     drop: "Drop",
     approve1: "Approve 1 of 2",

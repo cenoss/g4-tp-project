@@ -6,6 +6,7 @@ const DICT = {
     navHarbor: 'Harbor',
     navWatch: 'Port',
     navAnalytics: 'Warehouse',
+    navVideo: 'Video Overview',
     secVerdicts: 'Verdict board',
     secRivals: 'Rival outlets',
     secTimeline: 'Moves & responses',
@@ -180,6 +181,10 @@ const DICT = {
     rows: 'rows', checkedBy: 'Checked by',
 
     // Weekly watch (§5.7)
+    videoTitle: 'Video Overview',
+    videoSub: 'A two-minute tour of ET Lighthouse: why we built it, who uses it, how the news factory works, and how EMI uses it every Monday.',
+    videoNote: 'Narrated in English, with English and Traditional Chinese subtitles burned in. Narration is a synthetic voice (Kokoro).',
+    videoMissing: 'The video has not been published yet.',
     watchTitle: 'Weekly Platform Watch Brief',
     watchSub: 'Every Monday: what the platforms and rival outlets did last week, whether it changes a rating, and the recommended response.',
     week: 'Week', prevWeek: 'Previous week', nextWeek: 'Next week', selectWeek: 'Select week',
@@ -247,6 +252,7 @@ const DICT = {
     navHarbor: 'Harbor',
     navWatch: '港口',
     navAnalytics: '倉庫',
+    navVideo: '影片簡介',
     secVerdicts: '判定總覽',
     secRivals: '競爭媒體',
     secTimeline: '行動與回應',
@@ -414,6 +420,10 @@ const DICT = {
     evidenceSub: '每項重點背後的圖表與已驗證紀錄。',
     rows: '筆', checkedBy: '查核人',
 
+    videoTitle: '影片簡介',
+    videoSub: '兩分鐘認識 ET Lighthouse：為何打造、誰使用、新聞工廠如何運作，以及東森國際每週一如何使用。',
+    videoNote: '英文旁白，內嵌英文與繁體中文字幕。旁白為合成語音（Kokoro）。',
+    videoMissing: '影片尚未發布。',
     watchTitle: '每週平台觀察簡報',
     watchSub: '每週一提供：上週各平台與競爭媒體的動作、是否改變評等，以及建議的回應。',
     week: '週次', prevWeek: '上一週', nextWeek: '下一週', selectWeek: '選擇週次',

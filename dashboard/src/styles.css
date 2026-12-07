@@ -848,3 +848,5 @@ table.data td.wrap { white-space: normal; min-width: 180px; }
 .job-status.failed, .job-status.stopped_limit { border-color: var(--rival); color: var(--rival-ink); }
 .job-log { max-height: 220px; overflow: auto; margin: 4px 0 0; padding: 8px; background: var(--surface-2); border-radius: 6px; font-family: var(--font-mono); font-size: 12px; white-space: pre-wrap; }
 .review-queue { display: grid; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--axis); }
+
+.video-card video { width: 100%; max-width: 1100px; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius, 8px); display: block; }

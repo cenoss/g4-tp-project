@@ -1,0 +1,374 @@
+{
+  "generated_from": "dashboard/public/data",
+  "counts": {
+    "events": 33,
+    "figures": 85,
+    "events_checked": 33,
+    "figures_checked": 85,
+    "version": "2026.12.06-real",
+    "run_date": "2026-12-06",
+    "sample": false
+  },
+  "verdicts": [
+    {
+      "platform": "Google",
+      "verdict": "both",
+      "label": "Both",
+      "cooperation_value": "moderate",
+      "competition_pressure": "moderate",
+      "status": "approved",
+      "approvals": [
+        "Peter"
+      ]
+    },
+    {
+      "platform": "Meta",
+      "verdict": "none",
+      "label": "No Verdict Yet",
+      "cooperation_value": "insufficient_evidence",
+      "competition_pressure": "moderate",
+      "status": "approved",
+      "approvals": [
+        "Peter"
+      ]
+    },
+    {
+      "platform": "LINE",
+      "verdict": "both",
+      "label": "Both",
+      "cooperation_value": "moderate",
+      "competition_pressure": "moderate",
+      "status": "approved",
+      "approvals": [
+        "Peter"
+      ]
+    },
+    {
+      "platform": "YouTube",
+      "verdict": "both",
+      "label": "Both",
+      "cooperation_value": "moderate",
+      "competition_pressure": "moderate",
+      "status": "approved",
+      "approvals": [
+        "Peter"
+      ]
+    }
+  ],
+  "outlets": [
+    {
+      "outlet": "NOWnews",
+      "market_commonality": "insufficient_evidence",
+      "resource_similarity": "insufficient_evidence",
+      "monitoring_priority": null,
+      "label": "Insufficient Evidence",
+      "status": "approved",
+      "approvals": [
+        "Peter"
+      ]
+    },
+    {
+      "outlet": "TVBS",
+      "market_commonality": "high",
+      "resource_similarity": "moderate",
+      "monitoring_priority": "priority",
+      "label": "Priority",
+      "status": "approved",
+      "approvals": [
+        "Peter"
+      ]
+    },
+    {
+      "outlet": "SETN",
+      "market_commonality": "moderate",
+      "resource_similarity": "moderate",
+      "monitoring_priority": "priority",
+      "label": "Priority",
+      "status": "approved",
+      "approvals": [
+        "Peter"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "rec_id": "REC-001",
+      "title": "Monthly Traffic-by-Channel Report",
+      "action_en": "Set up a monthly ETtoday traffic-by-channel report (Google Search including AI features, social, LINE, YouTube, direct and app) using Google's new Search Console AI reporting, so platform terms are negotiated on measured numbers.",
+      "priority": "do_first",
+      "priority_label": "Do First",
+      "horizon": "now",
+      "horizon_label": "Now",
+      "status": "approved",
+      "approvals": [
+        "Peter"
+      ],
+      "player": "all"
+    },
+    {
+      "rec_id": "REC-003",
+      "title": "Seek a Place in the Google Taiwan News AI Lab",
+      "action_en": "Seek a place in the Google Taiwan News AI Lab for newsroom AI training and tools, without granting content rights beyond the programme.",
+      "priority": "quick_win",
+      "priority_label": "Quick Win",
+      "horizon": "now",
+      "horizon_label": "Now",
+      "status": "draft",
+      "approvals": [],
+      "player": "Google"
+    },
+    {
+      "rec_id": "REC-007",
+      "title": "Next Major Live Event as One Package",
+      "action_en": "Plan ETtoday's next major live news event as one package: YouTube live and Shorts for reach, with results, maps and full stories on ETtoday's site and app.",
+      "priority": "do_first",
+      "priority_label": "Do First",
+      "horizon": "next",
+      "horizon_label": "Next",
+      "status": "approved",
+      "approvals": [
+        "Peter"
+      ],
+      "player": "TVBS"
+    }
+  ],
+  "reuters": {
+    "year": "2026",
+    "weekly_use": {
+      "ETtoday": {
+        "figure_id": "FIG-0073",
+        "value": 38,
+        "unit": "pct",
+        "source_name": "Reuters Institute Digital News Report 2026",
+        "period": "2026",
+        "source_short": "Reuters Institute DNR 2026"
+      },
+      "TVBS": {
+        "figure_id": "FIG-0074",
+        "value": 31,
+        "unit": "pct",
+        "source_name": "Reuters Institute Digital News Report 2026",
+        "period": "2026",
+        "source_short": "Reuters Institute DNR 2026"
+      },
+      "SETN": {
+        "figure_id": "FIG-0075",
+        "value": 20,
+        "unit": "pct",
+        "source_name": "Reuters Institute Digital News Report 2026",
+        "period": "2026",
+        "source_short": "Reuters Institute DNR 2026"
+      }
+    },
+    "trust": {
+      "ETtoday": {
+        "figure_id": "FIG-0080",
+        "value": 46,
+        "unit": "pct",
+        "source_name": "Reuters Institute Digital News Report 2026",
+        "period": "2026",
+        "source_short": "Reuters Institute DNR 2026"
+      },
+      "TVBS": {
+        "figure_id": "FIG-0081",
+        "value": 52,
+        "unit": "pct",
+        "source_name": "Reuters Institute Digital News Report 2026",
+        "period": "2026",
+        "source_short": "Reuters Institute DNR 2026"
+      },
+      "SETN": {
+        "figure_id": "FIG-0082",
+        "value": 36,
+        "unit": "pct",
+        "source_name": "Reuters Institute Digital News Report 2026",
+        "period": "2026",
+        "source_short": "Reuters Institute DNR 2026"
+      }
+    },
+    "ettoday_trust_series": [
+      {
+        "figure_id": "FIG-0054",
+        "value": 51,
+        "unit": "pct",
+        "source_name": "Reuters Institute Digital News Report 2024",
+        "period": "2024",
+        "source_short": "Reuters Institute DNR 2024"
+      },
+      {
+        "figure_id": "FIG-0067",
+        "value": 49,
+        "unit": "pct",
+        "source_name": "Reuters Institute Digital News Report 2025",
+        "period": "2025",
+        "source_short": "Reuters Institute DNR 2025"
+      },
+      {
+        "figure_id": "FIG-0080",
+        "value": 46,
+        "unit": "pct",
+        "source_name": "Reuters Institute Digital News Report 2026",
+        "period": "2026",
+        "source_short": "Reuters Institute DNR 2026"
+      }
+    ]
+  },
+  "youtube_uploads": {
+    "ETtoday": {
+      "figure_id": "FIG-0007",
+      "value": 957,
+      "unit": "count",
+      "source_name": "YouTube Data API v3, uploads playlist",
+      "period": "2026-11"
+    },
+    "TVBS": {
+      "figure_id": "FIG-0027",
+      "value": 5382,
+      "unit": "count",
+      "source_name": "YouTube Data API v3, uploads playlist",
+      "period": "2026-11"
+    },
+    "SETN": {
+      "figure_id": "FIG-0037",
+      "value": 3490,
+      "unit": "count",
+      "source_name": "YouTube Data API v3, uploads playlist",
+      "period": "2026-11"
+    },
+    "NOWnews": {
+      "figure_id": "FIG-0017",
+      "value": 308,
+      "unit": "count",
+      "source_name": "YouTube Data API v3, uploads playlist",
+      "period": "2026-11"
+    }
+  },
+  "s2": {
+    "google": {
+      "from": {
+        "event_id": "EV-20260917-001",
+        "date": "2026-09-17",
+        "actor": "Google",
+        "signal": "cooperation",
+        "relevance": "high",
+        "summary_en": "Google announces three improvements to Search profiles so publishers can better highlight content and connect with audiences."
+      },
+      "to": {
+        "event_id": "EV-20261113-001",
+        "date": "2026-11-13",
+        "actor": "Google",
+        "signal": "competition",
+        "relevance": "high",
+        "summary_en": "Google brings Gemini 4 Hydrogen to Search globally for more helpful, visual and intuitive responses."
+      }
+    },
+    "meta": {
+      "terms": {
+        "event_id": "EV-20261023-001",
+        "date": "2026-10-23",
+        "actor": "Meta",
+        "signal": "competition",
+        "relevance": "high",
+        "summary_en": "Meta's new business terms, effective 30 October, may let it crawl sites whose links Pages share, worrying news publishers."
+      },
+      "hold": {
+        "event_id": "EV-20261119-004",
+        "date": "2026-11-19",
+        "actor": "Meta",
+        "signal": "competition",
+        "relevance": "high",
+        "summary_en": "Meta says its proposed commercial terms update is on hold after publisher concerns about web crawlers, and describes its consultation approach."
+      },
+      "days_on_hold_gap": 27
+    },
+    "line": {
+      "reuters": {
+        "event_id": "EV-20261113-003",
+        "date": "2026-11-13",
+        "actor": "LINE",
+        "signal": "both",
+        "relevance": "moderate",
+        "summary_en": "LINE TODAY partners with Reuters for international news, with AI translation into Chinese or bilingual mode."
+      }
+    },
+    "youtube": {
+      "tvbs": {
+        "event_id": "EV-20261128-001",
+        "date": "2026-11-28",
+        "actor": "TVBS",
+        "signal": "competition",
+        "relevance": "moderate",
+        "summary_en": "TVBS's election-night YouTube live stream reaches 6.59 million views, using long and short video plus LINE TODAY."
+      }
+    }
+  },
+  "headline": {
+    "week": "2026-W48",
+    "text_en": "TVBS's election-night YouTube live stream drew 6.59 million views (self-reported), the month's only verified rival move above low relevance; ETtoday answers selectively, on big-event live video.",
+    "status": "approved",
+    "approved_by": "Peter"
+  },
+  "facts": [
+    {
+      "sentence": 5,
+      "claim": "Google sends readers",
+      "result": "not_in_data",
+      "note": "No verified figure of Google referral traffic to ETtoday. 6 verified Google cooperation moves exist (tools and programmes). PRD Section 1 states the referral claim without data."
+    },
+    {
+      "sentence": 5,
+      "claim": "its AI answers keep them",
+      "result": "partly",
+      "note": "3 verified Google AI-answer moves (EV-20261016-002, EV-20261113-001, EV-20261124-001). Approved Google verdict: no verified figure shows an effect on ETtoday's traffic."
+    },
+    {
+      "sentence": 6,
+      "claim": "LINE TODAY carries ETtoday",
+      "result": "not_in_data",
+      "note": "No verified record shows ETtoday on LINE TODAY (LINE verdict and REC-004 both say so)."
+    },
+    {
+      "sentence": 6,
+      "claim": "and now carries Reuters too",
+      "result": "match",
+      "note": "EV-20261113-003"
+    },
+    {
+      "sentence": 24,
+      "claim": "ETtoday read more than TVBS",
+      "result": "match",
+      "note": "38% vs 31%"
+    },
+    {
+      "sentence": 24,
+      "claim": "but trusted less",
+      "result": "match",
+      "note": "46% vs 52%"
+    },
+    {
+      "sentence": 25,
+      "claim": "Google, LINE, YouTube are Both",
+      "result": "match",
+      "note": "Google:both Meta:none LINE:both YouTube:both"
+    },
+    {
+      "sentence": 26,
+      "claim": "TVBS and SETN are Priority",
+      "result": "match",
+      "note": "NOWnews:Insufficient Evidence TVBS:Priority SETN:Priority"
+    },
+    {
+      "sentence": 26,
+      "claim": "they publish far more video",
+      "result": "match",
+      "note": "Nov 2026 uploads: TVBS 5382, SETN 3490, ETtoday 957"
+    }
+  ],
+  "differences": [
+    {
+      "name": "verified events",
+      "expected": 32,
+      "actual": 33
+    }
+  ]
+}

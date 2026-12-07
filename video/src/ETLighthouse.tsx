@@ -35,7 +35,7 @@ export const ETLighthouse: React.FC = () => (
       );
     })}
     {SENTENCE_SPANS.map((s) => (
-      <Audio key={s.n} src={staticFile(`audio/${s.file}`)} from={s.start} durationInFrames={s.frames + 15} name={`Sentence ${s.n}`} />
+      <Audio key={s.n} src={staticFile(`audio/${s.file}`)} from={s.start} durationInFrames={s.frames + 15} volume={0.72} name={`Sentence ${s.n}`} />
     ))}
     <Subtitles />
   </AbsoluteFill>

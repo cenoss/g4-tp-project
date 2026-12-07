@@ -47,7 +47,7 @@ export const S7Monday: React.FC = () => {
         const flip = ease(f, t0, t0 + 14);
         const [num, ...rest] = label.split(" ");
         return (
-          <div key={label} style={{ position: "absolute", left: COLS[i % 3], top: 180 + Math.floor(i / 3) * 200, width: CARD_W, height: CARD_H, perspective: 900, opacity: 1 - 0.55 * dim }}>
+          <div key={label} style={{ position: "absolute", left: COLS[i % 3], top: 180 + Math.floor(i / 3) * 200, width: CARD_W, height: CARD_H, perspective: 900, opacity: 1 - 0.3 * dim }}>
             <div style={{ width: "100%", height: "100%", boxSizing: "border-box", borderRadius: 20, background: COLORS.panel, border: `5px solid ${COLORS.panelEdge}`, display: "flex", alignItems: "center", gap: 16, padding: "0 20px", fontFamily: FONTS.en, color: COLORS.text, transform: `rotateY(${(1 - flip) * -90}deg)`, opacity: flip }}>
               <div style={{ flex: "none", width: 64, height: 64, borderRadius: 32, background: COLORS.cyan, color: COLORS.bgTop, fontWeight: 800, fontSize: 40, display: "flex", alignItems: "center", justifyContent: "center" }}>{num}</div>
               <div style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.15 }}>{rest.join(" ")}</div>

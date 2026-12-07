@@ -7,3 +7,7 @@ dist/
 
 # Keys stay out of git; only the template is committed.
 !.env.example
+
+# Remotion video project
+video/node_modules
+video/out

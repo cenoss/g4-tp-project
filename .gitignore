@@ -12,3 +12,18 @@ dist/
 video/node_modules
 video/out
 video/.venv
+
+# Per-machine Claude Code settings; two agent personas the dashboard never calls
+.claude/settings.local.json
+.claude/agents/finance-fpa-analyst.md
+.claude/agents/sales-pipeline-analyst.md
+
+# Collection-run output in data_staging/ is regenerated; only the review ledger and evidence requests are kept
+data_staging/*
+!data_staging/.gitkeep
+!data_staging/decisions_log.csv
+!data_staging/evidence_requests.md
+
+# Scratch and superseded files
+Claude outputs/
+Product Requirements Document v2.*

@@ -1,0 +1,40 @@
+subject,metric,detail,period,value,unit,source_name,source_url,source_tier
+ETtoday,weekly_use_pct,online,2024,36,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+TVBS,weekly_use_pct,online,2024,28,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+SETN,weekly_use_pct,online,2024,20,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+Yahoo News,weekly_use_pct,online,2024,44,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+EBC,weekly_use_pct,online,2024,22,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+LTN,weekly_use_pct,online,2024,16,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+UDN,weekly_use_pct,online,2024,15,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+ETtoday,trust_pct,,2024,51,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+TVBS,trust_pct,,2024,55,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+SETN,trust_pct,,2024,38,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+EBC,trust_pct,,2024,50,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+LTN,trust_pct,,2024,41,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+UDN,trust_pct,,2024,51,pct,Reuters Institute Digital News Report 2024,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2024/taiwan,1
+ETtoday,weekly_use_pct,online,2025,34,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+TVBS,weekly_use_pct,online,2025,26,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+SETN,weekly_use_pct,online,2025,18,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+Yahoo News,weekly_use_pct,online,2025,44,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+EBC,weekly_use_pct,online,2025,23,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+LTN,weekly_use_pct,online,2025,17,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+UDN,weekly_use_pct,online,2025,13,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+ETtoday,trust_pct,,2025,49,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+TVBS,trust_pct,,2025,54,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+SETN,trust_pct,,2025,38,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+EBC,trust_pct,,2025,49,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+LTN,trust_pct,,2025,40,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+UDN,trust_pct,,2025,48,pct,Reuters Institute Digital News Report 2025,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025/taiwan,1
+ETtoday,weekly_use_pct,online,2026,38,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+TVBS,weekly_use_pct,online,2026,31,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+SETN,weekly_use_pct,online,2026,20,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+Yahoo News,weekly_use_pct,online,2026,45,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+EBC,weekly_use_pct,online,2026,23,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+LTN,weekly_use_pct,online,2026,18,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+UDN,weekly_use_pct,online,2026,14,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+ETtoday,trust_pct,,2026,46,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+TVBS,trust_pct,,2026,52,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+SETN,trust_pct,,2026,36,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+EBC,trust_pct,,2026,48,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+LTN,trust_pct,,2026,40,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1
+UDN,trust_pct,,2026,48,pct,Reuters Institute Digital News Report 2026,https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2026/taiwan,1

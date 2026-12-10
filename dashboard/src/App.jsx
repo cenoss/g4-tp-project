@@ -8,7 +8,6 @@ import Harbor from './views/Harbor.jsx';
 import Analytics from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
 import VideoOverview from './views/VideoOverview.jsx';
-import LighthouseView from './views/Lighthouse.jsx';
 import { CoverageNote } from './components/ui.jsx';
 import { EvidenceProvider } from './components/EvidenceDialog.jsx';
 import { hideRejected } from './lib/visibility.js';
@@ -18,9 +17,6 @@ import { InboxPage, ReviewBar, ReviewGate, RunsPage } from './review/slots.jsx';
 // Pages inside the dashboard's frame.
 // The Runs page exists only in the dev preview, and shows only while review mode is on.
 const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, video: VideoOverview, ...(import.meta.env.DEV ? { runs: RunsPage, inbox: InboxPage } : {}) };
-// Lighthouse stands alone: it fills the window, with no sidebar or toolbar round it, and nothing links to
-// it. It is reached by its address, #/lighthouse, only.
-const STANDALONE = { lighthouse: LighthouseView };
 // Old links keep working: #/brief was the executive brief before it became Harbor.
 const ALIASES = { brief: 'harbor' };
 
@@ -29,7 +25,7 @@ function useHashRoute() {
   const parse = () => {
     const [, raw = 'harbor', section] = window.location.hash.split('/');
     const view = ALIASES[raw] ?? raw;
-    return { view: ROUTES[view] || STANDALONE[view] ? view : 'harbor', section };
+    return { view: ROUTES[view] ? view : 'harbor', section };
   };
   const [route, setRoute] = useState(parse);
   useEffect(() => {
@@ -161,10 +157,9 @@ function RunsLink({ route }) {
 
 export default function App() {
   const route = useHashRoute();
-  const Standalone = STANDALONE[route.view];
   return (
     <I18nProvider>
-      {Standalone ? <Standalone /> : <Shell route={route} />}
+      <Shell route={route} />
     </I18nProvider>
   );
 }

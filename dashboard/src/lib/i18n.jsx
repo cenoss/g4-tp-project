@@ -32,18 +32,6 @@ const DICT = {
     outsideView: 'An outside view built from public data; ETtoday’s internal data could change it. Not investment advice.',
     open: 'Open',
 
-    // Lighthouse (#/lighthouse, not in the sidebar)
-    lhTitle: 'Lighthouse',
-    lhHint: 'Drag to look around',
-    lhAria: 'A lighthouse on the edge of a sea cliff at dusk, seen from above, its light turning, with waves breaking on the rocks below. Drag, or press the arrow keys, to look around. The parts of the tower that can be opened are the buttons that follow.',
-    lhOpenDash: 'Open the dashboard',
-    lhOpenActions: 'Open the Radio Satellite on Harbor',
-    rivalWatch: 'Rival Watch', lhNoRivalMoves: 'No rival moves in the last {n} days.',
-    lhOpenPlatform: 'Open {who} on the Transponder',
-    lhOpenMove: 'Open this move on Harbor', lhNoMoves: 'No high-relevance moves in the last {n} days.',
-    lhPause: 'Stop changing moves as the light turns', lhPlay: 'Change moves as the light turns',
-    lhFailed: 'The 3D view could not start. It needs WebGL: turn on hardware acceleration in your browser settings, then reload this page.',
-
     // Ratings and verdicts (§2.3)
     r_high: 'High', r_moderate: 'Moderate', r_low: 'Low', r_insufficient_evidence: 'Insufficient evidence', r_null: '—',
     v_partner: 'Partner', v_both: 'Both', v_rival: 'Rival', v_low_priority: 'Low priority', v_none: 'No verdict yet',
@@ -277,18 +265,6 @@ const DICT = {
     days: '{n} 天', dayShort: '{n}天',
     outsideView: '以公開資料建立的外部觀點；ETtoday 內部資料可能改變結論。非投資建議。',
     open: '開啟',
-
-    // Lighthouse (#/lighthouse, not in the sidebar)
-    lhTitle: '燈塔',
-    lhHint: '拖曳即可轉動視角',
-    lhAria: '黃昏時分，從高處俯瞰海崖邊緣的燈塔，燈光緩緩旋轉，海浪拍打著崖底的礁石。拖曳或按方向鍵即可轉動視角。燈塔上可開啟的部位是其後的按鈕。',
-    lhOpenDash: '開啟儀表板',
-    lhOpenActions: '在 Harbor 開啟無線電衛星',
-    rivalWatch: '對手動態', lhNoRivalMoves: '近 {n} 天沒有競爭媒體的動態。',
-    lhOpenPlatform: '在應答器開啟 {who}',
-    lhOpenMove: '在 Harbor 開啟此動態', lhNoMoves: '近 {n} 天沒有高度相關的動態。',
-    lhPause: '停止隨燈光轉動切換動態', lhPlay: '隨燈光轉動切換動態',
-    lhFailed: '無法啟動 3D 畫面。此畫面需要 WebGL：請在瀏覽器設定中開啟硬體加速，然後重新載入此頁面。',
 
     r_high: '高', r_moderate: '中', r_low: '低', r_insufficient_evidence: '證據不足', r_null: '—',
     v_partner: '合作夥伴', v_both: '競合', v_rival: '對手', v_low_priority: '低優先', v_none: '尚無判定',

@@ -5,6 +5,7 @@ import { useDash } from '../lib/dash.js';
 import { EvidenceContext } from '../lib/evidence.js';
 import { useReview } from '../review/context.js';
 import { SignalTag, Unverified, fmt } from './ui.jsx';
+import { Actor } from './PlatformLogo.jsx';
 
 const figureValue = (f) => (f.unit === 'pct' ? fmt.pct(f.value, 0) : f.unit === 'rating' ? fmt.num(f.value, 1) : fmt.int(f.value));
 
@@ -37,8 +38,8 @@ function EvidencePanel({ id, onClose }) {
             <>
               <h2 id="evidence-title" className="drawer-title">
                 {isEvent
-                  ? <>{actor(rec.actor)}{rec.target && rec.target !== 'market' && <span className="muted"> → {actor(rec.target)}</span>}</>
-                  : <>{actor(rec.subject)} · {metric}{rec.detail ? ` · ${rec.detail}` : ''}</>}
+                  ? <><Actor name={rec.actor} />{rec.target && rec.target !== 'market' && <span className="muted"> → <Actor name={rec.target} /></span>}</>
+                  : <><Actor name={rec.subject} /> · {metric}{rec.detail ? ` · ${rec.detail}` : ''}</>}
               </h2>
               {isEvent ? (
                 <>
@@ -52,7 +53,7 @@ function EvidencePanel({ id, onClose }) {
                 </>
               ) : (
                 <dl className="action-facts">
-                  <div><dt>{t('figSubject')}</dt><dd>{actor(rec.subject)}</dd></div>
+                  <div><dt>{t('figSubject')}</dt><dd><Actor name={rec.subject} /></dd></div>
                   <div><dt>{t('figMetric')}</dt><dd>{metric}{rec.detail ? ` · ${rec.detail}` : ''}</dd></div>
                   <div><dt>{t('figPeriod')}</dt><dd className="tnum">{rec.period}</dd></div>
                   <div><dt>{t('figValue')}</dt><dd className="tnum"><strong>{figureValue(rec)}</strong></dd></div>

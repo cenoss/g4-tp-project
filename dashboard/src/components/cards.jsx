@@ -2,6 +2,7 @@ import { CornerDownRight, Target, User } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { Alert, DraftTag, Ids, LinkedText, PriorityChip, SignalTag, VerdictBadge } from './ui.jsx';
 import { ReviewActions } from '../review/slots.jsx';
+import { Actor } from './PlatformLogo.jsx';
 
 /**
  * §5.5 action card: player, posture, action, priority, owner role, horizon, goal; revisit trigger in Detail.
@@ -12,7 +13,7 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
   return (
     <article className={`action-card ${compact ? 'compact' : ''} ${highlight ? 'highlight' : ''}`} id={id} data-verdict={r.verdict ?? 'none'}>
       <div className="action-meta">
-        <span className="tag strong">{r.player === 'all' ? t('allPlayers') : actor(r.player)}</span>
+        <span className="tag strong">{r.player === 'all' ? t('allPlayers') : <Actor name={r.player} />}</span>
         {r.verdict && <VerdictBadge verdict={r.verdict} size="sm" />}
         <PriorityChip value={r.priority} />
         <DraftTag status={r.status} />
@@ -44,8 +45,8 @@ export function MoveRow({ e, responses = [], children, as: Tag = 'li' }) {
       <span className="move-date tnum">{e.event_date}</span>
       <div className="move-body">
         <div className="move-title">
-          <span className="move-actor">{actor(e.actor)}</span>
-          {e.target && e.target !== 'market' && <span className="muted"> → {actor(e.target)}</span>}
+          <span className="move-actor"><Actor name={e.actor} /></span>
+          {e.target && e.target !== 'market' && <span className="muted"> → <Actor name={e.target} /></span>}
           {detail && <span className="tag mono">{e.event_id}</span>}
         </div>
         <p className="move-summary">{pick(e, 'summary')}</p>

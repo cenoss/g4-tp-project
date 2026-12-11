@@ -283,25 +283,6 @@ export function cardIssues(rec, board) {
   return issues;
 }
 
-/**
- * What-if: the board with one platform's two ratings replaced and its verdict re-derived by the §2.3 rule.
- * Used only to show a scenario; stored ratings are never changed.
- */
-export function scenarioBoard(board, scenario) {
-  if (!scenario) return null;
-  const { platform, cooperation_value, competition_pressure } = scenario;
-  return board.map((p) => (p.platform !== platform ? p : {
-    ...p, current: { ...p.current, cooperation_value, competition_pressure, verdict: verdictFor(cooperation_value, competition_pressure) },
-  }));
-}
-
-/** A card the scenario would reopen: its verdict would stop matching (or rest on no verdict) where it does not today. */
-export function reopenedByScenario(rec, board, scenario) {
-  if (!scenario) return false;
-  const now = cardIssues(rec, board);
-  return cardIssues(rec, scenario).some((c) => (c === 'verdict' || c === 'insufficient') && !now.includes(c));
-}
-
 const PRIORITY_RANK = Object.fromEntries(PRIORITIES.map((p, i) => [p, i]));
 export const MAX_PER_HORIZON = 3;
 

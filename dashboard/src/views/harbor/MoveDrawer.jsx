@@ -6,6 +6,7 @@ import { breaksResponseRule } from '../../lib/model.js';
 import { Alert, SignalTag, Unverified } from '../../components/ui.jsx';
 import { ActionCard } from '../../components/cards.jsx';
 import { MoveResponse } from './WatchTower.jsx';
+import { Actor } from '../../components/PlatformLogo.jsx';
 
 /**
  * One move in full, in a native modal <dialog> (focus trap, Esc and backdrop come from the browser):
@@ -34,7 +35,7 @@ export function MoveDrawer({ e, watch, shown, onOpen, onClose, tracking }) {
 
   const moveLink = (m, lag) => (
     <button key={m.event_id} type="button" className="link-btn" onClick={() => onOpen(m.event_id, true)}>
-      <CornerDownRight size={12} aria-hidden /> <span className="tnum">{m.event_date}</span> {actor(m.actor)}: {pick(m, 'summary')}
+      <CornerDownRight size={12} aria-hidden /> <span className="tnum">{m.event_date}</span> <Actor name={m.actor} />: {pick(m, 'summary')}
       {lag != null && <span className="muted"> · {t('dayShort', { n: lag })}</span>}
     </button>
   );

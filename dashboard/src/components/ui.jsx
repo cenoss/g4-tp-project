@@ -1,10 +1,9 @@
 import { Fragment, useState } from 'react';
 import {
-  AlertTriangle, ArrowLeftRight, BarChart3, CalendarRange, CircleHelp, Handshake, Minus, ShieldCheck, Swords, Table2,
+  AlertTriangle, ArrowLeftRight, BarChart3, CircleHelp, Handshake, Inbox, Minus, ShieldCheck, Swords, Table2,
 } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
-import { coverageText } from '../lib/coverage.js';
 import { splitIds, useEvidence } from '../lib/evidence.js';
 import { useReview } from '../review/context.js';
 
@@ -26,7 +25,7 @@ export function ChartCard({ id, title, question, source, asOf, indicative, conte
 
   let body;
   if (error) body = <div className="state" role="alert">{t('fileError', { file: error })}</div>;
-  else if (empty) body = <div className="state">{t('noData')}</div>;
+  else if (empty) body = <div className="state empty-state"><Inbox size={20} aria-hidden /><span>{t('noData')}</span></div>;
   else if (view === 'table' && table) body = <DataTable {...table} />;
   else body = height == null ? children : (
     <div className="chart-box" style={{ height }} role="img" aria-label={`${title}. ${question}`}>
@@ -230,14 +229,6 @@ export function Disclaimer({ children }) {
 export function Unverified() {
   const { t } = useI18n();
   return <span className="tag estimate">{t('unverified')}</span>;
-}
-
-/** What the loaded data covers (PRD: events come in weekly batches). Not shown on the fictional sample. */
-export function CoverageNote({ manifest }) {
-  const { lang } = useI18n();
-  const { isSample } = useDash();
-  if (isSample) return null;
-  return <p className="coverage-note"><CalendarRange size={14} aria-hidden />{coverageText(manifest?.coverage, lang)}</p>;
 }
 
 /** Marks one item that people have not reviewed yet (H3 for ratings, H4 for cards, briefs and the headline). Approved items carry no tag. */

@@ -1,55 +1,61 @@
-import { CalendarRange, Check, ClipboardList, PanelRightOpen, X } from 'lucide-react';
+import { Check, ClipboardList, PanelRightOpen, X } from 'lucide-react';
 import { useI18n } from '../../lib/i18n.jsx';
 import { useDash } from '../../lib/dash.js';
 import { PLATFORMS, SIGNALS, likelyResponders, suggestedResponse } from '../../lib/model.js';
 import { CardFoot, FileError, Rating, ResponseChip } from '../../components/ui.jsx';
 import { MoveRow } from '../../components/cards.jsx';
-import { NO_FILTERS, WATCH_DAYS } from './watch.js';
+import { NO_FILTERS, WATCH_DAYS, involves } from './watch.js';
+import { Actor } from '../../components/PlatformLogo.jsx';
 
 /**
  * Watch Tower (§5.5): recent platform, rival and alliance moves, each with its most likely response,
  * narrowed by the platform in focus and the filters. A move opens in the drawer; the reader's marks
  * (reviewed, new since the last visit) are kept in this browser only.
  */
-export function WatchTower({ watch, shown, filters, setFilters, player, onClearPlayer, tracking, latestBrief, onOpen }) {
+export function WatchTower({ watch, shown, filters, setFilters, player, onClearPlayer, tracking, onOpen }) {
   const { t, actor } = useI18n();
   const { errors } = useDash();
   const fresh = shown.filter((e) => tracking.isNew(e) && !tracking.reviewed[e.event_id]);
   const unreviewed = shown.filter((e) => !tracking.reviewed[e.event_id]).map((e) => e.event_id);
   const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS);
   const set = (patch) => setFilters((f) => ({ ...f, ...patch }));
+  // Pill counts: the moves for the platform in focus, before the other filters narrow them.
+  const pool = watch.moves.filter((e) => involves(e, player));
+  const count = (fn) => pool.filter(fn).length;
   const toggleSignal = (s) => set({ signals: filters.signals.includes(s) ? filters.signals.filter((x) => x !== s) : [...filters.signals, s] });
 
   return (
-    <section className="card watch-card" aria-labelledby="sec-watch">
-      <header className="card-head">
-        <div className="card-head-text">
-          <h2 id="sec-watch" className="card-title-lg">{t('competitiveWatch')}</h2>
-          <p className="q">{t('competitiveWatchSub')}</p>
-        </div>
-        <span className="tag tnum">{t('lastDays', { n: WATCH_DAYS })}</span>
-        <a className="icon-btn" href={latestBrief ? `#/watch/${latestBrief.week}` : '#/watch'}>
-          <CalendarRange size={14} aria-hidden /> {t('latestWeekly')}{latestBrief && <span className="tnum">· {latestBrief.week}</span>}
-        </a>
-      </header>
-
-      {errors.events ? <FileError file="events.json" /> : (
-        <>
+    <div className="watch-wrap">
+      {!errors.events && (
+        <div className="watch-toolbar">
           <div className="watch-filters" role="group" aria-label={t('filterMoves')}>
             {SIGNALS.map((s) => (
               <button key={s} type="button" className={`filter-chip signal-tag ${s}`} aria-pressed={filters.signals.includes(s)} onClick={() => toggleSignal(s)}>
-                <span className="dot" aria-hidden />{t(`s_${s}`)}
+                <span className="dot" aria-hidden />{t(`s_${s}`)}<span className="pill-count">{count((e) => e.signal === s)}</span>
               </button>
             ))}
-            <button type="button" className="filter-chip" aria-pressed={filters.highOnly} onClick={() => set({ highOnly: !filters.highOnly })}>{t('highOnly')}</button>
+            <button type="button" className="filter-chip" aria-pressed={filters.highOnly} onClick={() => set({ highOnly: !filters.highOnly })}>{t('highOnly')}<span className="pill-count">{count((e) => e.relevance === 'high')}</span></button>
             <div className="segmented" role="group" aria-label={t('responseFilter')}>
               {['all', 'chosen', 'suggested'].map((k) => (
                 <button key={k} type="button" aria-pressed={filters.response === k} onClick={() => set({ response: k })}>{t(`rf_${k}`)}</button>
               ))}
             </div>
-            <button type="button" className="filter-chip" aria-pressed={filters.hideReviewed} onClick={() => set({ hideReviewed: !filters.hideReviewed })}>{t('hideReviewed')}</button>
+            <button type="button" className="filter-chip" aria-pressed={filters.hideReviewed} onClick={() => set({ hideReviewed: !filters.hideReviewed })}>{t('hideReviewed')}<span className="pill-count">{count((e) => tracking.reviewed[e.event_id])}</span></button>
           </div>
+        </div>
+      )}
+    <section className="card panel watch-card" aria-labelledby="sec-watch">
+      <header className="card-head">
+        <div className="card-head-text">
+          <span className="eyebrow">{t('eyebrowMoves')}</span>
+          <h2 id="sec-watch" className="card-title-lg">{t('competitiveWatch')}</h2>
+          <p className="q">{t('competitiveWatchSub')}</p>
+        </div>
+        <span className="tag tnum">{t('lastDays', { n: WATCH_DAYS })}</span>
+      </header>
 
+      {errors.events ? <FileError file="events.json" /> : (
+        <>
           <div className="watch-status">
             <span aria-live="polite" className="tnum">{watch.moves.length ? t('movesShown', { n: shown.length, total: watch.moves.length }) : t('noData')}</span>
             {player && (
@@ -86,6 +92,7 @@ export function WatchTower({ watch, shown, filters, setFilters, player, onClearP
       )}
       <CardFoot source="events.json · watch_briefs.json · verdicts.json · outlets.json · recommendations.json" asOf={watch.moves.at(-1)?.event_date} />
     </section>
+    </div>
   );
 }
 
@@ -97,7 +104,7 @@ function WatchMove({ e, watch, onOpen, reviewed, isNew, onToggleReviewed }) {
       <MoveRow as="div" e={e} responses={watch.answered.get(e.event_id) ?? []}>
         <div className="move-actions">
           {isNew && !reviewed && <span className="tag new-tag">{t('newTag')}</span>}
-          <button type="button" className="link-btn" onClick={() => onOpen(e.event_id)}>
+          <button type="button" className="link-btn primary" onClick={() => onOpen(e.event_id)}>
             <PanelRightOpen size={13} aria-hidden /> {t('moveDetails')}
           </button>
           {cards.length > 0 && (
@@ -131,7 +138,7 @@ export function MoveResponse({ e, chosen, explain = false }) {
       <span className="subhead">{own ? t('likelyResponder') : t('likelyResponse')}</span>
       {own ? (
         responders.length ? responders.map((r) => (
-          <div key={r.outlet} className="responder"><strong>{r.outlet}</strong><Rating value={r.likelihood} /></div>
+          <div key={r.outlet} className="responder"><strong><Actor name={r.outlet} /></strong><Rating value={r.likelihood} /></div>
         )) : <span className="muted small">{t('r_insufficient_evidence')}</span>
       ) : chosen ? (
         <>

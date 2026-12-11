@@ -2,6 +2,7 @@ import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { ACTORS } from '../lib/model.js';
 import { SIGNAL_TOKEN, useWidth } from './common.js';
+import { PlatformLogo, hasLogo } from '../components/PlatformLogo.jsx';
 
 const R = { high: 6.5, moderate: 5, low: 3.5 };
 
@@ -36,7 +37,8 @@ export function TimelineLanes({ events, start, end, focus, onFocus, laneHeight =
           <g key={a}>
             <rect x={0} y={TOP + i * laneHeight} width={width} height={laneHeight} fill={a === 'ETtoday' ? tk['surface-2'] : 'transparent'} />
             <line x1={LEFT} x2={width - RIGHT} y1={y(a)} y2={y(a)} stroke={tk.grid} />
-            <text x={8} y={y(a) + 4} fontSize={12} fill={a === 'ETtoday' ? tk.ink : tk['ink-2']} fontWeight={a === 'ETtoday' ? 600 : 400}>{actor(a)}</text>
+            {hasLogo(a) && <PlatformLogo name={a} x={8} y={y(a) - 7} size={14} />}
+            <text x={hasLogo(a) ? 27 : 8} y={y(a) + 4} fontSize={12} fill={a === 'ETtoday' ? tk.ink : tk['ink-2']} fontWeight={a === 'ETtoday' ? 600 : 400}>{actor(a)}</text>
           </g>
         ))}
         {ticks.map((d) => (

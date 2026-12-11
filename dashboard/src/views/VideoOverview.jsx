@@ -12,7 +12,7 @@ export default function VideoOverview() {
       {VIDEO_URL ? (
         <div className="card video-card">
           <video src={VIDEO_URL} controls preload="metadata" playsInline aria-label={t('videoTitle')} />
-          <p className="card-note">{t('videoNote')}</p>
+          <p className="video-caption">{t('videoNote')}</p>
         </div>
       ) : (
         <div className="state">{t('videoMissing')}</div>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Anchor, BarChart3, CalendarRange, Film, Inbox, Languages, Lighthouse, Moon, Play, Sun, Info } from 'lucide-react';
+import { Anchor, BarChart3, CalendarRange, Film, Inbox, Languages, Lighthouse, Moon, PanelLeftClose, PanelLeftOpen, Play, Sun, Info } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { SAMPLE_MODE, useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
@@ -8,7 +8,6 @@ import Harbor from './views/Harbor.jsx';
 import Analytics from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
 import VideoOverview from './views/VideoOverview.jsx';
-import { CoverageNote } from './components/ui.jsx';
 import { EvidenceProvider } from './components/EvidenceDialog.jsx';
 import { hideRejected } from './lib/visibility.js';
 import { useReview } from './review/context.js';
@@ -36,8 +35,21 @@ function useHashRoute() {
   return route;
 }
 
+// The side menu can be hidden for more room; the choice is kept in this browser.
+const SIDEBAR_KEY = 'psd.sidebar';
+function useSidebar() {
+  const [open, setOpen] = useState(() => {
+    try { return localStorage.getItem(SIDEBAR_KEY) !== 'hidden'; } catch { return true; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(SIDEBAR_KEY, open ? 'shown' : 'hidden'); } catch { /* storage unavailable */ }
+  }, [open]);
+  return [open, setOpen];
+}
+
 function Shell({ route }) {
   const { t, lang, setLang, detail, setDetail } = useI18n();
+  const [sidebarOpen, setSidebarOpen] = useSidebar();
   // Theme effect is declared before token reading so tokens resolve against the new theme.
   const [theme, setTheme] = useTheme();
   const tokens = useChartTokens(theme);
@@ -67,19 +79,21 @@ function Shell({ route }) {
     <DashContext.Provider value={ctx}>
       <ReviewGate reload={reload}>
       <EvidenceProvider>
-      <div className="shell" data-mode={detail ? 'detail' : 'summary'}>
-        <aside className="sidebar" aria-label="Primary">
+      <div className="shell" data-mode={detail ? 'detail' : 'summary'} data-sidebar={sidebarOpen ? 'shown' : 'hidden'}>
+        <aside className="sidebar" id="sidebar" aria-label="Primary" inert={!sidebarOpen}>
           <div className="brand">
             <div className="brand-mark" aria-hidden><Lighthouse size={30} strokeWidth={1.75} /></div>
             <div className="brand-name">{t('appName')}</div>
           </div>
           <nav className="nav">
+            <span className="nav-label">{t('navGroupWatch')}</span>
             <a href="#/harbor" aria-current={route.view === 'harbor' ? 'page' : undefined}>
               <Anchor size={17} aria-hidden /> {t('navHarbor')}
             </a>
             <a href="#/watch" aria-current={route.view === 'watch' ? 'page' : undefined}>
               <CalendarRange size={17} aria-hidden /> {t('navWatch')}
             </a>
+            <span className="nav-label">{t('navGroupAnalysis')}</span>
             <a href="#/analytics" aria-current={route.view === 'analytics' && !route.section ? 'page' : undefined}>
               <BarChart3 size={17} aria-hidden /> {t('navAnalytics')}
             </a>
@@ -89,6 +103,7 @@ function Shell({ route }) {
                 <a key={id} href={`#/analytics/${id}`} aria-current={route.view === 'analytics' && route.section === id ? 'page' : undefined}>{t(key)}</a>
               ))}
             </div>
+            <span className="nav-label">{t('navGroupMedia')}</span>
             <a href="#/video" aria-current={route.view === 'video' ? 'page' : undefined}>
               <Film size={17} aria-hidden /> {t('navVideo')}
             </a>
@@ -96,8 +111,8 @@ function Shell({ route }) {
           <div className="sidebar-foot">
             {manifest && (
               <>
-                <div>{t('version')}: <strong className="mono">{manifest.version}</strong></div>
-                <div>{t('runDate')}: <strong className="tnum">{manifest.run_date}</strong></div>
+                <span className="foot-chip"><span className="sr-only">{t('version')}: </span><span className="mono">{manifest.version}</span></span>
+                <span className="foot-run">{t('runDate')} <strong>{manifest.run_date}</strong></span>
               </>
             )}
           </div>
@@ -105,6 +120,13 @@ function Shell({ route }) {
 
         <div className="main">
           <div className="toolbar">
+            <button
+              type="button" className="icon-btn sidebar-toggle" aria-controls="sidebar" aria-expanded={sidebarOpen}
+              onClick={() => setSidebarOpen(!sidebarOpen)} title={t(sidebarOpen ? 'hideMenu' : 'showMenu')}
+            >
+              {sidebarOpen ? <PanelLeftClose size={16} aria-hidden /> : <PanelLeftOpen size={16} aria-hidden />}
+              <span className="sr-only">{t(sidebarOpen ? 'hideMenu' : 'showMenu')}</span>
+            </button>
             <ReviewBar />
             <div className="segmented" role="group" aria-label={t('modeLabel')}>
               <button type="button" aria-pressed={!detail} onClick={() => setDetail(false)}>{t('modeSummary')}</button>
@@ -128,7 +150,6 @@ function Shell({ route }) {
                 <span>{t('sampleBanner')}</span>
               </div>
             )}
-            {status === 'ready' && <CoverageNote manifest={manifest} />}
             {status === 'loading' ? <div className="state">{t('loading')}</div> : <View section={route.section} />}
           </main>
         </div>

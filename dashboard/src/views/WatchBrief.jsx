@@ -10,6 +10,7 @@ import { Alert, CardFoot, Disclaimer, DraftTag, FileError, LinkedText, Rating, R
 import { ActionCard, MoveRow } from '../components/cards.jsx';
 import { ReviewActions } from '../review/slots.jsx';
 import { useReview } from '../review/context.js';
+import { Actor, PlatformName } from '../components/PlatformLogo.jsx';
 
 const WEEK = /^\d{4}-W\d{2}$/;
 
@@ -63,22 +64,21 @@ function WeekBar({ briefs, brief, idx }) {
   const newer = briefs[idx - 1];
   const go = (w) => { window.location.hash = `#/watch/${w}`; };
   return (
-    <div className="filterbar" id={brief.week}>
-      <button type="button" className="icon-btn" disabled={!older} onClick={() => go(older.week)} aria-label={t('prevWeek')}><ChevronLeft size={14} aria-hidden /> {t('prevWeek')}</button>
-      <label className="filter">
-        <span className="filter-label">{t('week')}</span>
-        <select className="select" value={brief.week} onChange={(e) => go(e.target.value)} aria-label={t('selectWeek')}>
+    <div className="week-bar" id={brief.week}>
+      <div className="week-pill">
+        <button type="button" className="week-step" disabled={!older} onClick={() => go(older.week)} aria-label={t('prevWeek')} title={t('prevWeek')}><ChevronLeft size={16} aria-hidden /></button>
+        <select className="week-select" value={brief.week} onChange={(e) => go(e.target.value)} aria-label={t('selectWeek')}>
           {briefs.map((b) => <option key={b.week} value={b.week}>{b.week}{b.status === 'draft' ? ` · ${t('draft')}` : ''}</option>)}
         </select>
-      </label>
-      <button type="button" className="icon-btn" disabled={!newer} onClick={() => go(newer.week)} aria-label={t('nextWeek')}>{t('nextWeek')} <ChevronRight size={14} aria-hidden /></button>
-      <span className="filter-hint tnum">{t('period', { from: brief.period_start, to: brief.period_end })} · {t('runDate')} {brief.run_date}</span>
+        <button type="button" className="week-step" disabled={!newer} onClick={() => go(newer.week)} aria-label={t('nextWeek')} title={t('nextWeek')}><ChevronRight size={16} aria-hidden /></button>
+      </div>
+      <span className="week-period">{t('period', { from: brief.period_start, to: brief.period_end })}<span className="muted"> · {t('runDate')} {brief.run_date}</span></span>
       <span className="topbar-spacer" />
       {brief.status === 'rejected'
         ? <span className="tag rejected">{t('rejectedShort')}{brief.rejected_reason ? `: ${brief.rejected_reason}` : ''}</span>
         : brief.status === 'draft'
         ? <DraftTag status="draft" />
-        : <span className="tag">{t('approved')} · {approvedLabel(t, approversOf(brief.approved_by))}</span>}
+        : <span className="tag status-ok"><span className="dot" aria-hidden />{t('approved')} · {approvedLabel(t, approversOf(brief.approved_by))}</span>}
     </div>
   );
 }
@@ -168,7 +168,7 @@ function VerdictStatus({ brief }) {
         <ul className="vstatus-list">
           {board.map((p) => (
             <li key={p.platform} className={changedPlayers.has(p.platform) ? 'changed' : ''}>
-              <div className="vstatus-top"><span className="platform-name">{p.platform}</span><VerdictBadge verdict={p.current.verdict} size="sm" /></div>
+              <div className="vstatus-top"><span className="platform-name"><PlatformName name={p.platform} /></span><VerdictBadge verdict={p.current.verdict} size="sm" /></div>
               <div className="rating-pair inline">
                 <Rating label={t('cooperation_value')} value={p.current.cooperation_value} />
                 <Rating label={t('competition_pressure')} value={p.current.competition_pressure} />
@@ -184,7 +184,7 @@ function VerdictStatus({ brief }) {
           <ul className="change-list">
             {brief.rating_changes.map((c) => (
               <li key={changeKey(c)}>
-                <strong>{actor(c.player)}</strong> · {t(c.rating)}: <Rating value={c.from} /> <ArrowRight size={12} aria-hidden /> <Rating value={c.to} />
+                <strong><Actor name={c.player} /></strong> · {t(c.rating)}: <Rating value={c.from} /> <ArrowRight size={12} aria-hidden /> <Rating value={c.to} />
               </li>
             ))}
           </ul>
@@ -228,7 +228,7 @@ function TriggersFired({ brief }) {
                 <div className="trigger-title">{t(`trig_${r.id}`)} <span className={`status-text ${status}`}>{t(status)}</span></div>
                 {stored.length > 0 ? (
                   <div className="action-meta" style={{ marginTop: 4 }}>
-                    {stored.map((s) => <span key={trigKey(s)} className="tag">{s.player ? actor(s.player) : t('allPlayers')}{(detail || review.available) && s.detail && <> · <LinkedText text={s.detail} /></>}</span>)}
+                    {stored.map((s) => <span key={trigKey(s)} className="tag">{s.player ? <Actor name={s.player} /> : t('allPlayers')}{(detail || review.available) && s.detail && <> · <LinkedText text={s.detail} /></>}</span>)}
                   </div>
                 ) : <div className="trigger-rule">{t(`trig_${r.id}_rule`)}</div>}
               </div>
@@ -265,6 +265,7 @@ function Archive({ briefs, current }) {
     <section className="card" aria-labelledby="sec-archive">
       <header className="card-head">
         <div className="card-head-text">
+          <span className="eyebrow">{t('eyebrowArchive')}</span>
           <h3 id="sec-archive">{t('archive')}</h3>
           <p className="q">{t('archiveSub')}</p>
         </div>
@@ -273,7 +274,7 @@ function Archive({ briefs, current }) {
         {briefs.map((b) => (
           <li key={b.week}>
             <a href={`#/watch/${b.week}`} aria-current={b.week === current ? 'page' : undefined}>
-              <span className="tnum" style={{ fontWeight: 600 }}>{b.week}</span>
+              <span className="archive-week">{b.week}</span>
               <span className="tnum muted small">{t('period', { from: b.period_start, to: b.period_end })}</span>
               <span className="archive-headline">{pick(b, 'headline') ?? <em className="muted">{t('headlinePending')}</em>}</span>
               <span className="action-meta">

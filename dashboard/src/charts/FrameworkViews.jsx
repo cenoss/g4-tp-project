@@ -8,6 +8,7 @@ import { Alert, ChartCard, DraftTag, Ids, LegendItem, LinkedText, MonitorTag, Ra
 import { useWidth } from './common.js';
 import { TimelineLanes } from './Timeline.jsx';
 import { ReviewList } from '../review/slots.jsx';
+import { Actor, PlatformLogo, PlatformName, hasLogo } from '../components/PlatformLogo.jsx';
 
 const AXIS = ['insufficient_evidence', 'low', 'moderate', 'high'];
 
@@ -53,8 +54,8 @@ export function V1VerdictGrid() {
                 const prev = at(coop, comp, 'previous').filter((p) => !cur.includes(p) && (p.previous.cooperation_value !== p.current.cooperation_value || p.previous.competition_pressure !== p.current.competition_pressure));
                 return (
                   <div key={coop} className={`v1-cell ${v}`} title={t(`v_${v}`)}>
-                    {cur.map((p) => <span key={p.platform} className={`v1-chip ${v}`}>{p.platform}</span>)}
-                    {prev.map((p) => <span key={`${p.platform}-prev`} className="v1-chip ghost">{p.platform}</span>)}
+                    {cur.map((p) => <span key={p.platform} className={`v1-chip ${v}`}><PlatformName name={p.platform} /></span>)}
+                    {prev.map((p) => <span key={`${p.platform}-prev`} className="v1-chip ghost"><PlatformName name={p.platform} /></span>)}
                   </div>
                 );
               })}
@@ -66,7 +67,7 @@ export function V1VerdictGrid() {
         <div className="v1-xlabel">{t('cooperation_value')} →</div>
       </div>
       {board.some((p) => p.mismatch) && <Alert>{t('integrity')}</Alert>}
-      <ReviewList items={board.map((p) => ({ id: `verdict:${p.platform}:${p.current.rated_date}`, label: p.platform, record: p.current }))} />
+      <ReviewList items={board.map((p) => ({ id: `verdict:${p.platform}:${p.current.rated_date}`, label: <PlatformName name={p.platform} />, record: p.current }))} />
     </ChartCard>
   );
 }
@@ -96,7 +97,7 @@ export function V2CompetitorMatrix() {
 
   const Tile = ({ o }) => (
     <div className="v2-tile">
-      <div className="rival-top"><strong>{o.outlet}</strong><DraftTag status={o.current.status} /></div>
+      <div className="rival-top"><strong><Actor name={o.outlet} /></strong><DraftTag status={o.current.status} /></div>
       <span className="muted small">{t('market_commonality')}: {t(`r_${o.current.market_commonality}`)} · {t('resource_similarity')}: {t(`r_${o.current.resource_similarity}`)}</span>
       <Rating label={t('likelyToRespond')} value={o.current.response_likelihood} />
       {detail && <span className="muted small">{t('awareness')} {t(`r_${o.current.awareness}`)} · {t('motivation')} {t(`r_${o.current.motivation}`)} · {t('capability')} {t(`r_${o.current.capability}`)}</span>}
@@ -126,7 +127,7 @@ export function V2CompetitorMatrix() {
             <Quad q="routine" /><Quad q="differentiation" />
           </div>
           <div className="v2-xlabel"><span>{t('r_low')}</span><span>{t('market_commonality')} →</span><span>{t('r_high')} / {t('r_moderate')}</span></div>
-          {unrated.length > 0 && <div className="v2-unrated"><MonitorTag value={null} /> {unrated.map((o) => o.outlet).join(', ')}</div>}
+          {unrated.length > 0 && <div className="v2-unrated"><MonitorTag value={null} /> {unrated.map((o, i) => <Fragment key={o.outlet}>{i > 0 && ', '}<Actor name={o.outlet} /></Fragment>)}</div>}
         </div>
 
         <div className="v2-profile">
@@ -135,7 +136,7 @@ export function V2CompetitorMatrix() {
           <div className="table-wrap" tabIndex={0} style={{ maxHeight: 'none' }}>
             <table className="data profile-table">
               <thead>
-                <tr><th scope="col" />{board.map((o) => <th key={o.outlet} scope="col" className={o.self ? 'self' : ''}>{o.outlet} <DraftTag status={o.current.status} block /></th>)}</tr>
+                <tr><th scope="col" />{board.map((o) => <th key={o.outlet} scope="col" className={o.self ? 'self' : ''}><Actor name={o.outlet} /> <DraftTag status={o.current.status} block /></th>)}</tr>
               </thead>
               <tbody>
                 {dims.map((d) => (
@@ -156,7 +157,7 @@ export function V2CompetitorMatrix() {
           </div>
         </div>
       </div>
-      <ReviewList items={rivals.map((o) => ({ id: `outlet:${o.outlet}:${o.current.rated_date}`, label: o.outlet, record: o.current }))} />
+      <ReviewList items={rivals.map((o) => ({ id: `outlet:${o.outlet}:${o.current.rated_date}`, label: <Actor name={o.outlet} />, record: o.current }))} />
     </ChartCard>
   );
 }
@@ -197,12 +198,12 @@ export function V3Timeline() {
       table={{
         columns: [
           { key: 'event_date', label: t('date') },
-          { key: 'actor', label: t('actor'), format: (v) => actor(v) },
-          { key: 'target', label: t('target'), format: (v) => actor(v) },
+          { key: 'actor', label: t('actor'), format: (v) => <Actor name={v} /> },
+          { key: 'target', label: t('target'), format: (v) => <Actor name={v} /> },
           { key: 'action_type', label: t('type'), format: (v) => t(`at_${v}`) },
           { key: 'signal', label: t('signal'), format: (v) => t(`s_${v}`) },
           { key: 'relevance', label: t('relevance'), format: (v) => t(`r_${v}`) },
-          { key: 'responds_to', label: t('respondsTo'), format: (v) => (v ? (detail ? v : actor(byId.get(v)?.actor)) : '—') },
+          { key: 'responds_to', label: t('respondsTo'), format: (v) => (v ? (detail ? v : <Actor name={byId.get(v)?.actor} />) : '—') },
           { key: 'lag_days', label: t('lag'), num: true, format: (v) => v ?? '—' },
           { key: 'summary', label: t('summary'), wrap: true, format: (_, r) => pick(r, 'summary') },
         ],
@@ -214,7 +215,7 @@ export function V3Timeline() {
         {focused ? (
           <>
             <span className="tnum muted">{focused.event_date}</span>
-            <strong>{actor(focused.actor)}{focused.target !== 'market' ? ` → ${actor(focused.target)}` : ''}</strong>
+            <strong><Actor name={focused.actor} />{focused.target !== 'market' && <> → <Actor name={focused.target} /></>}</strong>
             <span>{pick(focused, 'summary')}</span>
             <SignalTag value={focused.signal} />
             {detail && <span className="mono muted">{focused.event_id}</span>}
@@ -270,8 +271,8 @@ export function V4AllianceMap() {
       table={{
         columns: [
           { key: 'event_date', label: t('date') },
-          { key: 'actor', label: t('actor'), format: (v) => actor(v) },
-          { key: 'target', label: t('partners'), format: (v) => actor(v) },
+          { key: 'actor', label: t('actor'), format: (v) => <Actor name={v} /> },
+          { key: 'target', label: t('partners'), format: (v) => <Actor name={v} /> },
           { key: 'signal', label: t('signal'), format: (v) => t(`s_${v}`) },
           { key: 'summary', label: t('summary'), wrap: true, format: (_, r) => pick(r, 'summary') },
         ],
@@ -299,6 +300,7 @@ export function V4AllianceMap() {
             return (
               <g key={n}>
                 <circle cx={cx} cy={cy} r={big ? 30 : 14} fill={big ? tk['brand-2'] : tk.surface} stroke={nodeStroke(n)} strokeWidth={big ? 0 : 3} />
+                {hasLogo(n) && <PlatformLogo name={n} x={cx - 8} y={cy - 8} size={16} />}
                 <text x={cx} y={big ? cy + 4 : cy + 30} fontSize={big ? 12 : 11.5} fontWeight={600} fill={big ? '#ffffff' : tk.ink} textAnchor="middle"
                   paintOrder="stroke" stroke={big ? 'none' : tk.surface} strokeWidth={4}>{actor(n)}</text>
               </g>
@@ -312,7 +314,7 @@ export function V4AllianceMap() {
           <ul className="next-list">
             {options.map((r) => (
               <li key={r.rec_id}>
-                <span className="tag strong">{r.player === 'all' ? t('allPlayers') : actor(r.player)}</span>
+                <span className="tag strong">{r.player === 'all' ? t('allPlayers') : <Actor name={r.player} />}</span>
                 <span>{pick(r, 'action')}</span>
                 {detail && <span className="mono muted">{r.rec_id}</span>}
               </li>

@@ -1,18 +1,19 @@
-import { useState } from 'react';
-import { CircleCheckBig, CornerDownRight, RotateCcw } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { CircleCheckBig, CornerDownRight } from 'lucide-react';
 import { useI18n } from '../../lib/i18n.jsx';
 import { useDash } from '../../lib/dash.js';
-import { HORIZONS, cardIssues, reopenedByScenario, topActionsByHorizon } from '../../lib/model.js';
+import { HORIZONS, cardIssues, topActionsByHorizon } from '../../lib/model.js';
 import { FileError } from '../../components/ui.jsx';
 import { ActionCard } from '../../components/cards.jsx';
 import { useReview } from '../../review/context.js';
+import { Actor } from '../../components/PlatformLogo.jsx';
 
 /**
  * Radio Satellite: the top actions, one tab per horizon (arrow keys move between tabs), narrowed to the
  * platform in focus. A deep link to a card (#/harbor/rec-…) opens the tab that holds it, before the app
- * scrolls to it. Under a what-if scenario, cards whose verdict the scenario would overturn are tagged.
+ * scrolls to it.
  */
-export function RadioSatellite({ board, scenarioBoard, player, section, watch, tracking, onOpen }) {
+export function RadioSatellite({ board, player, section, watch, tracking, onOpen }) {
   const { t, actor } = useI18n();
   const { data, errors } = useDash();
   const review = useReview();
@@ -20,6 +21,21 @@ export function RadioSatellite({ board, scenarioBoard, player, section, watch, t
   const linked = recs.find((r) => section === `rec-${r.rec_id}`)?.horizon;
   const [tab, setTab] = useState(linked ?? HORIZONS[0]);
   const [seen, setSeen] = useState(section);
+  // The underline slides to the selected tab: its offset and width are measured from the tab itself.
+  const tabsRef = useRef(null);
+  useLayoutEffect(() => {
+    const list = tabsRef.current;
+    const sel = list?.querySelector('[aria-selected="true"]');
+    if (!sel) return;
+    const place = () => {
+      list.style.setProperty('--ink-x', `${sel.offsetLeft}px`);
+      list.style.setProperty('--ink-w', `${sel.offsetWidth}px`);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(list);
+    return () => ro.disconnect();
+  }, [tab]);
   if (section !== seen) {
     setSeen(section);
     if (linked) setTab(linked);
@@ -27,7 +43,6 @@ export function RadioSatellite({ board, scenarioBoard, player, section, watch, t
   const drafts = recs.filter((r) => r.status === 'draft').length;
   const top = topActionsByHorizon(recs);
   const byHorizon = Object.fromEntries(HORIZONS.map((h) => [h, top[h].filter((r) => !player || r.player === player || r.player === 'all')]));
-  const wouldReopen = (r) => reopenedByScenario(r, board, scenarioBoard);
   const onKey = (ev) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
     if (!step) return;
@@ -37,8 +52,9 @@ export function RadioSatellite({ board, scenarioBoard, player, section, watch, t
   };
 
   return (
-    <section className="section" aria-labelledby="sec-actions">
+    <section className="section panel" aria-labelledby="sec-actions">
       <div className="section-head">
+        <span className="eyebrow">{t('eyebrowActions')}</span>
         <h2 id="sec-actions">{t('topActions')}</h2>
         <p>{t('topActionsSub')}</p>
         {player && <span className="tag">{t('showingFor', { who: actor(player) })}</span>}
@@ -46,19 +62,15 @@ export function RadioSatellite({ board, scenarioBoard, player, section, watch, t
       </div>
       {errors.recommendations ? <FileError file="recommendations.json" /> : (
         <>
-          <div className="horizon-tabs" role="tablist" aria-label={t('topActions')} onKeyDown={onKey}>
-            {HORIZONS.map((h) => {
-              const reopen = byHorizon[h].filter(wouldReopen).length;
-              return (
+          <div className="horizon-tabs" ref={tabsRef} role="tablist" aria-label={t('topActions')} onKeyDown={onKey}>
+            {HORIZONS.map((h) => (
                 <button
                   key={h} id={`htab-${h}`} type="button" role="tab" aria-selected={tab === h} aria-controls={`hpanel-${h}`}
                   tabIndex={tab === h ? 0 : -1} onClick={() => setTab(h)}
                 >
                   {t(h)} <span className="sub">{t(`${h}Sub`)}</span> <span className="count tnum">· {recs.length ? byHorizon[h].length : '—'}</span>
-                  {reopen > 0 && <span className="reopen-count tnum" title={t('wouldReopen')}>{reopen}</span>}
                 </button>
-              );
-            })}
+            ))}
           </div>
           <div className="horizon-col" id={`hpanel-${tab}`} role="tabpanel" aria-labelledby={`htab-${tab}`}>
             {byHorizon[tab].length === 0 && <p className="muted small">{!recs.length ? t('noData') : player ? t('noActionsFor', { who: actor(player) }) : t('noActions')}</p>}
@@ -68,13 +80,12 @@ export function RadioSatellite({ board, scenarioBoard, player, section, watch, t
               return (
                 <ActionCard key={r.rec_id} r={r} id={`rec-${r.rec_id}`} issues={cardIssues(r, board)} highlight={section === `rec-${r.rec_id}`}>
                   <div className="card-controls">
-                    {wouldReopen(r) && <span className="tag scenario-tag"><RotateCcw size={11} aria-hidden /> {t('wouldReopen')}</span>}
                     {moves.length > 0 && (
                       <span className="based-on">
                         <span className="muted">{t('basedOnN', { n: moves.length })}</span>
                         {moves.map((m) => (
-                          <button key={m.event_id} type="button" className="link-btn" onClick={() => onOpen(m.event_id)}>
-                            <CornerDownRight size={12} aria-hidden /> <span className="tnum">{m.event_date}</span> {actor(m.actor)}
+                          <button key={m.event_id} type="button" className="link-btn ref-chip" onClick={() => onOpen(m.event_id)}>
+                            <CornerDownRight size={12} aria-hidden /> <span className="tnum">{m.event_date}</span> <Actor name={m.actor} />
                           </button>
                         ))}
                       </span>

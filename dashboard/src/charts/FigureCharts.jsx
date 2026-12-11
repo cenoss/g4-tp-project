@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
-  Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar, BarChart, CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, useXAxisScale, useYAxisScale,
 } from 'recharts';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
@@ -51,10 +51,10 @@ export function C1UseTrust() {
           <YAxis {...axisProps(tk)} axisLine={false} width={36} tickFormatter={(v) => `${v}%`} domain={[0, 'auto']} />
           <Tooltip cursor={{ fill: tk.grid, opacity: 0.5 }} content={<ChartTooltip valueFormatter={(v) => fmt.pct(v, 0)} nameFormatter={(n) => t(n)} />} />
           <Bar dataKey="use" name="weeklyUse" fill={tk['series-1']} radius={[3, 3, 0, 0]} maxBarSize={22} isAnimationActive={false}>
-            <LabelList dataKey="use" position="top" fontSize={10.5} fill={tk['ink-2']} formatter={(v) => v} />
+            <LabelList dataKey="use" position="top" fontSize={11} fill={tk["ink-2"]} formatter={(v) => v} />
           </Bar>
           <Bar dataKey="trust" name="trust" fill={tk['neutral-1']} radius={[3, 3, 0, 0]} maxBarSize={22} isAnimationActive={false}>
-            <LabelList dataKey="trust" position="top" fontSize={10.5} fill={tk['ink-2']} formatter={(v) => v} />
+            <LabelList dataKey="trust" position="top" fontSize={11} fill={tk["ink-2"]} formatter={(v) => v} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
@@ -129,13 +129,29 @@ export function C3YouTube() {
           <YAxis {...axisProps(tk)} axisLine={false} width={44} tickFormatter={(v) => `${(v / 1e6).toFixed(1)}M`} />
           <Tooltip content={<ChartTooltip valueFormatter={(v) => fmt.millions(v)} />} />
           {outlets.map((o) => (
-            <Line key={o} dataKey={o} name={o} type="monotone" dot={false} stroke={tk[OUTLET_TOKEN[o]]} strokeWidth={o === 'ETtoday' ? 2.5 : 1.75} isAnimationActive={false}>
-              <LabelList dataKey={o} content={({ x, y, index }) => (index === rows.length - 1
-                ? <text x={x + 6} y={y + 4} fontSize={11} fill={tk[OUTLET_TOKEN[o]]} fontWeight={600}>{o}</text> : null)} />
-            </Line>
+            <Line key={o} dataKey={o} name={o} type="monotone" dot={false} stroke={tk[OUTLET_TOKEN[o]]} strokeWidth={o === 'ETtoday' ? 2.5 : 1.75} isAnimationActive={false} />
           ))}
+          <EndLabels last={last} keys={outlets} colorOf={(o) => tk[OUTLET_TOKEN[o]]} />
         </LineChart>
       </ResponsiveContainer>
     </ChartCard>
+  );
+}
+
+/**
+ * Direct labels at the right end of each line, pushed apart vertically so close values (ETtoday and NOWnews)
+ * do not print on top of each other. Positions come from the chart's own scales.
+ */
+function EndLabels({ last, keys, colorOf, gap = 13 }) {
+  const x = useXAxisScale();
+  const y = useYAxisScale();
+  if (!x || !y || !last) return null;
+  const x0 = x(last.period) + 6;
+  const placed = keys.filter((k) => last[k] != null).map((k) => ({ k, y: y(last[k]) + 4 })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < placed.length; i++) placed[i].y = Math.max(placed[i].y, placed[i - 1].y + gap);
+  return (
+    <g aria-hidden>
+      {placed.map(({ k, y: ty }) => <text key={k} x={x0} y={ty} fontSize={12} fill={colorOf(k)} fontWeight={600}>{k}</text>)}
+    </g>
   );
 }

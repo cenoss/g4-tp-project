@@ -1,11 +1,17 @@
 import { Fragment, useState } from 'react';
 import {
-  AlertTriangle, ArrowLeftRight, BarChart3, CircleHelp, Handshake, Inbox, Minus, ShieldCheck, Swords, Table2,
+  ArrowDown, ArrowLeftRight, BarChart3, ChevronsUp, CircleHelp, Crosshair, Eye, Handshake, Minus, Swords, Table2, XCircle, Zap,
 } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
-import { splitIds, useEvidence } from '../lib/evidence.js';
+import { cx } from '../lib/cx.js';
+import { splitIds } from '../lib/evidence.js';
+import { usePanels } from '../panels/context.js';
 import { useReview } from '../review/context.js';
+import { Button, Card, State, Tag } from './primitives.jsx';
+import { EvidencePreview, usePreview } from './Preview.jsx';
+
+export { Alert, Button, Callout, Card, Disclaimer, Disclosure, FilterChip, Header, Heading, Notice, Segmented, State, Tag, ToggleButton } from './primitives.jsx';
 
 export const fmt = {
   num: (v, d = 1) => (v == null ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })),
@@ -15,45 +21,57 @@ export const fmt = {
   millions: (v) => (v == null ? '—' : `${fmt.num(v / 1e6, 2)}M`),
 };
 
+/** A figure's value in its own unit (percent, rating or count). */
+export const figureValue = (f) => (f.unit === 'pct' ? fmt.pct(f.value, 0) : f.unit === 'rating' ? fmt.num(f.value, 1) : fmt.int(f.value));
+
 /**
- * Standard visual frame. PRD §4.5: every visual shows its source and as-of date and is bilingual.
- * The table toggle is the accessible fallback for every chart.
+ * Standard visual frame (ChartFrame). PRD §4.5: every visual shows its source and as-of date and is bilingual.
+ * The table toggle is the accessible fallback for every chart. `titleAsQuestion` shows the question as the heading
+ * when the title would repeat its section's title; `insufficient` (fewer than two periods) shows the table only.
  */
-export function ChartCard({ id, title, question, source, asOf, indicative, contextOnly, unverified, ids, legend, note, table, error, empty, height = 280, controls, className = '', children }) {
-  const { t, detail } = useI18n();
+export function ChartCard({ id, title, question, source, asOf, indicative, contextOnly, unverified, ids, legend, note, table, error, empty, insufficient, tall = false, controls, titleAsQuestion = false, className = '', children, plot = true }) {
+  const { t } = useI18n();
+  const { reload } = useDash();
   const [view, setView] = useState('chart');
+  const showTable = insufficient || view === 'table';
 
   let body;
-  if (error) body = <div className="state" role="alert">{t('fileError', { file: error })}</div>;
-  else if (empty) body = <div className="state empty-state"><Inbox size={20} aria-hidden /><span>{t('noData')}</span></div>;
-  else if (view === 'table' && table) body = <DataTable {...table} />;
-  else body = height == null ? children : (
-    <div className="chart-box" style={{ height }} role="img" aria-label={`${title}. ${question}`}>
-      {children}
-    </div>
-  );
+  if (error) body = <FileError file={error} />;
+  else if (empty) body = <State kind="empty">{t('noDataFor', { what: title })}</State>;
+  else if (showTable && table) {
+    body = (
+      <>
+        {insufficient && <State kind="insufficient" size="sm">{t('insufficientPeriods')}</State>}
+        <DataTable {...table} label={title} />
+      </>
+    );
+  } else body = plot ? <div className={cx('chart-frame', tall ? 'h-[320px]' : 'h-[280px]')} role="group" aria-label={`${title}. ${question}`}>{children}</div> : children;
 
+  const live = !error && !empty;
   return (
-    <section className={`card ${className}`} aria-labelledby={`${id}-title`} id={id}>
-      <header className="card-head">
-        <span className="id-badge">{id}</span>
-        <div className="card-head-text">
-          <h3 id={`${id}-title`}>{title}</h3>
-          <p className="q">{question}</p>
+    <Card as="section" className={cx(empty && 'self-start', className)} aria-labelledby={`${id}-title`} id={id}>
+      <header className="flex flex-wrap items-start gap-x-3 gap-y-2 mb-3">
+        <Tag variant="id" className="mt-0.5">{id}</Tag>
+        <div className="min-w-0 flex-1">
+          <h3 id={`${id}-title`} className="text-card text-ink">{titleAsQuestion ? question : title}</h3>
+          {!titleAsQuestion && <p className="desc text-meta text-muted mt-0.5">{question}</p>}
         </div>
         {controls}
-        {table && !error && !empty && (
-          <button className="icon-btn" type="button" onClick={() => setView(view === 'chart' ? 'table' : 'chart')} aria-pressed={view === 'table'}>
-            {view === 'chart' ? <Table2 size={14} aria-hidden /> : <BarChart3 size={14} aria-hidden />}
-            {view === 'chart' ? t('showTable') : t('showChart')}
-          </button>
+        {table && live && (
+          <Button
+            size="sm" aria-pressed={showTable} disabled={insufficient} title={insufficient ? t('insufficientPeriods') : undefined}
+            onClick={() => setView(view === 'chart' ? 'table' : 'chart')}
+          >
+            {showTable && !insufficient ? <BarChart3 size={14} aria-hidden /> : <Table2 size={14} aria-hidden />}
+            {showTable && !insufficient ? t('showChart') : t('showTable')}
+          </Button>
         )}
       </header>
-      {legend && view === 'chart' && !error && !empty && <div className="legend">{legend}</div>}
+      {legend && !showTable && live && <div className="legend">{legend}</div>}
       {body}
-      {note && !error && !empty && <p className="card-note">{note}</p>}
-      <CardFoot source={source} asOf={asOf} indicative={indicative} contextOnly={contextOnly} unverified={unverified} ids={ids} detailOnlyIds />
-    </section>
+      {note && live && <p className="card-note">{note}</p>}
+      <CardFoot source={source} asOf={asOf} indicative={indicative} contextOnly={contextOnly} unverified={unverified} ids={ids} />
+    </Card>
   );
 }
 
@@ -77,21 +95,27 @@ export function CardFoot({ source, asOf, indicative, contextOnly, unverified, id
     <footer className="card-foot">
       {source && <span>{t('source')}: {detail ? source : plainSource(source, t)}</span>}
       {asOf && <span>{t('asOf')}: <span className="tnum">{asOf}</span></span>}
-      {isSample && <span className="tag estimate">{t('sample')}</span>}
+      {isSample && <Tag variant="warn">{t('sample')}</Tag>}
       {unverified && <Unverified />}
-      {indicative && <span className="tag">{t('indicative')}</span>}
-      {contextOnly && <span className="tag">{t('contextOnly')}</span>}
-      <Ids ids={ids} className="foot-ids" />
+      {indicative && <Tag>{t('indicative')}</Tag>}
+      {contextOnly && <Tag>{t('contextOnly')}</Tag>}
+      <Ids ids={ids} className="ms-auto" />
     </footer>
   );
 }
 
 /** An evidence id that opens its record (event or figure) in the evidence panel. */
 export function EvidenceId({ id }) {
-  const { open } = useEvidence();
+  const { open } = usePanels();
   const { t } = useI18n();
-  // It can sit inside a link or a clickable card: the click is its own.
-  return <button type="button" className="link-btn ev-id mono" title={t('openEvidence', { id })} onClick={(e) => { e.preventDefault(); e.stopPropagation(); open(id); }}>{id}</button>;
+  const preview = usePreview(<EvidencePreview id={id} />, t('previewLabel'));
+  // It can sit inside a link or a clickable card: the click is its own. Hovering (or i) previews the record.
+  return (
+    <>
+      <button type="button" className="evidence-id" aria-label={t('openEvidence', { id })} {...preview.props({ onClick: (e) => { e.preventDefault(); e.stopPropagation(); open('evidence', id); } })}>{id}</button>
+      {preview.card}
+    </>
+  );
 }
 
 /** Text with every evidence id in it made clickable. */
@@ -108,24 +132,25 @@ export function Ids({ ids, max = 6, className = '' }) {
   if (!(detail || review.available) || !ids?.length) return null;
   const shown = all ? ids : ids.slice(0, max);
   return (
-    <span className={`ids mono ${className}`}>
-      {t('evidenceIds')}: {shown.map((id, i) => <Fragment key={id}>{i > 0 && ' · '}<EvidenceId id={id} /></Fragment>)}
-      {ids.length > shown.length && <> <button type="button" className="link-btn ev-id mono" onClick={() => setAll(true)}>+{ids.length - shown.length}</button></>}
+    <span className={cx('ids', className)}>
+      {t('evidenceIds')}: {shown.map((id, i) => <Fragment key={id}>{i > 0 && <span className="text-muted"> · </span>}<EvidenceId id={id} /></Fragment>)}
+      {ids.length > shown.length && <> <button type="button" className="evidence-id" onClick={() => setAll(true)}>+{ids.length - shown.length}</button></>}
     </span>
   );
 }
 
-export function DataTable({ columns, rows, maxHeight }) {
+/** 3.17 DataTable: a focusable, labelled region so keyboard users can scroll it. */
+export function DataTable({ columns, rows, label, zebra = false }) {
   return (
-    <div className="table-wrap" tabIndex={0} style={maxHeight ? { maxHeight } : undefined}>
-      <table className="data">
+    <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
+      <table className={cx('data', zebra && 'zebra')}>
         <thead>
           <tr>{columns.map((c) => <th key={c.key} className={c.num ? 'num' : ''} scope="col">{c.label}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={i}>
-              {columns.map((c) => <td key={c.key} className={`${c.num ? 'num' : ''} ${c.wrap ? 'wrap' : ''}`}>{c.format ? c.format(r[c.key], r) : (r[c.key] ?? '—')}</td>)}
+              {columns.map((c) => <td key={c.key} className={cx(c.num && 'num', c.wrap && 'wrap')}>{c.format ? c.format(r[c.key], r) : (r[c.key] ?? '—')}</td>)}
             </tr>
           ))}
         </tbody>
@@ -169,8 +194,8 @@ export function VerdictBadge({ verdict, size = 'md' }) {
   const v = verdict ?? 'none';
   const Icon = VERDICT_ICON[v] ?? CircleHelp;
   return (
-    <span className={`verdict-badge ${v} ${size}`}>
-      <Icon size={size === 'sm' ? 11 : 13} aria-hidden />
+    <span className={cx('verdict-badge', v, size === 'sm' && 'sm', size === 'lg' && 'lg')}>
+      <Icon size={size === 'sm' ? 12 : size === 'lg' ? 14 : 13} aria-hidden />
       {t(`v_${v}`)}
     </span>
   );
@@ -178,68 +203,80 @@ export function VerdictBadge({ verdict, size = 'md' }) {
 
 const LEVEL = { low: 1, moderate: 2, high: 3 };
 
-/** A High / Moderate / Low rating with a three-step meter; Insufficient evidence is dashed and empty. */
-export function Rating({ value, label }) {
+/**
+ * 3.16 Meter: a High / Moderate / Low rating with a three-step track; Insufficient evidence is dashed and empty.
+ * `tone` is partner | rival | neutral and says what the ink means; `inline` is the label-less 16 px variant.
+ */
+export function Rating({ value, label, tone = 'neutral', inline = false, showLabel = false }) {
   const { t } = useI18n();
   const n = LEVEL[value] ?? 0;
   const insufficient = value === 'insufficient_evidence';
+  const text = t(`r_${value ?? 'null'}`);
   return (
-    <span className={`rating ${insufficient ? 'insufficient' : ''}`}>
-      {label && <span className="rating-label">{label}</span>}
-      <span className="rating-bars" aria-hidden>{[1, 2, 3].map((i) => <i key={i} className={i <= n ? 'on' : ''} />)}</span>
-      <span className="rating-value">{t(`r_${value ?? 'null'}`)}</span>
+    <span className={cx('meter', `tone-${tone}`, insufficient && 'insufficient', inline && 'inline')} title={label ? `${label}: ${text}` : undefined}>
+      {label && (!inline || showLabel) && <span className={inline ? 'text-label text-muted' : 'meter-label'}>{label}</span>}
+      <span className="meter-bars" aria-hidden>{[1, 2, 3].map((i) => <i key={i} className={i <= n ? 'on' : ''} />)}</span>
+      <span className={inline ? 'sr-only' : 'meter-value'}>{inline && label ? `${label}: ` : ''}{text}</span>
     </span>
   );
 }
 
 export function MonitorTag({ value }) {
   const { t } = useI18n();
-  return <span className={`monitor-tag ${value ?? 'null'}`}>{t(`m_${value ?? 'null'}`)}</span>;
+  if (value == null) return <Tag variant="draft">{t('m_null')}</Tag>;
+  return <Tag className={value === 'priority' ? 'monitor-tag priority' : undefined}>{t(`m_${value}`)}</Tag>;
 }
 
-export function SignalTag({ value }) {
+/** 3.8 SignalLabel: a dot in the signal colour and a label, no box. */
+export function SignalLabel({ value }) {
   const { t } = useI18n();
-  return <span className={`signal-tag ${value}`}><span className="dot" aria-hidden />{t(`s_${value}`)}</span>;
+  return <span className={cx('signal-label', `sig-${value}`)}><span className="sig-dot" aria-hidden />{t(`s_${value}`)}</span>;
 }
+export const SignalTag = SignalLabel;
+
+const RESPONSE_ICON = { respond_fast: Zap, respond_selectively: Crosshair, cooperate_adapt: Handshake, monitor: Eye };
 
 /** A §5.3 response. `suggested` (dashed) marks one the rules propose but no weekly brief has chosen yet. */
 export function ResponseChip({ value, suggested = false }) {
   const { t } = useI18n();
-  return <span className={`response-chip ${value} ${suggested ? 'suggested' : ''}`} title={t(`respm_${value}`)}>{t(`resp_${value}`)}</span>;
+  const Icon = RESPONSE_ICON[value];
+  return (
+    <span className={cx('response-chip', value, suggested && 'suggested')} title={suggested ? t('suggestedNotAssessed') : t(`respm_${value}`)}>
+      {Icon && <Icon size={12} aria-hidden />}{t(`resp_${value}`)}
+    </span>
+  );
 }
 
 export function PriorityChip({ value }) {
   const { t } = useI18n();
-  return <span className={`priority-chip ${value}`}>{t(`p_${value}`)}</span>;
-}
-
-export function Alert({ children }) {
-  return (
-    <p className="alert-inline" role="alert"><AlertTriangle size={13} aria-hidden style={{ flex: 'none', marginTop: 2 }} />{children}</p>
-  );
-}
-
-export function Disclaimer({ children }) {
-  return (
-    <p className="disclaimer"><ShieldCheck size={14} aria-hidden style={{ flex: 'none', marginTop: 2 }} />{children}</p>
-  );
+  if (value === 'do_first') return <Tag variant="strong"><ChevronsUp size={12} aria-hidden />{t('p_do_first')}</Tag>;
+  if (value === 'strategic_bet') return <Tag variant="strong">{t('p_strategic_bet')}</Tag>;
+  if (value === 'deprioritise') return <Tag className="text-muted"><ArrowDown size={12} aria-hidden />{t('p_deprioritise')}</Tag>;
+  return <Tag>{t(`p_${value}`)}</Tag>;
 }
 
 /** Shown wherever a record has no checked_by: nobody has checked it against its source yet. */
 export function Unverified() {
   const { t } = useI18n();
-  return <span className="tag estimate">{t('unverified')}</span>;
+  return <Tag variant="warn">{t('unverified')}</Tag>;
 }
 
 /** Marks one item that people have not reviewed yet (H3 for ratings, H4 for cards, briefs and the headline). Approved items carry no tag. */
 export function DraftTag({ status, block = false }) {
   const { t } = useI18n();
   if (status !== 'draft') return null;
-  const tag = <span className="tag draft">{t('draftTag')}</span>;
-  return block ? <div className="draft-line">{tag}</div> : tag; // `block`: on a line of its own, not stretched like a paragraph
+  const tag = <Tag variant="draft">{t('draftTag')}</Tag>;
+  return block ? <div>{tag}</div> : tag; // `block`: on a line of its own, not stretched like a paragraph
+}
+
+export function RejectedTag({ record }) {
+  const { t } = useI18n();
+  return <Tag variant="danger"><XCircle size={12} aria-hidden />{t('rejectedShort')}{record.rejected_reason ? `: ${record.rejected_reason}` : ''}</Tag>;
 }
 
 export function FileError({ file }) {
-  const { t } = useI18n();
-  return <div className="state" role="alert">{t('fileError', { file })}</div>;
+  const { t, lang } = useI18n();
+  const { reload, attemptedAt } = useDash();
+  const time = attemptedAt ? new Date(attemptedAt).toLocaleTimeString(lang === 'zh' ? 'zh-TW' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : null;
+  return <State kind="error" action={reload && <Button size="sm" onClick={reload}>{t('retry')}</Button>}>{t('fileError', { file })}{time ? ` ${t('lastTried', { time })}` : ''}</State>;
 }

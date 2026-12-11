@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 
 // An evidence id is a verified record: an event (EV-20261124-001) or a figure (FIG-0073).
-// Clicking one anywhere opens that record in the evidence panel (components/EvidenceDialog.jsx).
+// Clicking one anywhere opens that record in the evidence panel (panels/PanelHost.jsx).
 export const EvidenceContext = createContext({ open: () => {} });
 export const useEvidence = () => useContext(EvidenceContext);
 

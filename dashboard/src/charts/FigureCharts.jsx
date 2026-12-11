@@ -6,6 +6,7 @@ import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { ChartCard, ChartTooltip, LegendItem, fmt } from '../components/ui.jsx';
 import { MARGIN, OUTLET_TOKEN, axisProps, gridProps } from './common.js';
+import { PlatformLogo, hasLogo } from '../components/PlatformLogo.jsx';
 
 const per = (s) => String(s);
 const anyUnverified = (rows) => rows.some((f) => !f.checked_by);
@@ -30,7 +31,7 @@ export function C1UseTrust() {
       id="C1" title={t('C1')} question={t('C1q')} source="figures.csv · Reuters Institute DNR" asOf={y} indicative unverified={anyUnverified(use)}
       error={errors.figures && 'figures.csv'} empty={!rows.length}
       controls={years.length > 1 && (
-        <label className="filter"><span className="filter-label">{t('year')}</span>
+        <label className="flex items-center gap-2 text-meta text-muted">{t('year')}
           <select className="select" value={y} onChange={(e) => setYear(e.target.value)}>{years.map((v) => <option key={v}>{v}</option>)}</select>
         </label>
       )}
@@ -42,11 +43,14 @@ export function C1UseTrust() {
       ], rows }}
     >
       <ResponsiveContainer>
-        <BarChart data={rows} margin={{ ...MARGIN, top: 18 }} barGap={2}>
+        <BarChart data={rows} margin={{ ...MARGIN, top: 18, bottom: 22 }} barGap={2}>
           <CartesianGrid {...gridProps(tk)} />
           <XAxis dataKey="brand" {...axisProps(tk)} interval={0}
             tick={({ x, y: ty, payload }) => (
-              <text x={x} y={ty + 12} textAnchor="middle" fontSize={11} fill={payload.value === 'ETtoday' ? tk.ink : tk.muted} fontWeight={payload.value === 'ETtoday' ? 600 : 400}>{payload.value}</text>
+              <g>
+                {hasLogo(payload.value) && <PlatformLogo name={payload.value} x={x - 8} y={ty + 6} size={16} />}
+                <text x={x} y={ty + 30} textAnchor="middle" fontSize={11} fill={payload.value === 'ETtoday' ? tk.ink : tk.muted} fontWeight={payload.value === 'ETtoday' ? 600 : 400}>{payload.value}</text>
+              </g>
             )} />
           <YAxis {...axisProps(tk)} axisLine={false} width={36} tickFormatter={(v) => `${v}%`} domain={[0, 'auto']} />
           <Tooltip cursor={{ fill: tk.grid, opacity: 0.5 }} content={<ChartTooltip valueFormatter={(v) => fmt.pct(v, 0)} nameFormatter={(n) => t(n)} />} />
@@ -89,7 +93,7 @@ export function C2TrafficMix() {
           <Tooltip cursor={{ fill: tk.grid, opacity: 0.5 }} content={<ChartTooltip valueFormatter={(v) => fmt.pct(v)} nameFormatter={(n) => t(`ch_${n}`)} />} />
           {CHANNELS.map(([c, tok], i) => (
             <Bar key={c} dataKey={c} name={c} stackId="mix" fill={tk[tok]} isAnimationActive={false} radius={i === 0 ? [4, 0, 0, 4] : i === CHANNELS.length - 1 ? [0, 4, 4, 0] : 0} stroke={tk.surface} strokeWidth={1}>
-              <LabelList dataKey={c} position="center" fontSize={11} fill={c === 'app' ? tk.surface : '#ffffff'} formatter={(v) => (v >= 7 ? `${fmt.num(v)}%` : '')} />
+              <LabelList dataKey={c} position="center" fontSize={11} fill={tk['on-ink']} formatter={(v) => (v >= 7 ? `${fmt.num(v)}%` : '')} />
             </Bar>
           ))}
         </BarChart>
@@ -118,12 +122,12 @@ export function C3YouTube() {
   return (
     <ChartCard
       id="C3" title={t('C3')} question={t('C3q')} source="figures.csv · YouTube Data API v3" asOf={last?.period} unverified={anyUnverified(subs)}
-      error={errors.figures && 'figures.csv'} empty={!rows.length}
+      error={errors.figures && 'figures.csv'} empty={!rows.length} insufficient={rows.length === 1}
       legend={outlets.map((o) => <LegendItem key={o} color={tk[OUTLET_TOKEN[o]]} kind="line">{o}</LegendItem>)}
       table={{ columns: [{ key: 'period', label: t('date') }, ...outlets.map((o) => ({ key: o, label: o, num: true, format: (v) => fmt.int(v) }))], rows: [...rows].reverse() }}
     >
       <ResponsiveContainer>
-        <LineChart data={rows} margin={{ ...MARGIN, right: 64 }}>
+        <LineChart data={rows} margin={{ ...MARGIN, right: 96 }}>
           <CartesianGrid {...gridProps(tk)} />
           <XAxis dataKey="period" {...axisProps(tk)} minTickGap={40} />
           <YAxis {...axisProps(tk)} axisLine={false} width={44} tickFormatter={(v) => `${(v / 1e6).toFixed(1)}M`} />
@@ -151,7 +155,12 @@ function EndLabels({ last, keys, colorOf, gap = 13 }) {
   for (let i = 1; i < placed.length; i++) placed[i].y = Math.max(placed[i].y, placed[i - 1].y + gap);
   return (
     <g aria-hidden>
-      {placed.map(({ k, y: ty }) => <text key={k} x={x0} y={ty} fontSize={12} fill={colorOf(k)} fontWeight={600}>{k}</text>)}
+      {placed.map(({ k, y: ty }) => (
+        <g key={k}>
+          {hasLogo(k) && <PlatformLogo name={k} x={x0} y={ty - 11} size={14} />}
+          <text x={hasLogo(k) ? x0 + 18 : x0} y={ty} fontSize={12} fill={colorOf(k)} fontWeight={600}>{k}</text>
+        </g>
+      ))}
     </g>
   );
 }

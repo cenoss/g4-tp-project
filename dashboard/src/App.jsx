@@ -1,14 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Anchor, BarChart3, CalendarRange, Film, Inbox, Languages, Lighthouse, Moon, PanelLeftClose, PanelLeftOpen, Play, Sun, Info } from 'lucide-react';
+import { Anchor, BarChart3, CalendarRange, Film, Inbox, Keyboard, Languages, Lighthouse, Menu, Moon, PanelLeftClose, PanelLeftOpen, Play, Search, Sun, X } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { SAMPLE_MODE, useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
 import { DashContext } from './lib/dash.js';
+import { buildHash, navigate, useRoute } from './lib/route.js';
+import { useActiveSection } from './lib/spy.js';
 import Harbor from './views/Harbor.jsx';
-import Analytics from './views/Analytics.jsx';
+import Analytics, { ANALYTICS_SECTIONS } from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
 import VideoOverview from './views/VideoOverview.jsx';
-import { EvidenceProvider } from './components/EvidenceDialog.jsx';
+import { TrackingProvider } from './lib/tracking.jsx';
+import { WatchProvider } from './lib/watchContext.jsx';
+import { PanelProvider } from './panels/PanelProvider.jsx';
+import { PanelHost } from './panels/PanelHost.jsx';
+import { ToastProvider } from './components/Toast.jsx';
+import { CommandPalette } from './components/CommandPalette.jsx';
+import { ShortcutSheet, useGlobalKeys, useSingleKey } from './components/Shortcuts.jsx';
+import { Button, Notice, Segmented, State } from './components/ui.jsx';
 import { hideRejected } from './lib/visibility.js';
 import { useReview } from './review/context.js';
 import { InboxPage, ReviewBar, ReviewGate, RunsPage } from './review/slots.jsx';
@@ -19,21 +28,14 @@ const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, video:
 // Old links keep working: #/brief was the executive brief before it became Harbor.
 const ALIASES = { brief: 'harbor' };
 
-// Hash routing keeps views deep-linkable on any static host. Format: #/view or #/view/section.
-function useHashRoute() {
-  const parse = () => {
-    const [, raw = 'harbor', section] = window.location.hash.split('/');
-    const view = ALIASES[raw] ?? raw;
-    return { view: ROUTES[view] ? view : 'harbor', section };
-  };
-  const [route, setRoute] = useState(parse);
-  useEffect(() => {
-    const onHash = () => setRoute(parse());
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-  return route;
-}
+const NAV = [
+  { group: 'navGroupWatch', items: [
+    { view: 'harbor', icon: Anchor, label: 'navHarbor', sub: 'harborSub' },
+    { view: 'watch', icon: CalendarRange, label: 'navWatch', sub: 'navWatchSub' },
+  ] },
+  { group: 'navGroupAnalysis', items: [{ view: 'analytics', icon: BarChart3, label: 'navAnalytics', sub: 'analyticsShort', children: true }] },
+  { group: 'navGroupMedia', items: [{ view: 'video', icon: Film, label: 'navVideo' }] },
+];
 
 // The side menu can be hidden for more room; the choice is kept in this browser.
 const SIDEBAR_KEY = 'psd.sidebar';
@@ -47,140 +49,226 @@ function useSidebar() {
   return [open, setOpen];
 }
 
-function Shell({ route }) {
-  const { t, lang, setLang, detail, setDetail } = useI18n();
+function Brand() {
+  const { t } = useI18n();
+  return (
+    <div className="brand">
+      <div className="brand-mark" aria-hidden><Lighthouse size={26} strokeWidth={1.75} /></div>
+      <div className="brand-name">{t('appName')}</div>
+    </div>
+  );
+}
+
+/** The menu entries, shared by the sidebar and the small-screen sheet. */
+function NavLinks({ route, onGo }) {
+  const { t } = useI18n();
+  const review = useReview();
+  const active = useActiveSection();
+  return (
+    <nav className="nav" aria-label={t('menu')}>
+      {NAV.map((g) => (
+        <div key={g.group} className="flex flex-col gap-0.5">
+          <span className="nav-label">{t(g.group)}</span>
+          {g.items.map((it) => (
+            <div key={it.view} className="contents">
+              <a href={buildHash(it.view)} onClick={onGo} aria-current={route.view === it.view && !(it.children && route.section) ? 'page' : undefined}>
+                <it.icon size={17} aria-hidden />
+                <span className="nav-text"><span>{t(it.label)}</span>{it.sub && <span className="nav-sub">{t(it.sub)}</span>}</span>
+              </a>
+              {it.children && (
+                <div className="sub flex flex-col gap-0.5">
+                  {ANALYTICS_SECTIONS.map(([id, key]) => (
+                    <a key={id} href={buildHash('analytics', id)} onClick={onGo} aria-current={route.view === 'analytics' && (active === id || route.section === id) ? 'location' : undefined}>{t(key)}</a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+      {review.available && (
+        <div className="flex flex-col gap-0.5">
+          <span className="nav-label">{t('reviewMode')}</span>
+          <a href="#/runs" onClick={onGo} aria-current={route.view === 'runs' ? 'page' : undefined}><Play size={17} aria-hidden /><span className="nav-text">{t('navRuns')}</span></a>
+          <a href="#/inbox" onClick={onGo} aria-current={route.view === 'inbox' ? 'page' : undefined}><Inbox size={17} aria-hidden /><span className="nav-text">{t('navInbox')}</span></a>
+        </div>
+      )}
+    </nav>
+  );
+}
+
+function Display({ theme, setTheme }) {
+  const { t, lang, setLang } = useI18n();
+  return (
+    <>
+      <Segmented
+        label={t('language')} icon={Languages} value={lang} onChange={setLang}
+        options={[{ value: 'zh', label: '中', ariaLabel: '中文' }, { value: 'en', label: 'EN', ariaLabel: 'English' }]}
+      />
+      <Segmented
+        label={t('theme')} value={theme} onChange={setTheme}
+        options={[
+          { value: 'light', icon: <Sun size={15} aria-hidden />, ariaLabel: t('light'), title: t('light') },
+          { value: 'dark', icon: <Moon size={15} aria-hidden />, ariaLabel: t('dark'), title: t('dark') },
+        ]}
+      />
+    </>
+  );
+}
+
+/** Below 1280 px the menu is a sheet from the left (a modal dialog: focus trap, Esc, backdrop). Language and theme live here under 640 px. */
+function NavSheet({ open, setOpen, route, theme, setTheme }) {
+  const { t } = useI18n();
+  const ref = useRef(null);
+  useEffect(() => {
+    const dlg = ref.current;
+    if (open && !dlg.open) dlg.showModal();
+    if (!open && dlg.open) dlg.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} className="drawer drawer-left no-print" aria-label={t('menu')} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === ref.current) setOpen(false); }}>
+      <div className="flex flex-col gap-2 p-3 min-h-full">
+        <div className="flex items-center justify-between"><Brand /><Button variant="ghost" iconOnly onClick={() => setOpen(false)} aria-label={t('closeDrawer')}><X size={16} aria-hidden /></Button></div>
+        <NavLinks route={route} onGo={() => setOpen(false)} />
+        <div className="sm:hidden mt-4 flex flex-col gap-2 px-1">
+          <span className="nav-label !px-0">{t('display')}</span>
+          <div className="flex flex-wrap gap-2"><Display theme={theme} setTheme={setTheme} /></div>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+function Shell() {
+  const { t, lang, detail, setDetail } = useI18n();
+  const route = useRoute();
   const [sidebarOpen, setSidebarOpen] = useSidebar();
+  const [sheet, setSheet] = useState(false);
+  const [palette, setPalette] = useState(false);
+  const [keys, setKeys] = useState(false);
+  const [singleKey, setSingleKey] = useSingleKey();
+  // Printing shows every disclosure open (the CSS does the same where the browser supports ::details-content), then restores them.
+  useEffect(() => {
+    const opened = [];
+    const before = () => document.querySelectorAll('details:not([open])').forEach((d) => { d.open = true; opened.push(d); });
+    const after = () => { opened.splice(0).forEach((d) => { d.open = false; }); };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after); };
+  }, []);
+  useGlobalKeys({ openSearch: () => setPalette(true), openSheet: () => setKeys(true), singleKey, toggleDetail: () => setDetail(!detail) });
   // Theme effect is declared before token reading so tokens resolve against the new theme.
   const [theme, setTheme] = useTheme();
   const tokens = useChartTokens(theme);
-  const { status, manifest, data: allData, errors, reload } = useDashboardData();
+  const { status, manifest, data: allData, errors, reload, attemptedAt } = useDashboardData();
   // Summary mode hides rejected items; Detail mode shows them with the reviewer's reason.
   const data = useMemo(() => (detail ? allData : hideRejected(allData)), [allData, detail]);
-  const View = ROUTES[route.view];
+
+  const view = ROUTES[ALIASES[route.view] ?? route.view] ? (ALIASES[route.view] ?? route.view) : 'harbor';
+  const View = ROUTES[view];
 
   // The sample is a fictional data set, reached only at ?data=sample; real data is the default.
   const isSample = SAMPLE_MODE || manifest?.sample === true;
-  const ctx = useMemo(() => ({ data, errors, manifest, tokens, theme, isSample }), [data, errors, manifest, tokens, theme, isSample]);
+  const ctx = useMemo(() => ({ data, allData, errors, manifest, tokens, theme, isSample, reload, status, attemptedAt }), [data, allData, errors, manifest, tokens, theme, isSample, reload, status, attemptedAt]);
 
-  // Scroll to the linked section, or to the top on a new page. A move drawer (#/harbor/move-…) is an
-  // overlay: opening or closing it leaves the page where it was.
-  const lastSection = useRef(route.section);
+  // A new page starts at the top (or at its linked section); filters, panels and other query changes leave the scroll alone.
+  const first = useRef(true);
   useEffect(() => {
-    const overlay = (s) => s?.startsWith('move-');
-    const wasOverlay = overlay(lastSection.current);
-    lastSection.current = route.section;
-    if (status !== 'ready' || overlay(route.section)) return;
-    if (route.section) document.getElementById(route.section)?.scrollIntoView({ block: 'start' });
-    else if (!wasOverlay) window.scrollTo(0, 0);
-  }, [status, route.view, route.section]);
+    if (status !== 'ready') return;
+    const target = route.section ? document.getElementById(route.section) : null;
+    if (target) target.scrollIntoView({ block: 'start' });
+    else window.scrollTo(0, 0);
+    // After a page change focus goes to the page title so keyboard and screen-reader users start there.
+    if (!first.current) {
+      const h1 = document.querySelector('main h1');
+      if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+    }
+    first.current = false;
+  }, [status, view, route.section]);
 
+  // The tab title follows the page.
+  useEffect(() => {
+    const label = { harbor: 'navHarbor', watch: 'navWatch', analytics: 'navAnalytics', video: 'navVideo' }[view];
+    document.title = label ? `${t(label)} · ${t('appName')}` : t('appName');
+  }, [view, lang, t]);
+
+  // An old #/brief link is rewritten to #/harbor.
+  useEffect(() => { if (ALIASES[route.view]) navigate(buildHash(ALIASES[route.view], route.section, route.query), { replace: true }); }, [route.view]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toMain = (e) => { e.preventDefault(); const m = document.getElementById('main'); if (m) { m.tabIndex = -1; m.focus(); m.scrollIntoView(); } };
 
   return (
     <DashContext.Provider value={ctx}>
       <ReviewGate reload={reload}>
-      <EvidenceProvider>
-      <div className="shell" data-mode={detail ? 'detail' : 'summary'} data-sidebar={sidebarOpen ? 'shown' : 'hidden'}>
-        <aside className="sidebar" id="sidebar" aria-label="Primary" inert={!sidebarOpen}>
-          <div className="brand">
-            <div className="brand-mark" aria-hidden><Lighthouse size={30} strokeWidth={1.75} /></div>
-            <div className="brand-name">{t('appName')}</div>
-          </div>
-          <nav className="nav">
-            <span className="nav-label">{t('navGroupWatch')}</span>
-            <a href="#/harbor" aria-current={route.view === 'harbor' ? 'page' : undefined}>
-              <Anchor size={17} aria-hidden /> {t('navHarbor')}
-            </a>
-            <a href="#/watch" aria-current={route.view === 'watch' ? 'page' : undefined}>
-              <CalendarRange size={17} aria-hidden /> {t('navWatch')}
-            </a>
-            <span className="nav-label">{t('navGroupAnalysis')}</span>
-            <a href="#/analytics" aria-current={route.view === 'analytics' && !route.section ? 'page' : undefined}>
-              <BarChart3 size={17} aria-hidden /> {t('navAnalytics')}
-            </a>
-            <RunsLink route={route} />
-            <div className="sub">
-              {[['verdicts', 'secVerdicts'], ['rivals', 'secRivals'], ['timeline', 'secTimeline'], ['alliances', 'secAlliances'], ['figures', 'secFigures']].map(([id, key]) => (
-                <a key={id} href={`#/analytics/${id}`} aria-current={route.view === 'analytics' && route.section === id ? 'page' : undefined}>{t(key)}</a>
-              ))}
-            </div>
-            <span className="nav-label">{t('navGroupMedia')}</span>
-            <a href="#/video" aria-current={route.view === 'video' ? 'page' : undefined}>
-              <Film size={17} aria-hidden /> {t('navVideo')}
-            </a>
-          </nav>
-          <div className="sidebar-foot">
-            {manifest && (
-              <>
-                <span className="foot-chip"><span className="sr-only">{t('version')}: </span><span className="mono">{manifest.version}</span></span>
-                <span className="foot-run">{t('runDate')} <strong>{manifest.run_date}</strong></span>
-              </>
-            )}
-          </div>
-        </aside>
+        <ToastProvider>
+          <TrackingProvider>
+            <WatchProvider>
+              <PanelProvider>
+                <a href="#main" className="btn btn-primary btn-md skip-link" onClick={toMain}>{t('skipToContent')}</a>
+                <div className="shell" data-mode={detail ? 'detail' : 'summary'} data-sidebar={sidebarOpen ? 'shown' : 'hidden'}>
+                  <aside className="sidebar no-print" id="sidebar" aria-label={t('menu')} inert={!sidebarOpen}>
+                    <Brand />
+                    <NavLinks route={route} />
+                    <div className="sidebar-foot">
+                      {manifest && (
+                        <>
+                          <span className="tag tag-id"><span className="sr-only">{t('version')}: </span>{manifest.version}</span>
+                          <span>{t('runDate')} <strong className="text-ink tnum">{manifest.run_date}</strong></span>
+                        </>
+                      )}
+                    </div>
+                  </aside>
 
-        <div className="main">
-          <div className="toolbar">
-            <button
-              type="button" className="icon-btn sidebar-toggle" aria-controls="sidebar" aria-expanded={sidebarOpen}
-              onClick={() => setSidebarOpen(!sidebarOpen)} title={t(sidebarOpen ? 'hideMenu' : 'showMenu')}
-            >
-              {sidebarOpen ? <PanelLeftClose size={16} aria-hidden /> : <PanelLeftOpen size={16} aria-hidden />}
-              <span className="sr-only">{t(sidebarOpen ? 'hideMenu' : 'showMenu')}</span>
-            </button>
-            <ReviewBar />
-            <div className="segmented" role="group" aria-label={t('modeLabel')}>
-              <button type="button" aria-pressed={!detail} onClick={() => setDetail(false)}>{t('modeSummary')}</button>
-              <button type="button" aria-pressed={detail} onClick={() => setDetail(true)}>{t('modeDetail')}</button>
-            </div>
-            <div className="segmented" role="group" aria-label={t('language')}>
-              <Languages size={14} aria-hidden style={{ margin: '0 4px 0 6px', alignSelf: 'center', color: 'var(--muted)' }} />
-              <button type="button" aria-pressed={lang === 'zh'} onClick={() => setLang('zh')}>中</button>
-              <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
-            </div>
-            <div className="segmented" role="group" aria-label={t('theme')}>
-              <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')} aria-label={t('light')}><Sun size={15} aria-hidden /></button>
-              <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')} aria-label={t('dark')}><Moon size={15} aria-hidden /></button>
-            </div>
-          </div>
+                  <div className="min-w-0">
+                    <header className="topbar no-print">
+                      <Button
+                        variant="ghost" iconOnly className="hidden xl:inline-flex" aria-controls="sidebar" aria-expanded={sidebarOpen}
+                        onClick={() => setSidebarOpen(!sidebarOpen)} title={t(sidebarOpen ? 'hideMenu' : 'showMenu')} aria-label={t(sidebarOpen ? 'hideMenu' : 'showMenu')}
+                      >
+                        {sidebarOpen ? <PanelLeftClose size={16} aria-hidden /> : <PanelLeftOpen size={16} aria-hidden />}
+                      </Button>
+                      <Button variant="ghost" iconOnly className="xl:hidden" onClick={() => setSheet(true)} aria-label={t('menu')} title={t('menu')}><Menu size={16} aria-hidden /></Button>
+                      <nav className="topnav" aria-label={t('menu')}>
+                        {NAV.flatMap((g) => g.items).map((it) => (
+                          <a key={it.view} href={buildHash(it.view)} aria-current={view === it.view ? 'page' : undefined}>{t(it.label)}</a>
+                        ))}
+                      </nav>
+                      <span className="flex-1" />
+                      <ReviewBar />
+                      <Button variant="secondary" onClick={() => setPalette(true)} aria-label={t('search')} title={`${t('search')} (Ctrl K)`} className="max-sm:w-9 max-sm:px-0">
+                        <Search size={15} aria-hidden /><span className="max-sm:sr-only">{t('search')}</span><kbd className="kbd max-lg:hidden" aria-hidden>/</kbd>
+                      </Button>
+                      <Button variant="ghost" iconOnly className="max-sm:hidden" onClick={() => setKeys(true)} aria-label={t('shortcuts')} title={`${t('shortcuts')} (?)`}><Keyboard size={16} aria-hidden /></Button>
+                      <Segmented
+                        label={t('modeLabel')} value={detail ? 'detail' : 'summary'} onChange={(v) => setDetail(v === 'detail')}
+                        options={[{ value: 'summary', label: t('modeSummary') }, { value: 'detail', label: t('modeDetail') }]}
+                      />
+                      <div className="hidden sm:flex items-center gap-2"><Display theme={theme} setTheme={setTheme} /></div>
+                    </header>
 
-          <main className="content" id="main">
-            {isSample && status === 'ready' && (
-              <div className="sample-banner" role="note">
-                <Info size={16} aria-hidden />
-                <span>{t('sampleBanner')}</span>
-              </div>
-            )}
-            {status === 'loading' ? <div className="state">{t('loading')}</div> : <View section={route.section} />}
-          </main>
-        </div>
-      </div>
-      </EvidenceProvider>
+                    <main className="content" id="main" tabIndex={-1}>
+                      {isSample && status === 'ready' && <Notice>{t('sampleBanner')}</Notice>}
+                      {status === 'loading' ? <State kind="loading">{t('loading')}</State> : <View />}
+                    </main>
+                  </div>
+                </div>
+                <NavSheet open={sheet} setOpen={setSheet} route={{ ...route, view }} theme={theme} setTheme={setTheme} />
+                <PanelHost />
+                <CommandPalette open={palette} setOpen={setPalette} />
+                <ShortcutSheet open={keys} setOpen={setKeys} singleKey={singleKey} setSingleKey={setSingleKey} />
+              </PanelProvider>
+            </WatchProvider>
+          </TrackingProvider>
+        </ToastProvider>
       </ReviewGate>
     </DashContext.Provider>
   );
 }
 
-function RunsLink({ route }) {
-  const { t } = useI18n();
-  const review = useReview();
-  if (!review.available) return null;
-  return (
-    <>
-      <a href="#/runs" aria-current={route.view === 'runs' ? 'page' : undefined}>
-        <Play size={17} aria-hidden /> {t('navRuns')}
-      </a>
-      <a href="#/inbox" aria-current={route.view === 'inbox' ? 'page' : undefined}>
-        <Inbox size={17} aria-hidden /> {t('navInbox')}
-      </a>
-    </>
-  );
-}
-
 export default function App() {
-  const route = useHashRoute();
   return (
     <I18nProvider>
-      <Shell route={route} />
+      <Shell />
     </I18nProvider>
   );
 }

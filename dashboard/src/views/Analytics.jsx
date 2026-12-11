@@ -1,54 +1,66 @@
+import { useEffect } from 'react';
 import { useI18n } from '../lib/i18n.jsx';
+import { setActiveSection, useActiveSection } from '../lib/spy.js';
 import { V1VerdictGrid, V2CompetitorMatrix, V3Timeline, V4AllianceMap } from '../charts/FrameworkViews.jsx';
 import { C1UseTrust, C2TrafficMix, C3YouTube } from '../charts/FigureCharts.jsx';
-import { HowVerdict } from './Harbor.jsx';
-import { Disclaimer } from '../components/ui.jsx';
+import { HowVerdict } from './harbor/Transponder.jsx';
+import { Disclaimer, Header } from '../components/ui.jsx';
+
+export const ANALYTICS_SECTIONS = [['verdicts', 'secVerdicts'], ['rivals', 'secRivals'], ['timeline', 'secTimeline'], ['alliances', 'secAlliances'], ['figures', 'secFigures']];
 
 /**
- * PRD §4.5: four framework views and three charts, in the order the frameworks are used (§4.3):
- * evaluate rivals, position, act. Sections: #/analytics/verdicts | rivals | timeline | alliances | figures,
- * and each visual is also addressable by its ID (#/analytics/V1 … C3).
+ * Warehouse, PRD §4.5: four framework views and three charts, in the order the frameworks are used (§4.3): evaluate rivals,
+ * position, act. Sections: #/analytics/verdicts | rivals | timeline | alliances | figures, and each visual is also
+ * addressable by its ID (#/analytics/V1 … C3). The section in view marks its tab and its menu entry.
  */
 export default function Analytics() {
   const { t } = useI18n();
+  const active = useActiveSection();
+
+  useEffect(() => {
+    const els = ANALYTICS_SECTIONS.map(([id]) => document.getElementById(id)).filter(Boolean);
+    const ratios = new Map();
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries) ratios.set(en.target.id, en.isIntersecting ? en.intersectionRatio : 0);
+      const best = [...ratios.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (best && best[1] > 0) setActiveSection(best[0]);
+    }, { rootMargin: '-96px 0px -55% 0px', threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] });
+    els.forEach((el) => io.observe(el));
+    return () => { io.disconnect(); setActiveSection(null); };
+  }, []);
+
+  const section = (id, key, body) => (
+    <section id={id} aria-labelledby={`sec-a-${id}`} className="scroll-mt-28 flex flex-col gap-4">
+      <h2 id={`sec-a-${id}`} className="text-section text-ink">{t(key)}</h2>
+      {body}
+    </section>
+  );
+
   return (
     <>
-      <div className="page-head">
-        <h1>{t('analyticsTitle')}</h1>
-        <p>{t('analyticsSub')}</p>
-      </div>
+      <Header level={1} title={t('navAnalytics')} sub={t('analyticsShort')} desc={t('analyticsSub')} />
 
-      <section className="section" id="verdicts" aria-labelledby="sec-a-verdicts">
-        <div className="section-head"><h2 id="sec-a-verdicts">{t('secVerdicts')}</h2></div>
-        <V1VerdictGrid />
-        <HowVerdict />
-      </section>
+      <nav className="sec-nav no-print" aria-label={t('sectionsNav')}>
+        <div className="tabs">
+          {ANALYTICS_SECTIONS.map(([id, key]) => (
+            <a key={id} className="tab" href={`#/analytics/${id}`} aria-current={active === id ? 'location' : undefined}>{t(key)}</a>
+          ))}
+        </div>
+      </nav>
 
-      <section className="section" id="rivals" aria-labelledby="sec-a-rivals">
-        <div className="section-head"><h2 id="sec-a-rivals">{t('secRivals')}</h2></div>
-        <V2CompetitorMatrix />
-      </section>
-
-      <section className="section" id="timeline" aria-labelledby="sec-a-timeline">
-        <div className="section-head"><h2 id="sec-a-timeline">{t('secTimeline')}</h2></div>
-        <V3Timeline />
-      </section>
-
-      <section className="section" id="alliances" aria-labelledby="sec-a-alliances">
-        <div className="section-head"><h2 id="sec-a-alliances">{t('secAlliances')}</h2></div>
-        <V4AllianceMap />
-      </section>
-
-      <section className="section" id="figures" aria-labelledby="sec-a-figures">
-        <div className="section-head"><h2 id="sec-a-figures">{t('secFigures')}</h2></div>
-        <div className="grid grid-2">
+      {section('verdicts', 'secVerdicts', <><V1VerdictGrid /><HowVerdict /></>)}
+      {section('rivals', 'secRivals', <V2CompetitorMatrix />)}
+      {section('timeline', 'secTimeline', <V3Timeline />)}
+      {section('alliances', 'secAlliances', <V4AllianceMap />)}
+      {section('figures', 'secFigures', (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
           <C1UseTrust />
           <C2TrafficMix />
           <C3YouTube />
         </div>
-      </section>
+      ))}
 
-      <Disclaimer>{t('outsideView')}</Disclaimer>
+      <Disclaimer first>{t('outsideView')}</Disclaimer>
     </>
   );
 }

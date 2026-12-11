@@ -7,7 +7,7 @@ const readStored = () => {
   try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
 };
 
-/** Explicit light/dark choice stamped on <html data-theme>; falls back to the OS setting. */
+/** Explicit light/dark choice stamped on <html data-theme> (index.html stamps it before first paint); falls back to the OS setting. */
 export function useTheme() {
   const [theme, setTheme] = useState(() => readStored() ?? (media().matches ? 'dark' : 'light'));
   useEffect(() => {
@@ -20,7 +20,7 @@ export function useTheme() {
 const TOKEN_NAMES = [
   'surface', 'ink', 'ink-2', 'muted', 'grid', 'axis',
   'series-1', 'series-2', 'series-3', 'series-4', 'series-5',
-  'partner', 'both', 'rival', 'lowpri', 'emphasis-muted', 'brand-2', 'border', 'surface-2',
+  'partner', 'both', 'rival', 'lowpri', 'emphasis-muted', 'rule', 'surface-2', 'on-ink',
   'owned-1', 'owned-2', 'neutral-1', 'neutral-2', 'neutral-3',
 ];
 

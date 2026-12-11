@@ -4,11 +4,11 @@ import { useDash } from '../lib/dash.js';
 import {
   ACTORS, PLATFORMS, REFERENCE, RIVALS, activityByQuarter, monitoringFor, outletBoard, responsesTo, verdictBoard, verdictFor,
 } from '../lib/model.js';
-import { Alert, ChartCard, DraftTag, Ids, LegendItem, LinkedText, MonitorTag, Rating, SignalTag, VerdictBadge } from '../components/ui.jsx';
+import { Alert, ChartCard, DraftTag, Ids, LegendItem, LinkedText, MonitorTag, Rating, Segmented, SignalLabel, Tag, VerdictBadge } from '../components/ui.jsx';
 import { useWidth } from './common.js';
 import { TimelineLanes } from './Timeline.jsx';
 import { ReviewList } from '../review/slots.jsx';
-import { Actor, PlatformLogo, PlatformName, hasLogo } from '../components/PlatformLogo.jsx';
+import { Actor, PlatformLogo, hasLogo } from '../components/PlatformLogo.jsx';
 
 const AXIS = ['insufficient_evidence', 'low', 'moderate', 'high'];
 
@@ -22,13 +22,13 @@ export function V1VerdictGrid() {
 
   return (
     <ChartCard
-      id="V1" title={t('V1')} question={t('V1q')}
+      id="V1" title={t('V1')} question={t('V1q')} titleAsQuestion plot={false}
       source="verdicts.json" asOf={board.map((p) => p.current.rated_date).sort().at(-1)}
       ids={board.flatMap((p) => p.current.evidence_ids)}
-      error={errors.verdicts && 'verdicts.json'} empty={!board.length} height={null}
+      error={errors.verdicts && 'verdicts.json'} empty={!board.length}
       legend={<>
         {['partner', 'both', 'rival', 'low_priority', 'none'].map((v) => <VerdictBadge key={v} verdict={v} size="sm" />)}
-        <span className="legend-item muted">{t('previousShown')}</span>
+        <span className="legend-item text-muted">{t('previousShown')}</span>
       </>}
       table={{
         columns: [
@@ -42,7 +42,7 @@ export function V1VerdictGrid() {
         rows: board.map((p) => ({ platform: p.platform, status: p.current.status, coop: p.current.cooperation_value, comp: p.current.competition_pressure, verdict: p.current.verdict, reason: pick(p.current, 'reason'), date: p.current.rated_date })),
       }}
     >
-      <div className="v1-wrap" role="img" aria-label={`${t('V1')}. ${board.map((p) => `${p.platform}: ${t(`v_${p.current.verdict}`)}`).join('; ')}`}>
+      <div className="v1-wrap" role="group" aria-label={`${t('V1')}. ${board.map((p) => `${p.platform}: ${t(`v_${p.current.verdict}`)}`).join('; ')}`}>
         <div className="v1-ylabel">{t('competition_pressure')} ↑</div>
         <div className="v1-grid">
           {rowsY.map((comp) => (
@@ -54,8 +54,8 @@ export function V1VerdictGrid() {
                 const prev = at(coop, comp, 'previous').filter((p) => !cur.includes(p) && (p.previous.cooperation_value !== p.current.cooperation_value || p.previous.competition_pressure !== p.current.competition_pressure));
                 return (
                   <div key={coop} className={`v1-cell ${v}`} title={t(`v_${v}`)}>
-                    {cur.map((p) => <span key={p.platform} className={`v1-chip ${v}`}><PlatformName name={p.platform} /></span>)}
-                    {prev.map((p) => <span key={`${p.platform}-prev`} className="v1-chip ghost"><PlatformName name={p.platform} /></span>)}
+                    {cur.map((p) => <span key={p.platform} className={`v1-chip ${v}`}><Actor name={p.platform} /></span>)}
+                    {prev.map((p) => <span key={`${p.platform}-prev`} className="v1-chip ghost" title={t('previousShown')}><Actor name={p.platform} /></span>)}
                   </div>
                 );
               })}
@@ -67,7 +67,7 @@ export function V1VerdictGrid() {
         <div className="v1-xlabel">{t('cooperation_value')} →</div>
       </div>
       {board.some((p) => p.mismatch) && <Alert>{t('integrity')}</Alert>}
-      <ReviewList items={board.map((p) => ({ id: `verdict:${p.platform}:${p.current.rated_date}`, label: <PlatformName name={p.platform} />, record: p.current }))} />
+      <ReviewList items={board.map((p) => ({ id: `verdict:${p.platform}:${p.current.rated_date}`, label: <Actor name={p.platform} plain />, record: p.current }))} />
     </ChartCard>
   );
 }
@@ -96,17 +96,17 @@ export function V2CompetitorMatrix() {
   };
 
   const Tile = ({ o }) => (
-    <div className="v2-tile">
-      <div className="rival-top"><strong><Actor name={o.outlet} /></strong><DraftTag status={o.current.status} /></div>
-      <span className="muted small">{t('market_commonality')}: {t(`r_${o.current.market_commonality}`)} · {t('resource_similarity')}: {t(`r_${o.current.resource_similarity}`)}</span>
+    <div className="card-tile flex flex-col gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2"><strong><Actor name={o.outlet} /></strong><DraftTag status={o.current.status} /></div>
+      <span className="text-label text-muted">{t('market_commonality')}: {t(`r_${o.current.market_commonality}`)} · {t('resource_similarity')}: {t(`r_${o.current.resource_similarity}`)}</span>
       <Rating label={t('likelyToRespond')} value={o.current.response_likelihood} />
-      {detail && <span className="muted small">{t('awareness')} {t(`r_${o.current.awareness}`)} · {t('motivation')} {t(`r_${o.current.motivation}`)} · {t('capability')} {t(`r_${o.current.capability}`)}</span>}
+      {detail && <span className="text-label text-muted">{t('awareness')} {t(`r_${o.current.awareness}`)} · {t('motivation')} {t(`r_${o.current.motivation}`)} · {t('capability')} {t(`r_${o.current.capability}`)}</span>}
       {o.mismatch && <Alert>{t('integrityOutlet')}</Alert>}
     </div>
   );
   const Quad = ({ q }) => (
     <div className={`v2-quad ${q}`}>
-      <div className="v2-quad-head"><MonitorTag value={q} /><span className="muted small">{t(`mm_${q}`)}</span></div>
+      <div className="flex flex-wrap items-center gap-2"><MonitorTag value={q} /><span className="text-label text-muted">{t(`mm_${q}`)}</span></div>
       {quad(q).map((o) => <Tile key={o.outlet} o={o} />)}
     </div>
   );
@@ -116,27 +116,27 @@ export function V2CompetitorMatrix() {
       id="V2" title={t('V2')} question={t('V2q')}
       source="outlets.json · figures.csv · events.json" asOf={rivals.map((o) => o.current.rated_date).sort().at(-1)}
       ids={rivals.flatMap((o) => o.current.evidence_ids)}
-      error={errors.outlets && 'outlets.json'} empty={!rivals.length} height={null}
+      error={errors.outlets && 'outlets.json'} empty={!rivals.length} plot={false}
       note={t('moderateReadsHigh')}
     >
-      <div className="v2-layout">
-        <div className="v2-matrix">
+      <div className="v2-grid">
+        <div className="v2-matrix lg:col-span-5">
           <div className="v2-ylabel">{t('resource_similarity')} ↑</div>
           <div className="v2-cells">
             <Quad q="potential" /><Quad q="priority" />
             <Quad q="routine" /><Quad q="differentiation" />
           </div>
           <div className="v2-xlabel"><span>{t('r_low')}</span><span>{t('market_commonality')} →</span><span>{t('r_high')} / {t('r_moderate')}</span></div>
-          {unrated.length > 0 && <div className="v2-unrated"><MonitorTag value={null} /> {unrated.map((o, i) => <Fragment key={o.outlet}>{i > 0 && ', '}<Actor name={o.outlet} /></Fragment>)}</div>}
+          {unrated.length > 0 && <div className="text-meta text-muted col-start-2 flex flex-wrap items-center gap-1.5"><MonitorTag value={null} /> {unrated.map((o, i) => <Fragment key={o.outlet}>{i > 0 && ', '}<Actor name={o.outlet} /></Fragment>)}</div>}
         </div>
 
-        <div className="v2-profile">
-          <h4 className="subhead">{t('profileTitle')}</h4>
-          <p className="muted small desc">{t('profileSub')}</p>
-          <div className="table-wrap" tabIndex={0} style={{ maxHeight: 'none' }}>
-            <table className="data profile-table">
+        <div className="v2-profile min-w-0 lg:col-span-7">
+          <h3 className="subhead">{t('profileTitle')}</h3>
+          <p className="text-meta text-muted desc">{t('profileSub')}</p>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('profileTitle')}>
+            <table className="data">
               <thead>
-                <tr><th scope="col" />{board.map((o) => <th key={o.outlet} scope="col" className={o.self ? 'self' : ''}><Actor name={o.outlet} /> <DraftTag status={o.current.status} block /></th>)}</tr>
+                <tr><th scope="col" />{board.map((o) => <th key={o.outlet} scope="col" className={o.self ? 'bg-surface-2' : ''}><Actor name={o.outlet} /> <DraftTag status={o.current.status} block /></th>)}</tr>
               </thead>
               <tbody>
                 {dims.map((d) => (
@@ -144,20 +144,20 @@ export function V2CompetitorMatrix() {
                     <th scope="row">{t(`dim_${d}`)}</th>
                     {board.map((o) => {
                       const c = o.current.profile[d];
-                      return <td key={o.outlet} className={`wrap ${o.self ? 'self' : ''}`}><CellText c={c} /><Ids ids={c.ids} max={3} /></td>;
+                      return <td key={o.outlet} className={`wrap ${o.self ? 'bg-surface-2' : ''}`}><CellText c={c} /><Ids ids={c.ids} max={3} /></td>;
                     })}
                   </tr>
                 ))}
                 <tr>
-                  <th scope="row">{t('activity')}<div className="muted small">{t('activitySub')}</div></th>
-                  {board.map((o) => <td key={o.outlet} className={`num ${o.self ? 'self' : ''}`}>{activity(o.outlet)}</td>)}
+                  <th scope="row">{t('activity')}<div className="text-label text-muted">{t('activitySub')}</div></th>
+                  {board.map((o) => <td key={o.outlet} className={`num ${o.self ? 'bg-surface-2' : ''}`}>{activity(o.outlet)}</td>)}
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
-      <ReviewList items={rivals.map((o) => ({ id: `outlet:${o.outlet}:${o.current.rated_date}`, label: <Actor name={o.outlet} />, record: o.current }))} />
+      <ReviewList items={rivals.map((o) => ({ id: `outlet:${o.outlet}:${o.current.rated_date}`, label: <Actor name={o.outlet} plain />, record: o.current }))} />
     </ChartCard>
   );
 }
@@ -171,11 +171,11 @@ function CellText({ c }) {
 export function V3Timeline() {
   const { t, pick, actor, detail } = useI18n();
   const { data, errors, manifest } = useDash();
-  const [range, setRange] = useState('r12');
+  const [range, setRange] = useState('r90');
   const [focus, setFocus] = useState(null);
 
   const end = manifest?.run_date ?? (data.events ?? []).map((e) => e.event_date).sort().at(-1) ?? '2026-12-31';
-  const start = range === 'r12' ? new Date(Date.parse(end) - 365 * 864e5).toISOString().slice(0, 10) : '2025-01-01';
+  const start = range === 'all' ? '2025-01-01' : new Date(Date.parse(end) - (range === 'r90' ? 90 : 365) * 864e5).toISOString().slice(0, 10);
   const events = useMemo(() => (data.events ?? []).filter((e) => e.checked_by && e.event_date >= start && e.event_date <= end), [data.events, start, end]);
   const byId = new Map(events.map((e) => [e.event_id, e]));
   const focused = focus && byId.get(focus);
@@ -184,16 +184,16 @@ export function V3Timeline() {
     <ChartCard
       id="V3" title={t('V3')} question={t('V3q')}
       source="events.json" asOf={events.map((e) => e.event_date).sort().at(-1)}
-      error={errors.events && 'events.json'} empty={!events.length} height={null}
+      error={errors.events && 'events.json'} empty={!events.length} plot={false}
       controls={(
-        <div className="segmented" role="group" aria-label={t('range')}>
-          <button type="button" aria-pressed={range === 'r12'} onClick={() => setRange('r12')}>{t('last12')}</button>
-          <button type="button" aria-pressed={range === 'all'} onClick={() => setRange('all')}>{t('allTime')}</button>
-        </div>
+        <Segmented
+          size="sm" label={t('range')} value={range} onChange={setRange}
+          options={[{ value: 'r90', label: t('range90') }, { value: 'r12', label: t('last12') }, { value: 'all', label: t('allTime') }]}
+        />
       )}
       legend={<>
-        {['cooperation', 'competition', 'both', 'neutral'].map((s) => <SignalTag key={s} value={s} />)}
-        <span className="legend-item muted">{t('lanesNote')}</span>
+        {['cooperation', 'competition', 'both', 'neutral'].map((s) => <SignalLabel key={s} value={s} />)}
+        <span className="legend-item text-muted">{t('lanesNote')}</span>
       </>}
       table={{
         columns: [
@@ -214,13 +214,13 @@ export function V3Timeline() {
       <div className="v3-detail" aria-live="polite">
         {focused ? (
           <>
-            <span className="tnum muted">{focused.event_date}</span>
+            <span className="tnum text-muted">{focused.event_date}</span>
             <strong><Actor name={focused.actor} />{focused.target !== 'market' && <> → <Actor name={focused.target} /></>}</strong>
             <span>{pick(focused, 'summary')}</span>
-            <SignalTag value={focused.signal} />
-            {detail && <span className="mono muted">{focused.event_id}</span>}
+            <SignalLabel value={focused.signal} />
+            {detail && <span className="mono text-muted">{focused.event_id}</span>}
           </>
-        ) : <span className="muted">{t('v3Hint')}</span>}
+        ) : <span className="text-muted">{t('v3Hint')}</span>}
       </div>
     </ChartCard>
   );
@@ -254,16 +254,16 @@ export function V4AllianceMap() {
     if (!pairs.has(key)) pairs.set(key, []);
     pairs.get(key).push(e);
   }
-  const nodeStroke = (n) => (n === 'ETtoday' ? tk['brand-2'] : PLATFORMS.includes(n) ? tk[verdicts.get(n) === 'low_priority' || verdicts.get(n) === 'none' ? 'neutral-1' : verdicts.get(n)] ?? tk.border : tk.border);
+  const nodeStroke = (n) => (n === 'ETtoday' ? tk.ink : PLATFORMS.includes(n) ? tk[verdicts.get(n) === 'low_priority' || verdicts.get(n) === 'none' ? 'neutral-1' : verdicts.get(n)] ?? tk.rule : tk.rule);
 
   return (
     <ChartCard
       id="V4" title={t('V4')} question={t('V4q')}
       source="events.json · recommendations.json" asOf={alliances.map((e) => e.event_date).sort().at(-1)}
       ids={alliances.map((e) => e.event_id)}
-      error={errors.events && 'events.json'} empty={!alliances.length} height={null}
+      error={errors.events && 'events.json'} empty={!alliances.length} plot={false}
       legend={<>
-        <LegendItem color={tk['brand-2']} kind="line">{t('g_ettoday')}</LegendItem>
+        <LegendItem color={tk.ink} kind="line">{t('g_ettoday')}</LegendItem>
         <LegendItem color={tk.muted} kind="line">{t('g_rival')} / {t('g_reference')}</LegendItem>
         <LegendItem color={tk.partner} kind="ring">{t('g_platform')}: {t('verdict')}</LegendItem>
       </>}
@@ -279,7 +279,7 @@ export function V4AllianceMap() {
         rows: [...alliances].reverse(),
       }}
     >
-      <div ref={ref} className="v4-box">
+      <div ref={ref} className="w-full overflow-x-auto">
         <svg width={width} height={H} role="img" aria-label={`${t('V4')}. ${[...pairs.keys()].join('; ')}`}>
           {[...pairs.entries()].map(([key, list]) => {
             const [a, b] = key.split('|');
@@ -287,7 +287,7 @@ export function V4AllianceMap() {
             const [x1, y1] = pos[a], [x2, y2] = pos[b];
             return (
               <g key={key}>
-                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={mine ? tk['brand-2'] : tk.muted} strokeWidth={1.5 + list.length} strokeOpacity={mine ? 0.85 : 0.5} strokeLinecap="round">
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={mine ? tk.ink : tk.muted} strokeWidth={1.5 + list.length} strokeOpacity={mine ? 0.85 : 0.5} strokeLinecap="round">
                   <title>{list.map((e) => `${e.event_date} · ${pick(e, 'summary')}`).join('\n')}</title>
                 </line>
                 <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 6} fontSize={10.5} fill={tk['ink-2']} textAnchor="middle">{list.map((e) => e.event_date.slice(0, 7)).join(', ')}</text>
@@ -299,24 +299,24 @@ export function V4AllianceMap() {
             const big = n === 'ETtoday';
             return (
               <g key={n}>
-                <circle cx={cx} cy={cy} r={big ? 30 : 14} fill={big ? tk['brand-2'] : tk.surface} stroke={nodeStroke(n)} strokeWidth={big ? 0 : 3} />
+                <circle cx={cx} cy={cy} r={big ? 30 : 14} fill={big ? tk.ink : tk.surface} stroke={nodeStroke(n)} strokeWidth={big ? 0 : 3} />
                 {hasLogo(n) && <PlatformLogo name={n} x={cx - 8} y={cy - 8} size={16} />}
-                <text x={cx} y={big ? cy + 4 : cy + 30} fontSize={big ? 12 : 11.5} fontWeight={600} fill={big ? '#ffffff' : tk.ink} textAnchor="middle"
+                <text x={cx} y={big ? cy + 4 : cy + 30} fontSize={big ? 12 : 11.5} fontWeight={600} fill={big ? tk['on-ink'] : tk.ink} textAnchor="middle"
                   paintOrder="stroke" stroke={big ? 'none' : tk.surface} strokeWidth={4}>{actor(n)}</text>
               </g>
             );
           })}
         </svg>
       </div>
-      <div className="v4-options">
-        <h4 className="subhead">{t('possiblePartners')}</h4>
-        {options.length === 0 ? <p className="muted small">{t('noneYet')}</p> : (
-          <ul className="next-list">
+      <div className="mt-4">
+        <h3 className="subhead">{t('possiblePartners')}</h3>
+        {options.length === 0 ? <p className="text-meta text-muted">{t('noneYet')}</p> : (
+          <ul className="list-none m-0 p-0 flex flex-col gap-2 text-meta">
             {options.map((r) => (
-              <li key={r.rec_id}>
-                <span className="tag strong">{r.player === 'all' ? t('allPlayers') : <Actor name={r.player} />}</span>
+              <li key={r.rec_id} className="flex flex-wrap items-center gap-2">
+                <Tag variant="strong">{r.player === 'all' ? t('allPlayers') : <Actor name={r.player} />}</Tag>
                 <span>{pick(r, 'action')}</span>
-                {detail && <span className="mono muted">{r.rec_id}</span>}
+                {detail && <span className="mono text-muted">{r.rec_id}</span>}
               </li>
             ))}
           </ul>

@@ -1,21 +1,19 @@
 import { useI18n } from '../lib/i18n.jsx';
 import { VIDEO_URL } from '../lib/video.js';
+import { Header, State } from '../components/ui.jsx';
 
 export default function VideoOverview() {
   const { t } = useI18n();
   return (
     <>
-      <div className="page-head">
-        <h1>{t('videoTitle')}</h1>
-        <p>{t('videoSub')}</p>
-      </div>
+      <Header level={1} title={t('videoTitle')} desc={t('videoSub')} />
       {VIDEO_URL ? (
-        <div className="card video-card">
+        <figure className="video-frame m-0">
           <video src={VIDEO_URL} controls preload="metadata" playsInline aria-label={t('videoTitle')} />
-          <p className="video-caption">{t('videoNote')}</p>
-        </div>
+          <figcaption className="px-4 py-3 text-meta text-muted">{t('videoNote')}</figcaption>
+        </figure>
       ) : (
-        <div className="state">{t('videoMissing')}</div>
+        <State kind="empty">{t('videoMissing')}</State>
       )}
     </>
   );

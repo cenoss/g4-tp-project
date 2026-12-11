@@ -1,120 +1,104 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, History } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
+import { buildHash, navigate, setQuery, useRoute } from '../lib/route.js';
 import { verdictBoard } from '../lib/model.js';
-import { Alert, Disclaimer, DraftTag, FileError, Ids, LinkedText, Rating, VerdictBadge } from '../components/ui.jsx';
-import { useTracking } from '../lib/tracking.js';
+import { Card, Disclaimer, DraftTag, Header, Tag } from '../components/ui.jsx';
+import { useTracking } from '../lib/tracking.jsx';
+import { useWatch } from '../lib/watchContext.jsx';
 import { anyApprovedByOne } from '../lib/approval.js';
-import { NO_FILTERS, filterMoves, useWatchData } from './harbor/watch.js';
+import { NO_FILTERS, filterMoves, filtersToQuery, readFilters } from './harbor/watch.js';
 import { WatchTower } from './harbor/WatchTower.jsx';
 import { RadioSatellite } from './harbor/RadioSatellite.jsx';
-import { MoveDrawer } from './harbor/MoveDrawer.jsx';
+import { HowVerdict, Transponder } from './harbor/Transponder.jsx';
+import { SinceLastVisit } from './harbor/SinceLastVisit.jsx';
 import { ReviewActions } from '../review/slots.jsx';
-import { PlatformName } from '../components/PlatformLogo.jsx';
 
 /**
- * Harbor: the dashboard home page, built as the PRD §5.5 one-page executive brief, and interactive:
- * - focus a platform in the Transponder to narrow the Watch Tower and Radio Satellite to it;
- * - filter the Watch Tower; open any move in a drawer (#/harbor/move-<event id>, so Back closes it);
- * - mark moves reviewed and cards followed up (kept in this browser only).
+ * Harbor: the dashboard home page, the PRD §5.5 one-page executive brief, and interactive: focus a platform to narrow the
+ * Watch Tower and Radio Satellite to it, filter the Watch Tower (all in the URL), open any move or card in the drawer,
+ * and mark moves read and cards followed up (kept in this browser only).
  */
-export default function Harbor({ section }) {
+export default function Harbor() {
   const { t } = useI18n();
-  const { data, errors, manifest } = useDash();
-  const board = useMemo(() => verdictBoard(data.verdicts ?? []), [data.verdicts]);
-  const latestBrief = useMemo(() => [...(data.watch_briefs ?? [])].sort((a, b) => a.week.localeCompare(b.week)).at(-1), [data.watch_briefs]);
-  const watch = useWatchData(latestBrief);
+  const { data, manifest } = useDash();
+  const { watch, latestBrief } = useWatch();
   const tracking = useTracking();
-  // A link to a platform's card (#/harbor/verdict-<platform>, as from the lighthouse's control room) opens with that platform in focus.
-  const [player, setPlayer] = useState(() => board.find((p) => section === `verdict-${p.platform}`)?.platform ?? null);
-  const [filters, setFilters] = useState(NO_FILTERS);
+  const route = useRoute();
+  const board = useMemo(() => verdictBoard(data.verdicts ?? []), [data.verdicts]);
 
-  const shown = filterMoves(watch, { player, filters, reviewed: tracking.reviewed });
+  const { player, filters, ignored } = useMemo(() => readFilters(route.query), [route.query]);
+  const setFilters = (f) => setQuery(filtersToQuery(player, f));
+  const setPlayer = (p) => setQuery(filtersToQuery(p, filters));
+  const shown = filterMoves(watch, { player, filters, reviewed: tracking.reviewed, isNew: tracking.isNew });
   const inReview = board.filter((p) => p.current.status === 'draft').length;
 
-  // The drawer follows the hash. A drawer opened from the page pushes a history entry, so Back closes it;
-  // one reached by a pasted link, or by Previous / Next, replaces it instead.
-  const openId = section?.startsWith('move-') ? section.slice(5) : null;
-  const openMove = openId ? watch.eventById.get(openId) ?? null : null;
-  const pushed = useRef(false);
-  const open = (id, replace = false) => {
-    const hash = `#/harbor/move-${id}`;
-    if (replace || openId) window.location.replace(hash);
-    else { pushed.current = true; window.location.hash = hash; }
-  };
-  const close = () => {
-    if (window.location.hash.startsWith('#/harbor/move-')) {
-      if (pushed.current) window.history.back();
-      else window.location.replace('#/harbor');
-    }
-    pushed.current = false;
-  };
+  // Remember which action cards this visit has shown, so the next visit can tell which are new.
+  const recIds = (data.recommendations ?? []).map((r) => r.rec_id).join(',');
+  useEffect(() => { if (recIds) tracking.recordSeen(recIds.split(',')); }, [recIds]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Old deep links: #/harbor/move-X, rec-X and verdict-X become panel / focus state.
+  const { section } = route;
+  useEffect(() => {
+    if (!section) return;
+    const old = [['move-', (id) => ({ open: `move:${id}` })], ['rec-', (id) => ({ open: `card:${id}` })], ['verdict-', (id) => ({ actor: id })]]
+      .find(([prefix]) => section.startsWith(prefix));
+    if (!old) return;
+    const q = new URLSearchParams(route.query);
+    for (const [k, v] of Object.entries(old[1](section.slice(old[0].length)))) q.set(k, v);
+    navigate(buildHash('harbor', null, q), { replace: true });
+  }, [section]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
-      <div className="page-head">
-        <h1>{t('briefTitle')}</h1>
-        <p>{t('briefSub')}</p>
+      <Header
+        level={1} title={t('navHarbor')} sub={t('harborSub')} desc={t('briefSub')}
+        meta={<SinceLastVisit watch={watch} tracking={tracking} briefs={data.watch_briefs} />}
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)] gap-4 items-stretch">
+        <Headline brief={latestBrief} />
+        <Kpis watch={watch} board={board} recs={data.recommendations} filters={filters} setFilters={setFilters} />
       </div>
 
-      <Headline brief={latestBrief} />
-      <KpiStrip watch={watch} board={board} recs={data.recommendations} />
+      <div className="max-lg:order-1"><Transponder board={board} inReview={inReview} player={player} onFocus={setPlayer} /></div>
 
-      <div className="grid grid-2 harbor-cols">
-        <WatchTower
-          watch={watch} shown={shown} filters={filters} setFilters={setFilters} player={player} onClearPlayer={() => setPlayer(null)}
-          tracking={tracking} onOpen={open}
-        />
-        <div className="stack">
-          <RadioSatellite board={board} player={player} section={section} watch={watch} tracking={tracking} onOpen={open} />
-          <section className="section" aria-labelledby="sec-verdicts">
-            <div className="section-head">
-              <span className="eyebrow">{t('eyebrowPlatforms')}</span>
-              <h2 id="sec-verdicts">{t('verdictBoard')}</h2>
-              <p>{t('verdictBoardSub')}</p>
-              {inReview > 0 && <span className="tag">{t('stillInReview', { n: inReview })}</span>}
-              <a className="section-link" href="#/analytics/V1">V1 <ArrowRight size={13} aria-hidden /></a>
-            </div>
-            {errors.verdicts ? <FileError file="verdicts.json" /> : board.length === 0 ? <div className="state">{t('noData')}</div> : (
-              <div className="grid grid-2">
-                {board.map((p) => (
-                  <VerdictCard
-                    key={p.platform} p={p}
-                    focused={player === p.platform} onFocus={() => setPlayer(player === p.platform ? null : p.platform)}
-                  />
-                ))}
-              </div>
-            )}
-            <p className="hint small muted">{t('focusHint')}</p>
-            <HowVerdict />
-          </section>
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-6 items-start">
+        <div className="min-w-0 max-lg:order-2">
+          <WatchTower watch={watch} shown={shown} filters={filters} setFilters={setFilters} player={player} setPlayer={setPlayer} ignored={ignored} tracking={tracking} />
+        </div>
+        <div className="min-w-0 max-lg:order-1 lg:sticky lg:top-[72px]">
+          <RadioSatellite board={board} player={player} />
         </div>
       </div>
 
-      <MoveDrawer e={openMove} watch={watch} shown={shown} onOpen={open} onClose={close} tracking={tracking} />
-      {anyApprovedByOne(data, manifest) && <Disclaimer>{t('oneReviewerNote')}</Disclaimer>}
-      <Disclaimer>{t('outsideView')}</Disclaimer>
+      <div className="max-lg:order-2"><HowVerdict /></div>
+
+      <div className="max-lg:order-2 flex flex-col gap-2">
+        {anyApprovedByOne(data, manifest) && <Disclaimer first>{t('oneReviewerNote')}</Disclaimer>}
+        <Disclaimer first={!anyApprovedByOne(data, manifest)}>{t('outsideView')}</Disclaimer>
+      </div>
     </>
   );
 }
 
-/** Four counts from the data already on the page; nothing here is estimated. */
-function KpiStrip({ watch, board, recs }) {
+/** Four counts from the data already on the page; nothing here is estimated. The first two narrow the Watch Tower. */
+function Kpis({ watch, board, recs, filters, setFilters }) {
   const { t } = useI18n();
   const rated = board.filter((p) => p.current.verdict !== 'none').length;
+  const highCount = watch.moves.filter((e) => e.relevance === 'high').length;
   const items = [
-    ['kpiMoves', watch.moves.length],
-    ['kpiHigh', watch.moves.filter((e) => e.relevance === 'high').length],
-    ['kpiAwaiting', recs ? recs.filter((r) => r.status === 'draft').length : '—'],
-    ['kpiRated', board.length ? `${rated}/${board.length}` : '—'],
+    { k: 'kpiMoves', v: watch.moves.length, go: () => { setFilters(NO_FILTERS); document.getElementById('watch')?.scrollIntoView({ block: 'start' }); } },
+    { k: 'kpiHigh', v: highCount, go: () => { setFilters({ ...NO_FILTERS, highOnly: true }); document.getElementById('watch')?.scrollIntoView({ block: 'start' }); } },
+    { k: 'kpiAwaiting', v: recs ? recs.filter((r) => r.status === 'draft').length : '—', go: () => document.getElementById('actions')?.scrollIntoView({ block: 'start' }) },
+    { k: 'kpiRated', v: board.length ? `${rated}/${board.length}` : '—', go: () => document.getElementById('platforms')?.scrollIntoView({ block: 'start' }) },
   ];
   return (
-    <dl className="kpi-strip" aria-label={t('kpiLabel')}>
-      {items.map(([k, v]) => (
-        <div key={k} className="kpi">
-          <dt>{t(k)}</dt>
-          <dd className="kpi-value">{v}</dd>
+    <dl className="kpi-grid" aria-label={t('kpiLabel')}>
+      {items.map((it) => (
+        <div key={it.k} className="kpi is-link">
+          <dt><button type="button" onClick={it.go}>{t(it.k)}</button></dt>
+          <dd>{it.v}</dd>
         </div>
       ))}
     </dl>
@@ -129,102 +113,17 @@ function Headline({ brief }) {
   const published = (manifest?.headline_status ?? 'approved') === 'approved';
   const sentence = published ? pick(manifest, 'headline') : null;
   return (
-    <section className="card headline-card harbor-headline" aria-labelledby="headline">
-      <span className="eyebrow">
-        {t('headline')}
-        {brief && <span className="hero-week">{brief.week}</span>}
-        {manifest?.run_date && <span className="hero-date">{manifest.run_date}</span>}
-      </span>
-      <DraftTag status={manifest?.headline_status} block />
+    <section className="headline md flex flex-col gap-3" aria-labelledby="headline">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-muted">
+        <span>{t('headline')}</span>
+        {brief && <><span aria-hidden>·</span><span className="tnum">{brief.week}</span></>}
+        {manifest?.run_date && <><span aria-hidden>·</span><span className="tnum">{manifest.run_date}</span></>}
+        <DraftTag status={manifest?.headline_status} />
+      </div>
       {sentence ? <h2 id="headline">{sentence}</h2> : <h2 id="headline" className="pending">{t('headlinePending')}</h2>}
-      <p className="headline-q">{t('question')}</p>
-      {detail && (
-        <div className="headline-meta">
-          <div><span>{t('version')}</span><span className="mono">{manifest?.version ?? '—'}</span></div>
-        </div>
-      )}
+      <p className="text-meta text-muted">{t('question')}</p>
+      {detail && <p className="text-label text-muted">{t('version')}: <span className="mono">{manifest?.version ?? '—'}</span></p>}
       {brief && <ReviewActions id={`brief:${brief.week}`} record={brief} label={`${t('briefAndHeadline')} · ${brief.week}`} />}
     </section>
-  );
-}
-
-/**
- * One platform on the Transponder. Clicking the card (or its name button) focuses the page on that platform.
- */
-export function VerdictCard({ p, focused = false, onFocus }) {
-  const { t, pick, detail } = useI18n();
-  const { current, previous, mismatch } = p;
-  // Summary mode clamps the reason to four lines; More opens it in place.
-  const [more, setMore] = useState(false);
-  const [overflows, setOverflows] = useState(false);
-  const reasonRef = useRef(null);
-  const reason = pick(current, 'reason');
-  const clamped = !detail && !more;
-  useLayoutEffect(() => {
-    const el = reasonRef.current;
-    if (el && clamped) setOverflows(el.scrollHeight > el.clientHeight + 1);
-  }, [clamped, reason]);
-  const changed = previous && previous.verdict !== current.verdict;
-  const interactive = !!onFocus;
-  const onCardClick = (ev) => {
-    if (interactive && !ev.target.closest('button, select, a, label, details, textarea, input, form')) onFocus();
-  };
-
-  return (
-    <article
-      id={`verdict-${p.platform}`} className={`card verdict-card ${interactive ? 'focusable' : ''} ${focused ? 'focused' : ''}`}
-      data-verdict={current.verdict} aria-label={`${p.platform}: ${t(`v_${current.verdict}`)}`} onClick={onCardClick}
-    >
-      <div className="verdict-top">
-        {interactive ? (
-          <button type="button" className="platform-toggle" aria-pressed={focused} onClick={onFocus} title={t('focusOn', { who: p.platform })}>
-            <span className="platform-name"><PlatformName name={p.platform} /></span>
-          </button>
-        ) : <span className="platform-name"><PlatformName name={p.platform} /></span>}
-        <VerdictBadge verdict={current.verdict} />
-      </div>
-      <DraftTag status={current.status} block />
-      <p className="verdict-meaning">{t(`vm_${current.verdict}`)}</p>
-      <div className="rating-pair">
-        <Rating label={t('cooperation_value')} value={current.cooperation_value} />
-        <Rating label={t('competition_pressure')} value={current.competition_pressure} />
-      </div>
-      {current.status === 'rejected' && <p className="tag rejected">{t('rejectedShort')}{current.rejected_reason ? `: ${current.rejected_reason}` : ''}</p>}
-      <p ref={reasonRef} id={`reason-${p.platform}`} className={`verdict-reason ${clamped ? 'clamp' : ''}`}><LinkedText text={reason} /></p>
-      {!detail && (overflows || more) && (
-        <button type="button" className="more-btn" aria-expanded={more} aria-controls={`reason-${p.platform}`} onClick={() => setMore(!more)}>
-          {more ? t('showLess') : t('showMore')}
-        </button>
-      )}
-      <div className="verdict-foot">
-        {changed
-          ? <span className="flag-inline"><History size={12} aria-hidden /> {t('changedFrom', { v: t(`v_${previous.verdict}`) })}</span>
-          : <span className="muted">{t('ratedOn', { date: current.rated_date })}</span>}
-        <Ids ids={current.evidence_ids} max={3} />
-      </div>
-      {mismatch && <Alert>{t('integrity')}</Alert>}
-      <ReviewActions id={`verdict:${p.platform}:${current.rated_date}`} record={current} />
-    </article>
-  );
-}
-
-export function HowVerdict() {
-  const { t } = useI18n();
-  const rows = [
-    ['cmpCoopHigher', 'partner'], ['cmpCompHigher', 'rival'], ['cmpEqual', 'both'], ['cmpBothLow', 'low_priority'], ['cmpInsufficient', 'none'],
-  ];
-  return (
-    <details className="how-score">
-      <summary>{t('howVerdict')}</summary>
-      <p>{t('howVerdictBody')}</p>
-      <table className="data compact-table">
-        <thead><tr><th scope="col">{t('comparison')}</th><th scope="col">{t('verdict')}</th><th scope="col">{t('meaning')}</th></tr></thead>
-        <tbody>
-          {rows.map(([k, v]) => (
-            <tr key={v}><td>{t(k)}</td><td><VerdictBadge verdict={v} size="sm" /></td><td className="wrap">{t(`vm_${v}`)}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </details>
   );
 }

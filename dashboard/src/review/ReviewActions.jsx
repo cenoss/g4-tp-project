@@ -39,36 +39,36 @@ export function ReviewActions({ id, record, label }) {
       <div className="review-state">
         {label && <strong>{label}</strong>}
         {s.status === 'approved' && <span className="tag"><Check size={11} aria-hidden /> {approvedLabel(t, s.approvals)}</span>}
-        {s.status === 'draft' && <span className="tag draft">{t('approvalsSoFar', { n: s.approvals.length, need: r.required })}{s.approvals.length ? `: ${s.approvals.join(', ')}` : ''}</span>}
+        {s.status === 'draft' && <span className="tag tag-draft">{t('approvalsSoFar', { n: s.approvals.length, need: r.required })}{s.approvals.length ? `: ${s.approvals.join(', ')}` : ''}</span>}
         {s.status === 'rejected' && <span className="tag"><X size={11} aria-hidden /> {t('rejectedBy', { who: s.rejectedBy ?? '—', why: s.reason ?? '' })}</span>}
-        {s.request && s.status === 'draft' && <span className="muted small">{t('changesRequested', { who: s.request.by, note: s.request.note })}</span>}
+        {s.request && s.status === 'draft' && <span className="text-label text-muted">{t('changesRequested', { who: s.request.by, note: s.request.note })}</span>}
       </div>
       {s.status !== 'approved' && (
         <div className="review-buttons">
-          <button type="button" className="icon-btn" disabled={busy || !r.ready || mine || s.status === 'rejected'} onClick={() => send('approve')}
+          <button type="button" className="btn btn-sm btn-secondary" disabled={busy || !r.ready || mine || s.status === 'rejected'} onClick={() => send('approve')}
             title={!r.ready ? t('reviewNeedsLogin') : mine ? t('alreadyApprovedByYou') : undefined}><Check size={13} aria-hidden /> {t('approve')}</button>
-          <button type="button" className="icon-btn" disabled={busy || !r.ready || s.status === 'rejected'} onClick={() => setForm('reject')}><X size={13} aria-hidden /> {t('reject')}</button>
-          <button type="button" className="icon-btn" disabled={busy || !r.ready} onClick={() => setForm('request_changes')}><MessageSquareWarning size={13} aria-hidden /> {t('requestChanges')}</button>
+          <button type="button" className="btn btn-sm btn-secondary" disabled={busy || !r.ready || s.status === 'rejected'} onClick={() => setForm('reject')}><X size={13} aria-hidden /> {t('reject')}</button>
+          <button type="button" className="btn btn-sm btn-secondary" disabled={busy || !r.ready} onClick={() => setForm('request_changes')}><MessageSquareWarning size={13} aria-hidden /> {t('requestChanges')}</button>
         </div>
       )}
       {s.status === 'approved' && (
         <div className="review-buttons">
           {s.approvals.length < FULL_REVIEW && ( // the second review of an item one member approved
-            <button type="button" className="icon-btn" disabled={busy || !r.ready || mine} onClick={() => send('approve')}
+            <button type="button" className="btn btn-sm btn-secondary" disabled={busy || !r.ready || mine} onClick={() => send('approve')}
               title={!r.ready ? t('reviewNeedsLogin') : mine ? t('alreadyApprovedByYou') : undefined}><Check size={13} aria-hidden /> {t('approve')}</button>
           )}
-          <button type="button" className="icon-btn" disabled={busy || !r.ready} onClick={() => setForm('request_changes')}><MessageSquareWarning size={13} aria-hidden /> {t('requestChanges')}</button>
+          <button type="button" className="btn btn-sm btn-secondary" disabled={busy || !r.ready} onClick={() => setForm('request_changes')}><MessageSquareWarning size={13} aria-hidden /> {t('requestChanges')}</button>
         </div>
       )}
-      {!r.ready && <p className="muted small">{t('reviewNeedsLogin')}</p>}
+      {!r.ready && <p className="text-label text-muted">{t('reviewNeedsLogin')}</p>}
       {form && (
         <form className="review-form" onSubmit={submit}>
-          <label className="small">{form === 'reject' ? t('rejectReason') : t('changeNote')}
+          <label className="text-label">{form === 'reject' ? t('rejectReason') : t('changeNote')}
             <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} required autoFocus />
           </label>
           <div className="review-buttons">
-            <button type="submit" className="icon-btn" disabled={busy || !note.trim()}>{form === 'reject' ? t('reject') : t('requestChanges')}</button>
-            <button type="button" className="icon-btn" onClick={() => { setForm(null); setNote(''); }}>{t('cancel')}</button>
+            <button type="submit" className="btn btn-sm btn-secondary" disabled={busy || !note.trim()}>{form === 'reject' ? t('reject') : t('requestChanges')}</button>
+            <button type="button" className="btn btn-sm btn-secondary" onClick={() => { setForm(null); setNote(''); }}>{t('cancel')}</button>
           </div>
         </form>
       )}

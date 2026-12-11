@@ -1,9 +1,40 @@
 import { useMemo } from 'react';
 import { useDash } from '../../lib/dash.js';
-import { PLATFORMS, RIVALS, responsesTo, suggestedResponse } from '../../lib/model.js';
+import { ACTORS, PLATFORMS, RIVALS, SIGNALS, responsesTo, suggestedResponse } from '../../lib/model.js';
 
 export const WATCH_DAYS = 90;
-export const NO_FILTERS = { signals: [], highOnly: false, response: 'all', hideReviewed: false };
+export const NO_FILTERS = { signals: [], highOnly: false, response: 'all', hideReviewed: false, onlyNew: false };
+
+/**
+ * Harbor's filter state lives in the URL (#/harbor?actor=Meta&signal=competition,both&rel=high&resp=suggested&hide=read&new=1),
+ * so a view can be linked and reproduced. Nothing is restored silently from storage. Invalid values are dropped and
+ * reported through `ignored`.
+ */
+export function readFilters(query) {
+  let ignored = false;
+  const actor = query.get('actor');
+  const player = actor && ACTORS.includes(actor) ? actor : null;
+  if (actor && !player) ignored = true;
+  const sig = (query.get('signal') ?? '').split(',').filter(Boolean);
+  const signals = sig.filter((x) => SIGNALS.includes(x));
+  if (signals.length !== sig.length) ignored = true;
+  const rel = query.get('rel');
+  if (rel && rel !== 'high') ignored = true;
+  const resp = query.get('resp');
+  const response = ['chosen', 'suggested'].includes(resp) ? resp : 'all';
+  if (resp && response === 'all') ignored = true;
+  const hide = query.get('hide');
+  if (hide && hide !== 'read') ignored = true;
+  const nw = query.get('new');
+  if (nw && nw !== '1') ignored = true;
+  return { player, filters: { signals, highOnly: rel === 'high', response, hideReviewed: hide === 'read', onlyNew: nw === '1' }, ignored };
+}
+
+/** The query keys for a filter state (null removes a key). */
+export const filtersToQuery = (player, f) => ({
+  actor: player, signal: f.signals.length ? f.signals.join(',') : null, rel: f.highOnly ? 'high' : null,
+  resp: f.response !== 'all' ? f.response : null, hide: f.hideReviewed ? 'read' : null, new: f.onlyNew ? '1' : null,
+});
 
 /**
  * The Watch Tower's moves: the verified platform, rival, ETtoday, alliance and rule moves of the 90 days
@@ -44,10 +75,11 @@ export function useWatchData(latestBrief) {
 export const involves = (e, player) => !player || e.actor === player || e.target === player;
 
 /** Newest first, narrowed by the focused platform and the Watch Tower filters. */
-export function filterMoves(watch, { player, filters, reviewed }) {
+export function filterMoves(watch, { player, filters, reviewed, isNew = () => false }) {
   return [...watch.moves].reverse().filter((e) => involves(e, player)
     && (!filters.signals.length || filters.signals.includes(e.signal))
     && (!filters.highOnly || e.relevance === 'high')
     && (filters.response === 'all' || watch.kindOf(e) === filters.response)
-    && (!filters.hideReviewed || !reviewed[e.event_id]));
+    && (!filters.hideReviewed || !reviewed[e.event_id])
+    && (!filters.onlyNew || isNew(e)));
 }

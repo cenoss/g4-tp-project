@@ -56,7 +56,7 @@ export function useFile(name) {
  * reported in `errors` and left undefined, so its panels show an error state instead of guessing (fail closed).
  */
 export function useDashboardData() {
-  const [state, setState] = useState({ status: 'loading', manifest: null, data: {}, errors: {} });
+  const [state, setState] = useState({ status: 'loading', manifest: null, data: {}, errors: {}, attemptedAt: null });
   const [tick, setTick] = useState(0); // review mode bumps it after a decision, so the page shows the change at once
 
   useEffect(() => {
@@ -72,7 +72,7 @@ export function useDashboardData() {
         if (r.status === 'fulfilled') data[key] = r.value;
         else errors[key] = r.reason?.message ?? 'Failed to load';
       });
-      setState({ status: 'ready', manifest, data, errors });
+      setState({ status: 'ready', manifest, data, errors, attemptedAt: Date.now() });
     })();
     return () => { cancelled = true; };
   }, [tick]);

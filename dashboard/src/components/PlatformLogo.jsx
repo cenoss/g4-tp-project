@@ -4,6 +4,9 @@
 import { Landmark } from 'lucide-react';
 import { siLine, siMeta, siYoutube } from 'simple-icons';
 import { useI18n } from '../lib/i18n.jsx';
+import { cx } from '../lib/cx.js';
+import { usePanels } from '../panels/context.js';
+import { ActorPreview, usePreview } from './Preview.jsx';
 import nownews from '../assets/outlets/nownews.png';
 import setn from '../assets/outlets/setn.png';
 import tvbs from '../assets/outlets/tvbs.png';
@@ -26,6 +29,8 @@ const ICONS = { Google: GOOGLE_G, Meta: mono(siMeta), LINE: mono(siLine), YouTub
 const IMAGES = { NOWnews: nownews, TVBS: tvbs, SETN: setn };
 /** Actors drawn with an icon rather than a brand mark. */
 const LUCIDE = { Government: Landmark };
+/** Marks drawn dark on a transparent ground. */
+const DARK_MARKS = new Set(['SETN', 'TVBS']);
 
 export const hasLogo = (name) => [ICONS, IMAGES, LUCIDE].some((set) => Object.hasOwn(set, name ?? ''));
 
@@ -33,29 +38,58 @@ export const hasLogo = (name) => [ICONS, IMAGES, LUCIDE].some((set) => Object.ha
 export function PlatformLogo({ name, size = '1.15em', className = '', ...rest }) {
   const src = IMAGES[name];
   if (src) {
-    // Inside an SVG chart (x/y given) an <image>; in the page an <img>.
-    return rest.x !== undefined
-      ? <image className={`platform-logo outlet-logo ${className}`} href={src} width={size} height={size} aria-hidden="true" {...rest} />
-      : <img className={`platform-logo outlet-logo ${className}`} src={src} alt="" style={{ width: size, height: size }} {...rest} />;
+    // Inside an SVG chart (x/y given) an <image>; in the page an <img>. SETN and TVBS are dark marks: a pale plate keeps them visible on dark surfaces.
+    if (rest.x !== undefined) {
+      const { x, y, ...more } = rest;
+      const px = Number(size);
+      return (
+        <g>
+          {DARK_MARKS.has(name) && <rect className="logo-plate-rect" x={x - 1} y={y - 1} width={px + 2} height={px + 2} rx={3} aria-hidden="true" />}
+          <image className={cx('platform-logo outlet-logo', className)} href={src} x={x} y={y} width={size} height={size} aria-hidden="true" {...more} />
+        </g>
+      );
+    }
+    return <img className={cx('platform-logo outlet-logo', DARK_MARKS.has(name) && 'logo-dark-plate', className)} src={src} alt="" style={{ width: size, height: size }} {...rest} />;
   }
   const Icon = LUCIDE[name];
-  if (Icon) return <Icon className={`platform-logo actor-icon ${className}`} size={size} strokeWidth={2} aria-hidden="true" focusable="false" {...rest} />;
+  if (Icon) return <Icon className={cx('platform-logo text-ink-2', className)} size={size} strokeWidth={2} aria-hidden="true" focusable="false" {...rest} />;
   const icon = ICONS[name];
   if (!icon) return null;
   return (
-    <svg className={`platform-logo ${className}`} viewBox={icon.viewBox} width={size} height={size} aria-hidden="true" focusable="false" {...rest}>
+    <svg className={cx('platform-logo', className)} viewBox={icon.viewBox} width={size} height={size} aria-hidden="true" focusable="false" {...rest}>
       {icon.parts.map(([fill, d]) => <path key={fill} fill={fill} d={d} />)}
     </svg>
   );
 }
 
-/** Logo + name. */
-export function PlatformName({ name, label = name }) {
-  return <span className="platform-label"><PlatformLogo name={name} />{label}</span>;
+/** Static logo + name: for titles and labels that are not themselves controls. */
+export function PlatformName({ name, label = name, size }) {
+  return <span className="actor-label"><PlatformLogo name={name} size={size} />{label}</span>;
 }
 
-/** An actor's name; logo + name for actors that have a logo. */
-export function Actor({ name }) {
+/**
+ * An actor as a label: logo + name for actors that have a logo, the plain name otherwise. By default it is a button
+ * that opens the Actor panel (one gesture, one result, everywhere). `plain` renders it static, for places that are
+ * already a control or the panel's own title. Sentences use plain text (`actor(name)`), not this component.
+ */
+export function Actor({ name, plain = false, size }) {
   const { actor } = useI18n();
-  return hasLogo(name) ? <PlatformName name={name} label={actor(name)} /> : actor(name);
+  const label = hasLogo(name) ? <PlatformName name={name} label={actor(name)} size={size} /> : actor(name);
+  if (plain || name == null || name === 'market') return label;
+  return <ActorButton name={name}>{label}</ActorButton>;
+}
+
+/** The button form of an actor label: opens the Actor panel; hovering (or i) previews the actor's rating. */
+function ActorButton({ name, children }) {
+  const { actor, t } = useI18n();
+  const { open } = usePanels();
+  const preview = usePreview(<ActorPreview name={name} />, t('previewLabel'));
+  return (
+    <>
+      <button type="button" className="actor-link" aria-label={t('openActor', { who: actor(name) })} {...preview.props({ onClick: (e) => { e.preventDefault(); e.stopPropagation(); open('actor', name); } })}>
+        {children}
+      </button>
+      {preview.card}
+    </>
+  );
 }

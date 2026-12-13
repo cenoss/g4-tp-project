@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { PATHS } from '../collect/config.mjs';
 import { rebuildManifest, taipeiToday } from './lib.mjs';
 
-export const REVIEWERS = ['Peter', 'Adam', 'Calista', 'Bella', 'Helena'];
+import { REVIEWERS } from '../../src/lib/reviewers.js';
+export { REVIEWERS };
 export const FULL_REVIEW = 2; // the two-member rule (PRD §3.4 H4): an item is fully reviewed with two different members
 
 /**

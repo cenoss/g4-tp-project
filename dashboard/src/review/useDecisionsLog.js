@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SAMPLE_MODE } from '../lib/data.js';
 
 /**
- * The decisions history, data/decisions.json: emitted by the build when the room is on, served live by the dev server.
+ * The decisions history, data/decisions.json: the committed notes-free copy in public/data, served live by the dev server.
  * status 'loading' | 'ready' | 'missing' | 'failed'. In sample mode it is 'missing' without fetching (the log is about real data).
  */
 export function useDecisionsLog() {

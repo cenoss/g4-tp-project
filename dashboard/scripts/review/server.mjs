@@ -10,6 +10,7 @@ import { PATHS } from '../collect/config.mjs';
 import { REVIEWERS, ReviewError, approvalsNeeded, decide } from './items.mjs';
 import { createRunner } from './jobs.mjs';
 import { readInbox, saveInbox } from './inbox.mjs';
+import { decisionsJson } from './decisions.mjs';
 
 export const HOST = '127.0.0.1';
 const DECISIONS = ['approve', 'reject', 'request_changes'];
@@ -20,13 +21,19 @@ const digest = (s) => createHash('sha256').update(String(s)).digest();
 const pinOk = (given, pin) => !!pin && !!given && timingSafeEqual(digest(given), digest(pin));
 
 /** Starts the server. `pin` is required; `runnerOptions` lets tests swap hermes for a stand-in. */
-export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runnerOptions = {} } = {}) {
+export function startReviewServer({ pin, port = 0, staging = PATHS.staging, verified = PATHS.verified, runnerOptions = {} } = {}) {
   if (!pin) throw new Error('REVIEW_PIN is not set: add it to dashboard/.env');
   approvalsNeeded(); // a bad REQUIRED_APPROVALS stops the server now, not at the first decision
   const logFile = join(staging, 'decisions_log.csv');
   mkdirSync(staging, { recursive: true });
   if (!existsSync(logFile)) writeFileSync(logFile, LOG_COLUMNS);
-  const logDecision = ({ reviewer, id, action, note }) => appendFileSync(logFile, `${[new Date().toISOString(), reviewer, id, action, note ?? ''].map(csvCell).join(',')}\n`);
+  // The CSV (with notes) stays local and untracked; the published history is its notes-free copy in public/data,
+  // rewritten after every logged decision so committing public/data publishes it.
+  const publishLog = () => { mkdirSync(verified, { recursive: true }); writeFileSync(join(verified, 'decisions.json'), decisionsJson(staging)); };
+  const logDecision = ({ reviewer, id, action, note }) => {
+    appendFileSync(logFile, `${[new Date().toISOString(), reviewer, id, action, note ?? ''].map(csvCell).join(',')}\n`);
+    publishLog();
+  };
   // An agent's revision is logged beside the reviewers' decisions: who asked, which agent changed what.
   const onFinish = (job) => {
     if (job.status === 'done') for (const id of job.changed) logDecision({ reviewer: job.agent, id, action: 'revised', note: `${job.id}${job.note ? `; ${job.requested_by} asked: ${job.note}` : ''}` });

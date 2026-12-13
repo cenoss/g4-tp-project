@@ -5,7 +5,7 @@ import { buildHash, setQuery } from '../lib/route.js';
 import { useToast } from '../components/Toast.jsx';
 import { Button } from '../components/ui.jsx';
 import { useLive, useReview } from './context.js';
-import { isPersisted, lock, returnHash } from './gateStore.js';
+import { isPersisted, lock, returnHash, useAnalyst } from './gateStore.js';
 import { ConnState, JobTicker, ReadOnlyLine } from './StatusStrip.jsx';
 import { SignIn } from './slots.jsx';
 import { START_COMMAND } from './LocalOnly.jsx';
@@ -56,6 +56,7 @@ export default function RoomFrame({ section, counts, titleOf, display, onOpenShe
   const r = useReview();
   const { message } = useLive();
   const [storageNote, setStorageNote] = useState(() => !isPersisted());
+  const analyst = useAnalyst();
   const local = r.mode === 'local';
   const lockedTabs = !local || r.roomState === 'A1';
   const jobs = r.jobs ?? [];
@@ -67,6 +68,7 @@ export default function RoomFrame({ section, counts, titleOf, display, onOpenShe
       <header className="rm-console" aria-label={t('roomStatusLabel')}>
         <div className="rm-seg"><span className="rm-mark" aria-hidden><RadioTower size={16} /></span><span className="rm-roomname rm-hide-lg">{t('roomTitle')}</span></div>
         <div className="rm-seg"><ConnState /></div>
+        {!local && <div className="rm-seg"><span className="text-label">{t('analystAs', { who: analyst })}</span></div>}
         {!local && <div className="rm-seg"><ReadOnlyLine /></div>}
         {local && r.roomState !== 'A1' && <div className="rm-seg"><SignIn /></div>}
         <div className="rm-seg rm-seg-grow"><JobTicker titleOf={titleOf} /></div>

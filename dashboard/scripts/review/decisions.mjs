@@ -1,5 +1,5 @@
 // The published decisions history (data/decisions.json): data_staging/decisions_log.csv without its notes.
-// Generated at build time (and served live in dev) only when the control room is on (REVIEW_ACCESS_CODE set).
+// Written to public/data by the review server after each decision; served live in dev when the room is on.
 // Imports nothing from items.mjs or collect/config.mjs: those load .env and validate settings inside Vite's config process.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -39,7 +39,11 @@ export const decisionsCsvPath = (staging) => {
 const readLog = (staging) => { const p = decisionsCsvPath(staging); return existsSync(p) ? readFileSync(p, 'utf8') : ''; };
 export const decisionsJson = (staging) => `${JSON.stringify(publishDecisions(readLog(staging)), null, 2)}\n`;
 
-/** Vite plugin: live /data/decisions.json in dev, an emitted asset in the build. Does nothing when the room is off. */
+/**
+ * Vite plugin (dev only): serves /data/decisions.json live from the local CSV, so the room sees each decision at once.
+ * The build ships the committed notes-free copy, public/data/decisions.json, which the review server rewrites after every
+ * logged decision (the CSV itself is untracked: its notes stay on the machine).
+ */
 export function decisionsPlugin({ enabled = false, staging } = {}) {
   return {
     name: 'review-decisions',
@@ -50,13 +54,9 @@ export function decisionsPlugin({ enabled = false, staging } = {}) {
         try {
           res.setHeader('content-type', 'application/json; charset=utf-8');
           res.setHeader('cache-control', 'no-store');
-          res.end(decisionsJson(staging)); // re-read on every request, so the room sees each decision at once
+          res.end(decisionsJson(staging)); // re-read on every request
         } catch (e) { next(e); }
       });
-    },
-    generateBundle() {
-      if (!enabled) return;
-      this.emitFile({ type: 'asset', fileName: 'data/decisions.json', source: decisionsJson(staging) });
     },
   };
 }

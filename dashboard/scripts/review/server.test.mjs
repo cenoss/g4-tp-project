@@ -29,7 +29,7 @@ Object.assign(process.env, { FAKE_PROMPT: join(dir, 'prompt.txt'), FAKE_CWD: joi
 const { startReviewServer } = await import('./server.mjs');
 const { hideRejected } = await import('../../src/lib/visibility.js');
 const PIN = 'test-pin-1234';
-const srv = await startReviewServer({ pin: PIN, port: 0, staging: join(dir, 'staging'), runnerOptions: { hermes: fake, cwd: join(dir, 'cwd') } });
+const srv = await startReviewServer({ pin: PIN, port: 0, staging: join(dir, 'staging'), verified: join(dir, 'verified'), runnerOptions: { hermes: fake, cwd: join(dir, 'cwd') } });
 const base = `http://127.0.0.1:${srv.port}`;
 test.after(() => srv.close());
 
@@ -176,7 +176,7 @@ test('REQUIRED_APPROVALS=1: one member approves, a second can still sign, a thir
     assert.deepEqual([rec('REC-006').approved_by, rec('REC-006').approved_date], ['Peter, Helena', date]);
     assert.equal((await decide('Adam', 'rec:REC-006', 'approve')).status, 409); // two members is the most it takes
     process.env.REQUIRED_APPROVALS = '3';
-    assert.throws(() => startReviewServer({ pin: PIN, staging: join(dir, 'staging') }), /REQUIRED_APPROVALS must be 1 or 2/);
+    assert.throws(() => startReviewServer({ pin: PIN, staging: join(dir, 'staging'), verified: join(dir, 'verified') }), /REQUIRED_APPROVALS must be 1 or 2/);
   } finally { process.env.REQUIRED_APPROVALS = '2'; }
 });
 
@@ -256,4 +256,12 @@ test('a Claude Pro limit message stops the job and every run after it', async ()
   assert.equal(done.status, 'stopped_limit');
   const next = await post('/api/runs', { reviewer: 'Peter', agent: 'business-strategist' });
   assert.equal(next.status, 409);
+});
+
+test('every logged decision rewrites the notes-free public history', async () => {
+  assert.equal((await decide('Calista', 'brief:2026-W48', 'request_changes', 'private note text')).status, 200);
+  const pub = readFileSync(join(dir, 'verified/decisions.json'), 'utf8');
+  const last = JSON.parse(pub).rows.at(-1);
+  assert.deepEqual([last.reviewer, last.item, last.decision], ['Calista', 'brief:2026-W48', 'request_changes']);
+  assert.ok(!pub.includes('private note text') && !pub.includes('"note"'));
 });

@@ -13,15 +13,18 @@ video/node_modules
 video/out
 video/.venv
 
-# Per-machine Claude Code settings; two agent personas the dashboard never calls
+# Per-machine Claude Code settings, and agent personas used only for development (design, build, review).
+# Only the product's own agents (evidence-analyst, research-synthesist, business-strategist) are committed.
 .claude/settings.local.json
-.claude/agents/finance-fpa-analyst.md
-.claude/agents/sales-pipeline-analyst.md
+.claude/agents/*
+!.claude/agents/evidence-analyst.md
+!.claude/agents/research-synthesist.md
+!.claude/agents/business-strategist.md
 
-# Collection-run output in data_staging/ is regenerated; only the review ledger and evidence requests are kept
+# Collection-run output in data_staging/ is regenerated; only evidence requests are kept.
+# decisions_log.csv stays local (its notes are private); the published history is dashboard/public/data/decisions.json.
 data_staging/*
 !data_staging/.gitkeep
-!data_staging/decisions_log.csv
 !data_staging/evidence_requests.md
 
 # Scratch and superseded files

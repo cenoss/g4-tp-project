@@ -7,6 +7,7 @@ import { LOCK_KEY } from '../lib/reviewConn.js';
 import { isTyping } from '../components/Shortcuts.jsx';
 import { Button, FilterChip, State, Tag, ToggleButton } from '../components/ui.jsx';
 import { useLive, useReview } from './context.js';
+import { useAnalyst } from './gateStore.js';
 import ItemInspector, { EmptyInspector } from './ItemInspector.jsx';
 import { ItemTitle, Pips, itemTitle, shortTitle, signedText } from './labels.jsx';
 
@@ -49,7 +50,7 @@ export default function QueueView({ ordered, counts, data, log, loading, errors 
 
   const selected = route.query.get('item');
   const chip = CHIPS.includes(route.query.get('bucket')) ? route.query.get('bucket') : 'needs';
-  const me = r.roomState === 'A' ? r.reviewer : '';
+  const me = useAnalyst(); // the analyst named at the gate; "My work" works in the read-only room too
   const mine = !!me && route.query.get('who') === 'mine';
   const kind = route.query.get('kind');
 

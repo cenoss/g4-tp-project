@@ -1,0 +1,91 @@
+{
+  "generated": "2026-12-13T13:22:08.681Z",
+  "complete": false,
+  "rows": [
+    {
+      "time": "2026-12-06T14:17:30.651Z",
+      "reviewer": "Peter",
+      "item": "rec:REC-001",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:18:04.868Z",
+      "reviewer": "Peter",
+      "item": "verdict:Google:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:18:57.835Z",
+      "reviewer": "Peter",
+      "item": "outlet:NOWnews:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:19:54.900Z",
+      "reviewer": "Peter",
+      "item": "outlet:TVBS:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:19:55.823Z",
+      "reviewer": "Peter",
+      "item": "outlet:SETN:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:20:08.259Z",
+      "reviewer": "Peter",
+      "item": "verdict:Meta:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:20:15.120Z",
+      "reviewer": "Peter",
+      "item": "verdict:LINE:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:20:16.215Z",
+      "reviewer": "Peter",
+      "item": "verdict:YouTube:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:21:05.578Z",
+      "reviewer": "Peter",
+      "item": "rec:REC-005",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:21:18.280Z",
+      "reviewer": "Peter",
+      "item": "rec:REC-008",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:22:00.351Z",
+      "reviewer": "Peter",
+      "item": "rec:REC-009",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-06T14:22:12.515Z",
+      "reviewer": "Peter",
+      "item": "rec:REC-007",
+      "decision": "approve",
+      "job": null
+    }
+  ],
+  "dropped": 0
+}

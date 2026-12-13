@@ -55,7 +55,10 @@
     "owner_role_zh": "公共事務與法務（與東森國際）",
     "revisit_trigger": "rules",
     "status": "draft",
-    "approved_by": null
+    "approved_by": null,
+    "approvals": [
+      "Helena"
+    ]
   },
   {
     "rec_id": "REC-003",

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-13T19:39:43.171Z",
+  "generated": "2026-12-13T19:46:30.227Z",
   "complete": false,
   "rows": [
     {
@@ -91,6 +91,27 @@
       "reviewer": "Helena",
       "item": "verdict:Google:2026-12-06",
       "decision": "request_changes",
+      "job": null
+    },
+    {
+      "time": "2026-12-13T19:44:29.219Z",
+      "reviewer": "Helena",
+      "item": "outlet:ETtoday:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-13T19:44:33.165Z",
+      "reviewer": "Helena",
+      "item": "rec:REC-002",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-13T19:44:38.282Z",
+      "reviewer": "Helena",
+      "item": "brief:2026-W47",
+      "decision": "approve",
       "job": null
     }
   ],

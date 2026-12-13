@@ -101,17 +101,17 @@
     {
       "name": "outlets.json",
       "rows": 4,
-      "checksum": "c135be3c45450750"
+      "checksum": "e02825b13dc8495d"
     },
     {
       "name": "recommendations.json",
       "rows": 9,
-      "checksum": "a1e29fff7db212cd"
+      "checksum": "ec0d259714b04417"
     },
     {
       "name": "watch_briefs.json",
       "rows": 4,
-      "checksum": "95edb6f711e17b75"
+      "checksum": "0f8d20b36c9e0c7d"
     }
   ],
   "checked_by": "Peter"

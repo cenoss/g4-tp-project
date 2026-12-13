@@ -39,15 +39,15 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runn
   };
   const readBody = (req) => new Promise((resolve, reject) => {
     let raw = '';
-    req.on('data', (c) => { raw += c; if (raw.length > 1e6) { reject(new ReviewError('Body too large', 413)); req.destroy(); } });
-    req.on('end', () => { try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new ReviewError('Body is not JSON')); } });
+    req.on('data', (c) => { raw += c; if (raw.length > 1e6) { reject(new ReviewError('Body too large', 413, 'body_too_large')); req.destroy(); } });
+    req.on('end', () => { try { resolve(raw ? JSON.parse(raw) : {}); } catch { reject(new ReviewError('Body is not JSON', 400, 'bad_request')); } });
   });
   const publicJob = (j) => ({ ...j, log: runner.tail(j.id) });
   const sameHost = (req) => /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host ?? ''); // refuses DNS-rebinding names
 
   const server = createServer(async (req, res) => {
     try {
-      if (!sameHost(req)) throw new ReviewError('Not a local address', 403);
+      if (!sameHost(req)) throw new ReviewError('Not a local address', 403, 'not_local');
       const url = new URL(req.url, `http://${HOST}`);
       const path = url.pathname;
 
@@ -55,17 +55,23 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runn
         if (path === '/api/status') return send(res, 200, { ok: true, reviewers: REVIEWERS, required: approvalsNeeded(), running: runner.state.running, halted: runner.state.halted });
         if (path === '/api/inbox') return send(res, 200, readInbox());
         if (path === '/api/jobs') return send(res, 200, { jobs: runner.jobs.slice().reverse().map(publicJob), running: runner.state.running, halted: runner.state.halted });
-        throw new ReviewError('Not found', 404);
+        throw new ReviewError('Not found', 404, 'not_found');
       }
 
       // Everything below writes: it needs the PIN, whatever it is.
-      if (req.method !== 'POST') throw new ReviewError('Method not allowed', 405);
-      if (!pinOk(req.headers['x-review-pin'], pin)) throw new ReviewError('Wrong or missing PIN', 401);
+      if (req.method !== 'POST') throw new ReviewError('Method not allowed', 405, 'method_not_allowed');
+      if (!pinOk(req.headers['x-review-pin'], pin)) throw new ReviewError('Wrong or missing PIN', 401, 'pin_wrong');
       const body = await readBody(req);
+
+      // Sign-in check for the control room: the PIN (checked above) and a known reviewer. Writes and logs nothing.
+      if (path === '/api/session') {
+        if (!REVIEWERS.includes(body.reviewer)) throw new ReviewError(`"${body.reviewer}" is not a reviewer`, 403, 'not_reviewer');
+        return send(res, 200, { ok: true, reviewer: body.reviewer });
+      }
 
       if (path === '/api/decide') {
         const { reviewer, id, action, note } = body;
-        if (!DECISIONS.includes(action)) throw new ReviewError(`Unknown decision "${action}"`);
+        if (!DECISIONS.includes(action)) throw new ReviewError(`Unknown decision "${action}"`, 400, 'bad_request');
         const result = decide({ reviewer, id, action, note });
         logDecision({ reviewer, id, action, note });
         const job = action === 'request_changes' ? runner.addRevision({ id, kind: result.kind, by: reviewer, note: result.change.note }) : null;
@@ -75,21 +81,22 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, runn
       if ((m = /^\/api\/jobs\/([\w-]+)\/run$/.exec(path))) return send(res, 200, { job: publicJob(runner.run(m[1])) });
       if (path === '/api/inbox/save') return send(res, 200, { ok: true, rows: saveInbox(body.rows) });
       if (path === '/api/scripts') { // Collect, Load inbox, build the list, apply the rows marked Keep
-        if (!REVIEWERS.includes(body.reviewer)) throw new ReviewError('Pick a reviewer first', 403);
-        if (body.script === 'apply-review' && body.reviewer !== 'Peter') throw new ReviewError('Only Peter may apply approved rows', 403);
+        if (!REVIEWERS.includes(body.reviewer)) throw new ReviewError('Pick a reviewer first', 403, 'not_reviewer');
+        if (body.script === 'apply-review' && body.reviewer !== 'Peter') throw new ReviewError('Only Peter may apply approved rows', 403, 'only_peter');
         const job = runner.startOrDrop(runner.addScript(body.script, body.reviewer));
         if (body.script === 'apply-review') logDecision({ reviewer: body.reviewer, id: 'inbox', action: 'apply-review', note: job.id });
         return send(res, 200, { job: publicJob(job) });
       }
       if (path === '/api/runs') {
-        if (!REVIEWERS.includes(body.reviewer)) throw new ReviewError('Pick a reviewer first', 403);
+        if (!REVIEWERS.includes(body.reviewer)) throw new ReviewError('Pick a reviewer first', 403, 'not_reviewer');
         const job = runner.addFresh(body.agent, body.reviewer);
         return send(res, 200, { job: publicJob(runner.startOrDrop(job)) });
       }
-      throw new ReviewError('Not found', 404);
+      throw new ReviewError('Not found', 404, 'not_found');
     } catch (e) {
       if (!(e instanceof ReviewError)) console.error('review server:', e.message);
-      send(res, e.status ?? 500, { ok: false, error: e instanceof ReviewError ? e.message : 'Server error' });
+      const known = e instanceof ReviewError;
+      send(res, known ? e.status : 500, { ok: false, error: known ? e.message : 'Server error', code: known ? e.code : 'server_error' });
     }
   });
 

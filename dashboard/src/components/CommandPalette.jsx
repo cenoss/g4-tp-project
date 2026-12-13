@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Command, useCommandState } from 'cmdk';
-import { Anchor, BarChart3, CalendarRange, ClipboardList, Film, History, Search, User } from 'lucide-react';
+import { Anchor, BarChart3, CalendarRange, ClipboardList, Film, History, RadioTower, Search, User } from 'lucide-react';
 import { bothLangs, useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { buildHash, navigate } from '../lib/route.js';
 import { ACTORS } from '../lib/model.js';
 import { usePanels } from '../panels/context.js';
 import { hasLogo, PlatformLogo } from './PlatformLogo.jsx';
+import { ROOM_ENABLED } from '../review/gateConfig.js';
+import { useUnlocked } from '../review/gateStore.js';
 
 const RECENT_KEY = 'psd.recent';
 const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) ?? []; } catch { return []; } };
@@ -31,6 +33,7 @@ export function CommandPalette({ open, setOpen }) {
   const { open: openPanel } = usePanels();
   const ref = useRef(null);
   const [q, setQ] = useState('');
+  const unlocked = useUnlocked(); // the control room is offered only once unlocked in this browser session
 
   useEffect(() => {
     const dlg = ref.current;
@@ -44,6 +47,7 @@ export function CommandPalette({ open, setOpen }) {
       { k: 'page:watch', icon: CalendarRange, key: 'navWatch', run: () => navigate(buildHash('watch')) },
       { k: 'page:analytics', icon: BarChart3, key: 'navAnalytics', run: () => navigate(buildHash('analytics')) },
       { k: 'page:video', icon: Film, key: 'navVideo', run: () => navigate(buildHash('video')) },
+      ...(ROOM_ENABLED && unlocked ? [{ k: 'page:review', icon: RadioTower, key: 'openRoom', run: () => navigate(buildHash('review')) }] : []),
     ].map((p) => ({ ...p, text: t(p.key), kw: bothLangs(p.key) }));
     const actors = ACTORS.map((a) => ({ k: `actor:${a}`, icon: User, logo: hasLogo(a) ? a : null, text: actor(a), kw: [a, actor(a), ...bothLangs(`a_${a}`)], run: () => openPanel('actor', a) }));
     const moves = (data.events ?? []).filter((e) => e.checked_by).sort((a, b) => b.event_date.localeCompare(a.event_date)).map((e) => ({
@@ -55,7 +59,7 @@ export function CommandPalette({ open, setOpen }) {
     }));
     const weeks = (data.watch_briefs ?? []).map((b) => ({ k: `week:${b.week}`, icon: CalendarRange, text: `${t('navWatch')} ${b.week}`, kw: [b.week, 'port 港口'], run: () => navigate(buildHash('watch', b.week)) }));
     return { pages, actors, moves, cards, weeks };
-  }, [data, actor, pick, t, openPanel]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data, actor, pick, t, openPanel, unlocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const all = useMemo(() => Object.values(items).flat(), [items]);
   const choose = (it) => { pushRecent({ k: it.k }); setOpen(false); setTimeout(it.run, 0); };

@@ -69,20 +69,34 @@ The app reads only `public/data/*` (the PRD §4.4 `/data` folder): `events.json`
 11. **What-if verdicts on Harbor** are worked out in the page from the §2.3 rule and shown as a dashed "scenario" badge. They are never saved and never replace a stored rating or verdict.
 12. **Personal marks on Harbor** (moves reviewed, cards followed up, "new since your last visit") are kept in the reader's own browser (`localStorage`). They are not shared with the team and do not touch the data files. A move counts as new when its `checked_date` (else `event_date`) is after the reader's previous visit.
 
-## Review mode (team demo, local only)
+## Review control room
 
-Review mode lets the team approve, reject or send back items in the site itself (PRD H2 to H4). It exists only in the local preview: the built and published site is read-only and contains no review code.
+`#/review` is the analysts' room: one queue of every reviewable item (platform verdicts, outlet ratings including ETtoday's own row, action cards, weekly briefs), the item's detail with its evidence and rule checks, the decisions history, agent runs and the H2 inbox. Management pages no longer carry review buttons. Open it by URL (for example `http://localhost:5173/#/review` or the published site's `…/#/review`); after you unlock it, the side menu and search offer "Control room" for the rest of the browser session.
+
+**Two states.** On the published site the room is **read-only**: the queue, items, sign-offs and decisions history come from the published data. Deciding, agent runs and the inbox need the local review server, and the room says so. Locally, with the server running, it is writable.
 
 ```
-# one-time: add REVIEW_PIN=<the team PIN> to dashboard/.env (never committed, never printed)
+# one-time, in dashboard/.env (never committed, never printed): REVIEW_PIN=<team PIN>  REVIEW_ACCESS_CODE=<access code>
 npm run review-mode     # terminal 1: review server on 127.0.0.1:39217 (REVIEW_PORT to change it)
-npm run dev             # terminal 2: the preview, http://localhost:5173
+npm run dev             # terminal 2: http://localhost:5173/#/review
 ```
 
-- Top bar: pick your name and enter the PIN (kept for the browser session). Without the PIN the server refuses every write.
-- `REQUIRED_APPROVALS` in `dashboard/.env` (1 or 2, default 2) sets how many different members must approve. With 1, an approved item shows "Approved by Peter (one reviewer; second review pending)", Harbor shows a note, and a second member can still add the second sign-off. Back to 2 when the team is whole.
-- An item (platform verdict, rival-outlet rating, action card, weekly brief with its headline, the Harbor headline) becomes **approved** only when **two different members** approve it. Reject needs a reason, Request changes needs a note and adds a job for the owning agent (Research Synthesist for verdicts and ratings; Business Strategist for cards, briefs and headlines).
-- **Runs** page: the job queue, **Run now** per job, and a fresh run per agent. Nothing starts by itself; one job at a time; Hermes runs from `~/work/hermes-runs` (never inside the project). An agent's answer is checked against the schema and PRD rules, only the item named can change, and it returns as a draft with its sign-offs cleared. A Claude Pro limit message stops everything until review mode is restarted. Logs: `data_staging/runs/`.
-- **Inbox** page: `data_staging/review.csv` as a table (Keep / Drop, note, fix tags), Collect, Load inbox, Refresh list, and Apply (Peter only).
+Without `REVIEW_ACCESS_CODE` the room is not offered, in dev or in a build (`#/review` goes to Harbor). The published build takes it from the GitHub repo secret `REVIEW_ACCESS_CODE`.
+
+**Three separate credentials.** The access code opens the room (checked in the browser). Your name attributes each decision. The team PIN authorises each write (checked by the server when you sign in, and on every write).
+
+**What the access code does and does not do.** It is a courtesy lock, not security. The site is static: anyone can download the code's hash and try codes offline, and everything the room shows (`public/data/*.json`, `data/decisions.json`) can be downloaded by anyone with the URL. Use a long passphrase (four or more random words) that is **unrelated to `REVIEW_PIN`**, never rename it `VITE_REVIEW_ACCESS_CODE` (`VITE_` variables are copied into the site as plain text), and remember that changing it locks everyone out until they enter the new one. The decisions history on the site lists who decided what and when, without notes; reviewer names were already public in `approved_by`. **`data_staging/decisions_log.csv` is committed to this public repository with its notes** (reject reasons, change requests, agent revisions), so write notes as you would write in public.
+
+**Rules.**
+- An item becomes **approved** only when **two different members** approve it. `REQUIRED_APPROVALS` in `dashboard/.env` (1 or 2, default 2) sets how many must approve; with 1, an approved item shows "Approved by Peter (one reviewer; second review pending)", Harbor shows a note, and a second member can still add the second sign-off. Back to 2 when the team is whole.
+- Reject needs a reason. Request changes needs a note, clears the item's sign-offs (the room says whose first) and queues a job for the owning agent (Research Synthesist for verdicts and ratings; Business Strategist for cards and briefs). A rejected item reopens only through Request changes.
+- Nothing runs by itself: **Run now** starts a job, one job at a time, up to 20 minutes. Hermes runs from `~/work/hermes-runs` (never inside the project). An agent's answer is checked against the schema and PRD rules, only the item named can change, and it returns as a draft for re-review, with the changed fields marked. A Claude Pro limit message stops every run until review mode is restarted (decisions still work). Logs: `data_staging/runs/`.
 - Every decision and agent revision is appended to `data_staging/decisions_log.csv`.
-- Summary mode hides rejected items; Detail mode shows them with the reason. "Mark as read (only you)" stays personal to the browser and is not an approval.
+
+**Inbox.** `data_staging/review.csv` as a list: Keep or Drop each row, add a note or fixes, then Collect, Load inbox and Refresh list. Unsaved choices survive script runs and reloads; the scripts are blocked until you save or discard. Apply (Peter only) shows a summary of what it will write first.
+
+**Keyboard.** In the queue: ↑ ↓ (or j k) to move, `a` approve, `c` request changes, `r` reject, `Enter` to the decision buttons, `m` my work, `/` the filter. `?` lists every key.
+
+**Old links** `#/runs` and `#/inbox` open the room's tabs.
+
+Summary mode hides rejected items on the management pages; Detail mode shows them with the reason. "Mark as read (only you)" stays personal to the browser and is not an approval.

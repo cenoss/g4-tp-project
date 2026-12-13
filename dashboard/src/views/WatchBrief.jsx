@@ -12,9 +12,8 @@ import { ActionCard, FeedItem } from '../components/cards.jsx';
 import { ObjectLink } from '../components/ObjectLink.jsx';
 import { useCopy } from '../components/Toast.jsx';
 import { useTracking } from '../lib/tracking.jsx';
-import { ReviewActions } from '../review/slots.jsx';
-import { useReview } from '../review/context.js';
 import { Actor } from '../components/PlatformLogo.jsx';
+import { WeekStrip } from '../charts/WeekRibbon.jsx';
 
 const WEEK = /^\d{4}-W\d{2}$/;
 
@@ -42,7 +41,10 @@ export default function WatchBrief() {
       <WeekBar briefs={briefs} brief={brief} idx={idx} />
       <BriefHeadline brief={brief} />
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6 items-start">
-        <div className="min-w-0 flex flex-col gap-6"><Moves brief={brief} /></div>
+        <div className="min-w-0 flex flex-col gap-6">
+          <WeekStrip brief={brief} />
+          <Moves brief={brief} />
+        </div>
         <div className="min-w-0 flex flex-col gap-4">
           <TriggersFired brief={brief} />
           <VerdictStatus brief={brief} />
@@ -93,7 +95,6 @@ function BriefHeadline({ brief }) {
         <DraftTag status={brief.status} />
       </div>
       {sentence ? <h2 id="week-headline">{sentence}</h2> : <h2 id="week-headline" className="pending">{t('headlinePending')}</h2>}
-      <ReviewActions id={`brief:${brief.week}`} record={brief} label={t('briefAndHeadline')} />
     </section>
   );
 }
@@ -109,7 +110,7 @@ function Moves({ brief }) {
 
   return (
     <Card as="section" aria-labelledby="sec-moves">
-      <Header level={2} id="sec-moves" title={t('movesTitle')} sub={t('moveShortPortSub')} desc={t('movesSub')} />
+      <Header level={2} id="sec-moves" title={t('movesTitle')} sub={t('moveShortPortSub')} desc={t('movesSub')} meta={<a className="text-link text-meta" href={buildHash('analytics', 'timeline', { wk: brief.week, range: 'all' })}>{t('seeWeekOnTimeline')}</a>} />
       {errors.events && <FileError file="events.json" />}
       {brief.moves.length === 0 ? (
         <State kind="quiet" size="sm">{t('quietWeek')}</State>
@@ -196,7 +197,6 @@ const TRIGGER_ICON = { fired: CircleAlert, clear: CircleCheck, unavailable: Circ
 
 function TriggersFired({ brief }) {
   const { t, detail } = useI18n();
-  const review = useReview();
   const { data } = useDash();
   const win = { from: brief.period_start, to: brief.period_end };
   const results = useMemo(() => evaluateTriggers(data, win), [data, win.from, win.to]);
@@ -218,7 +218,7 @@ function TriggersFired({ brief }) {
                 <div className="text-meta font-medium text-ink">{t(`trig_${r.id}`)} <span className={status === 'fired' ? 'font-semibold' : 'text-muted font-normal'}>· {t(status)}</span></div>
                 {stored.length > 0 ? (
                   <div className="mt-1 flex flex-wrap gap-1.5">
-                    {stored.map((s) => <Tag key={trigKey(s)} wrap>{s.player ? <Actor name={s.player} /> : t('allPlayers')}{(detail || review.available) && s.detail && <> · <LinkedText text={s.detail} /></>}</Tag>)}
+                    {stored.map((s) => <Tag key={trigKey(s)} wrap>{s.player ? <Actor name={s.player} /> : t('allPlayers')}{detail && s.detail && <> · <LinkedText text={s.detail} /></>}</Tag>)}
                   </div>
                 ) : <p className="text-label text-muted">{t(`trig_${r.id}_rule`)}</p>}
               </div>

@@ -78,7 +78,13 @@ export function ActorPreview({ name }) {
       <span className="font-semibold text-meta"><PlatformName name={name} label={actor(name)} /></span>
       {p && <span className="flex flex-wrap items-center gap-2"><VerdictBadge verdict={p.current.verdict} /><DraftTag status={p.current.status} /></span>}
       {o && <span className="flex flex-wrap items-center gap-2"><MonitorTag value={monitoringFor(o.current.market_commonality, o.current.resource_similarity)} /><DraftTag status={o.current.status} /></span>}
-      {rec ? <span className="text-label text-muted">{t('ratedByPeople', { date: rec.rated_date })}</span> : <span className="text-label text-muted">{t('noRatingsFor')}</span>}
+      {p && (
+        <span className="flex flex-col gap-0.5 text-label text-ink-2">
+          <span>{t('cooperation_value')}: {t(`r_${p.current.cooperation_value}`)}</span>
+          <span>{t('competition_pressure')}: {t(`r_${p.current.competition_pressure}`)}</span>
+        </span>
+      )}
+      {rec ? <span className="text-label text-muted">{t('ratedByPeople', { date: rec.rated_date })} · {t('notSetByTool')}{rec.evidence_ids?.length ? ` · ${t('evidenceRecordsN', { n: rec.evidence_ids.length })}` : ''}</span> : <span className="text-label text-muted">{t('noRatingsFor')}</span>}
     </>
   );
 }

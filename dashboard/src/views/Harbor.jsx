@@ -3,6 +3,8 @@ import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { buildHash, navigate, setQuery, useRoute } from '../lib/route.js';
 import { verdictBoard } from '../lib/model.js';
+import { readCoverage, windowQualifier } from '../lib/viz.js';
+import { WeekRibbon } from '../charts/WeekRibbon.jsx';
 import { Card, Disclaimer, DraftTag, Header, Tag } from '../components/ui.jsx';
 import { useTracking } from '../lib/tracking.jsx';
 import { useWatch } from '../lib/watchContext.jsx';
@@ -12,7 +14,6 @@ import { WatchTower } from './harbor/WatchTower.jsx';
 import { RadioSatellite } from './harbor/RadioSatellite.jsx';
 import { HowVerdict, Transponder } from './harbor/Transponder.jsx';
 import { SinceLastVisit } from './harbor/SinceLastVisit.jsx';
-import { ReviewActions } from '../review/slots.jsx';
 
 /**
  * Harbor: the dashboard home page, the PRD §5.5 one-page executive brief, and interactive: focus a platform to narrow the
@@ -61,6 +62,8 @@ export default function Harbor() {
         <Kpis watch={watch} board={board} recs={data.recommendations} filters={filters} setFilters={setFilters} />
       </div>
 
+      <WeekRibbon weekFilter={filters.week} onWeek={(w) => { setFilters({ ...filters, week: w }); if (w) document.getElementById('watch')?.scrollIntoView({ block: 'start' }); }} />
+
       <div className="max-lg:order-1"><Transponder board={board} inReview={inReview} player={player} onFocus={setPlayer} /></div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-6 items-start">
@@ -85,20 +88,30 @@ export default function Harbor() {
 /** Four counts from the data already on the page; nothing here is estimated. The first two narrow the Watch Tower. */
 function Kpis({ watch, board, recs, filters, setFilters }) {
   const { t } = useI18n();
+  const { manifest } = useDash();
+  const cov = useMemo(() => readCoverage(manifest), [manifest]);
+  // Which source groups start after the 90-day window does: the count is a count of what was collected, and says so.
+  const qualifier = windowQualifier(cov, watch.start);
   const rated = board.filter((p) => p.current.verdict !== 'none').length;
   const highCount = watch.moves.filter((e) => e.relevance === 'high').length;
   const items = [
     { k: 'kpiMoves', v: watch.moves.length, go: () => { setFilters(NO_FILTERS); document.getElementById('watch')?.scrollIntoView({ block: 'start' }); } },
     { k: 'kpiHigh', v: highCount, go: () => { setFilters({ ...NO_FILTERS, highOnly: true }); document.getElementById('watch')?.scrollIntoView({ block: 'start' }); } },
     { k: 'kpiAwaiting', v: recs ? recs.filter((r) => r.status === 'draft').length : '—', go: () => document.getElementById('actions')?.scrollIntoView({ block: 'start' }) },
-    { k: 'kpiRated', v: board.length ? `${rated}/${board.length}` : '—', go: () => document.getElementById('platforms')?.scrollIntoView({ block: 'start' }) },
+    { k: 'kpiRated', v: board.length ? t('xOfY', { x: rated, y: board.length }) : '—', pips: board.length ? [rated, board.length] : null, go: () => document.getElementById('platforms')?.scrollIntoView({ block: 'start' }) },
   ];
   return (
     <dl className="kpi-grid" aria-label={t('kpiLabel')}>
       {items.map((it) => (
         <div key={it.k} className="kpi is-link">
-          <dt><button type="button" onClick={it.go}>{t(it.k)}</button></dt>
-          <dd>{it.v}</dd>
+          <dt>
+            <button type="button" onClick={it.go}>{t(it.k)}</button>
+            {it.k === 'kpiMoves' && qualifier.length > 0 && <span className="kpi-note">{t('kpiMovesQualifier', { list: qualifier.map((q) => t('covGroupFrom', { group: t(`covGroup_${q.group}`), date: q.from })).join('; ') })}</span>}
+          </dt>
+          <dd>
+            {it.v}
+            {it.pips && <span className="kpi-pips" aria-hidden>{Array.from({ length: it.pips[1] }, (_, i) => <i key={i} className={i < it.pips[0] ? 'on' : ''} />)}</span>}
+          </dd>
         </div>
       ))}
     </dl>
@@ -123,7 +136,6 @@ function Headline({ brief }) {
       {sentence ? <h2 id="headline">{sentence}</h2> : <h2 id="headline" className="pending">{t('headlinePending')}</h2>}
       <p className="text-meta text-muted">{t('question')}</p>
       {detail && <p className="text-label text-muted">{t('version')}: <span className="mono">{manifest?.version ?? '—'}</span></p>}
-      {brief && <ReviewActions id={`brief:${brief.week}`} record={brief} label={`${t('briefAndHeadline')} · ${brief.week}`} />}
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import Papa from 'papaparse';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { VALIDATORS } from './schema.js';
 
 // Every view reads exactly these files from /data (PRD v3 §4.4).
@@ -57,7 +57,8 @@ export function useFile(name) {
  */
 export function useDashboardData() {
   const [state, setState] = useState({ status: 'loading', manifest: null, data: {}, errors: {}, attemptedAt: null });
-  const [tick, setTick] = useState(0); // review mode bumps it after a decision, so the page shows the change at once
+  const [tick, setTick] = useState(0); // the control room bumps it after a decision, so the page shows the change at once
+  const pending = useRef([]); // resolvers of reload() calls, settled once the load they triggered has set its state
 
   useEffect(() => {
     let cancelled = false;
@@ -73,10 +74,11 @@ export function useDashboardData() {
         else errors[key] = r.reason?.message ?? 'Failed to load';
       });
       setState({ status: 'ready', manifest, data, errors, attemptedAt: Date.now() });
+      pending.current.splice(0).forEach((resolve) => resolve());
     })();
     return () => { cancelled = true; };
   }, [tick]);
 
-  const reload = useCallback(() => new Promise((resolve) => { setTick((n) => n + 1); setTimeout(resolve, 300); }), []);
+  const reload = useCallback(() => new Promise((resolve) => { pending.current.push(resolve); setTick((n) => n + 1); }), []);
   return { ...state, reload };
 }

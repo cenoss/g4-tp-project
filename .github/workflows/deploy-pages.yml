@@ -31,6 +31,9 @@ jobs:
           cache-dependency-path: dashboard/package-lock.json
       - run: npm ci
       - run: npm run build
+        env:
+          # Analyst control room. Only its SHA-256 hash reaches the site; unset or empty = no control room (fail closed).
+          REVIEW_ACCESS_CODE: ${{ secrets.REVIEW_ACCESS_CODE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dashboard/dist

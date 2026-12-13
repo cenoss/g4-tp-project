@@ -1,13 +1,14 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import {
-  ArrowDown, ArrowLeftRight, BarChart3, ChevronsUp, CircleHelp, Crosshair, Eye, Handshake, Minus, Swords, Table2, XCircle, Zap,
+  ArrowDown, ArrowLeftRight, ArrowUp, ArrowUpDown, BarChart3, ChevronsUp, CircleHelp, Crosshair, Eye, Handshake, Minus, Swords, Table2, XCircle, Zap,
 } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { cx } from '../lib/cx.js';
 import { splitIds } from '../lib/evidence.js';
+import { setQuery, useRoute } from '../lib/route.js';
+import { nextDir, parseSort, sortParam, sortRows } from '../lib/viz.js';
 import { usePanels } from '../panels/context.js';
-import { useReview } from '../review/context.js';
 import { Button, Card, State, Tag } from './primitives.jsx';
 import { EvidencePreview, usePreview } from './Preview.jsx';
 
@@ -29,12 +30,19 @@ export const figureValue = (f) => (f.unit === 'pct' ? fmt.pct(f.value, 0) : f.un
  * The table toggle is the accessible fallback for every chart. `titleAsQuestion` shows the question as the heading
  * when the title would repeat its section's title; `insufficient` (fewer than two periods) shows the table only.
  */
-export function ChartCard({ id, title, question, source, asOf, indicative, contextOnly, unverified, ids, legend, note, table, error, empty, insufficient, tall = false, controls, titleAsQuestion = false, className = '', children, plot = true }) {
-  const { t } = useI18n();
-  const { reload } = useDash();
-  const [view, setView] = useState('chart');
-  const showTable = insufficient || view === 'table';
+export function ChartCard({
+  id, title, question, source, asOf, indicative, contextOnly, unverified, ids, legend, note, table, error, empty, insufficient, tall = false, controls, toolbar,
+  titleAsQuestion = false, summary, takeaway, roleDesc, keys = false, coverage, credit, ignored = false, className = '', children, plot = true,
+}) {
+  const { t, detail } = useI18n();
+  const route = useRoute();
+  // Chart or table is part of the URL (`view=V3,C1` lists the charts showing their table), so a link reproduces the view.
+  const views = (route.query.get('view') ?? '').split(',').filter(Boolean);
+  const showTable = insufficient || views.includes(id);
+  const toggleView = () => setQuery({ view: (showTable ? views.filter((v) => v !== id) : [...views, id]).join(',') || null });
 
+  const live = !error && !empty;
+  const describedBy = live ? `${id}-summary${keys ? ` ${id}-keys` : ''}` : undefined;
   let body;
   if (error) body = <FileError file={error} />;
   else if (empty) body = <State kind="empty">{t('noDataFor', { what: title })}</State>;
@@ -42,34 +50,50 @@ export function ChartCard({ id, title, question, source, asOf, indicative, conte
     body = (
       <>
         {insufficient && <State kind="insufficient" size="sm">{t('insufficientPeriods')}</State>}
-        <DataTable {...table} label={title} />
+        <DataTable {...table} label={title} chartId={id} />
       </>
     );
-  } else body = plot ? <div className={cx('chart-frame', tall ? 'h-[320px]' : 'h-[280px]')} role="group" aria-label={`${title}. ${question}`}>{children}</div> : children;
+  } else {
+    body = (
+      <div
+        role="group" aria-roledescription={roleDesc} aria-label={`${title}. ${question}`} aria-describedby={describedBy}
+        className={plot ? cx('chart-frame', tall ? 'h-[320px]' : 'h-[280px]') : undefined}
+      >
+        {children}
+      </div>
+    );
+  }
 
-  const live = !error && !empty;
   return (
     <Card as="section" className={cx(empty && 'self-start', className)} aria-labelledby={`${id}-title`} id={id}>
       <header className="flex flex-wrap items-start gap-x-3 gap-y-2 mb-3">
         <Tag variant="id" className="mt-0.5">{id}</Tag>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-56 max-sm:basis-[calc(100%-3rem)]">
           <h3 id={`${id}-title`} className="text-card text-ink">{titleAsQuestion ? question : title}</h3>
           {!titleAsQuestion && <p className="desc text-meta text-muted mt-0.5">{question}</p>}
         </div>
-        {controls}
-        {table && live && (
-          <Button
-            size="sm" aria-pressed={showTable} disabled={insufficient} title={insufficient ? t('insufficientPeriods') : undefined}
-            onClick={() => setView(view === 'chart' ? 'table' : 'chart')}
-          >
-            {showTable && !insufficient ? <BarChart3 size={14} aria-hidden /> : <Table2 size={14} aria-hidden />}
-            {showTable && !insufficient ? t('showChart') : t('showTable')}
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2 max-sm:basis-full min-w-0 max-w-full">
+          {controls}
+          {table && live && (
+            <Button
+              size="sm" aria-pressed={showTable} disabled={insufficient} title={insufficient ? t('insufficientPeriods') : undefined}
+              onClick={toggleView}
+            >
+              {showTable && !insufficient ? <BarChart3 size={14} aria-hidden /> : <Table2 size={14} aria-hidden />}
+              {showTable && !insufficient ? t('showChart') : t('showTable')}
+            </Button>
+          )}
+        </div>
       </header>
+      {ignored && live && <State kind="quiet" size="sm">{t('filtersIgnored')}</State>}
+      {live && summary && <p id={`${id}-summary`} className={cx('text-meta text-ink-2 mb-2', !detail && 'sr-only')}>{summary}</p>}
+      {live && keys && <span id={`${id}-keys`} className="sr-only">{t('chartKeysHint')}</span>}
+      {live && !showTable && takeaway && <p className="chart-takeaway">{takeaway}</p>}
+      {live && !showTable && toolbar && <div className="chart-toolbar">{toolbar}</div>}
       {legend && !showTable && live && <div className="legend">{legend}</div>}
       {body}
       {note && live && <p className="card-note">{note}</p>}
+      {live && (credit || coverage) && <div className="chart-foot-note">{credit}{coverage}</div>}
       <CardFoot source={source} asOf={asOf} indicative={indicative} contextOnly={contextOnly} unverified={unverified} ids={ids} />
     </Card>
   );
@@ -124,12 +148,11 @@ export function LinkedText({ text }) {
   return splitIds(text).map((part, i) => (i % 2 ? <EvidenceId key={i} id={part} /> : part));
 }
 
-/** Verified record IDs behind a point, each clickable. Detail mode, or review mode (reviewers check the evidence in Summary too). */
-export function Ids({ ids, max = 6, className = '' }) {
+/** Verified record IDs behind a point, each clickable. Detail mode, or `always` (the control room shows evidence ids in every mode). */
+export function Ids({ ids, max = 6, className = '', always = false }) {
   const { t, detail } = useI18n();
-  const review = useReview();
   const [all, setAll] = useState(false);
-  if (!(detail || review.available) || !ids?.length) return null;
+  if (!(detail || always) || !ids?.length) return null;
   const shown = all ? ids : ids.slice(0, max);
   return (
     <span className={cx('ids', className)}>
@@ -139,22 +162,52 @@ export function Ids({ ids, max = 6, className = '' }) {
   );
 }
 
-/** 3.17 DataTable: a focusable, labelled region so keyboard users can scroll it. */
-export function DataTable({ columns, rows, label, zebra = false }) {
+/**
+ * 3.17 DataTable: a focusable, labelled region so keyboard users can scroll it. With a `chartId` every column header is a
+ * sort button (default, then ascending, then descending, then default); the sort lives in the URL and reorders the table only.
+ * A column with `ratingOrder` sorts by Insufficient evidence, Low, Moderate, High, and says it is not a score.
+ */
+export function DataTable({ columns, rows, label, zebra = false, chartId }) {
+  const { t, lang } = useI18n();
+  const route = useRoute();
+  const [msg, setMsg] = useState('');
+  const parsed = chartId ? parseSort(route.query.get('sort')) : null;
+  const active = parsed && parsed.chart === chartId && columns.some((c) => c.key === parsed.key && !c.nosort) ? parsed : null;
+  const col = active && columns.find((c) => c.key === active.key);
+  const sorted = useMemo(() => sortRows(rows, col, active?.dir, lang === 'zh' ? 'zh-TW' : 'en'), [rows, col, active?.dir, lang]);
+  const onSort = (c) => {
+    const dir = nextDir(active?.key === c.key ? active.dir : null);
+    setQuery({ sort: sortParam(chartId, c.key, dir) });
+    setMsg(dir ? t('sortedBy', { col: c.label, dir: t(dir === 'asc' ? 'ascending' : 'descending') }) : t('sortedDefault'));
+  };
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
       <table className={cx('data', zebra && 'zebra')}>
         <thead>
-          <tr>{columns.map((c) => <th key={c.key} className={c.num ? 'num' : ''} scope="col">{c.label}</th>)}</tr>
+          <tr>
+            {columns.map((c) => {
+              const dir = active?.key === c.key ? active.dir : null;
+              if (!chartId || c.nosort || typeof c.label !== 'string') return <th key={c.key} className={c.num ? 'num' : ''} scope="col">{c.label}</th>;
+              const Icon = dir === 'asc' ? ArrowUp : dir === 'desc' ? ArrowDown : ArrowUpDown;
+              return (
+                <th key={c.key} className={cx('sortable', c.num && 'num')} scope="col" aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}>
+                  <button type="button" onClick={() => onSort(c)} title={c.ratingOrder ? t('ratingOrderNote') : undefined} aria-label={`${t('sortBy', { col: c.label })}${c.ratingOrder ? `. ${t('ratingOrderNote')}` : ''}`}>
+                    {c.label}<Icon size={12} aria-hidden />
+                  </button>
+                </th>
+              );
+            })}
+          </tr>
         </thead>
         <tbody>
-          {rows.map((r, i) => (
+          {sorted.map((r, i) => (
             <tr key={i}>
               {columns.map((c) => <td key={c.key} className={cx(c.num && 'num', c.wrap && 'wrap')}>{c.format ? c.format(r[c.key], r) : (r[c.key] ?? '—')}</td>)}
             </tr>
           ))}
         </tbody>
       </table>
+      <div className="sr-only" role="status" aria-live="polite">{msg}</div>
     </div>
   );
 }
@@ -186,7 +239,7 @@ export function ChartTooltip({ active, payload, label, labelFormatter, valueForm
   );
 }
 
-const VERDICT_ICON = { partner: Handshake, both: ArrowLeftRight, rival: Swords, low_priority: Minus, none: CircleHelp };
+export const VERDICT_ICON = { partner: Handshake, both: ArrowLeftRight, rival: Swords, low_priority: Minus, none: CircleHelp };
 
 /** Verdict colour is always paired with an icon and a label. */
 export function VerdictBadge({ verdict, size = 'md' }) {
@@ -212,11 +265,13 @@ export function Rating({ value, label, tone = 'neutral', inline = false, showLab
   const n = LEVEL[value] ?? 0;
   const insufficient = value === 'insufficient_evidence';
   const text = t(`r_${value ?? 'null'}`);
+  const showName = label && (!inline || showLabel);
+  // The level is always written out: segments alone invite reading "2 of 3" as a score.
   return (
-    <span className={cx('meter', `tone-${tone}`, insufficient && 'insufficient', inline && 'inline')} title={label ? `${label}: ${text}` : undefined}>
-      {label && (!inline || showLabel) && <span className={inline ? 'text-label text-muted' : 'meter-label'}>{label}</span>}
-      <span className="meter-bars" aria-hidden>{[1, 2, 3].map((i) => <i key={i} className={i <= n ? 'on' : ''} />)}</span>
-      <span className={inline ? 'sr-only' : 'meter-value'}>{inline && label ? `${label}: ` : ''}{text}</span>
+    <span className={cx('meter', `tone-${tone}`, insufficient && 'insufficient', inline && 'meter-inline')} title={label ? `${label}: ${text}` : undefined}>
+      {showName && <span className={inline ? 'text-label text-muted' : 'meter-label'}>{label}</span>}
+      <span className="meter-bars" aria-hidden>{insufficient ? <i className="wide" /> : [1, 2, 3].map((i) => <i key={i} className={i <= n ? 'on' : ''} />)}</span>
+      <span className="meter-value">{label && !showName ? <span className="sr-only">{label}: </span> : null}{text}</span>
     </span>
   );
 }

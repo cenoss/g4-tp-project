@@ -4,7 +4,6 @@ import { useDash } from '../../lib/dash.js';
 import { HORIZONS, cardIssues, topActionsByHorizon } from '../../lib/model.js';
 import { Card, FileError, Header, State, Tag } from '../../components/ui.jsx';
 import { ActionCard, FollowToggle } from '../../components/cards.jsx';
-import { useReview } from '../../review/context.js';
 
 /**
  * Radio Satellite: the top actions, one tab per horizon (arrow keys move between tabs), narrowed to the focused
@@ -13,7 +12,6 @@ import { useReview } from '../../review/context.js';
 export function RadioSatellite({ board, player }) {
   const { t, actor } = useI18n();
   const { data, errors } = useDash();
-  const review = useReview();
   const recs = data.recommendations ?? [];
   const [tab, setTab] = useState(HORIZONS[0]);
   const drafts = recs.filter((r) => r.status === 'draft').length;
@@ -60,13 +58,6 @@ export function RadioSatellite({ board, player }) {
               </ActionCard>
             ))}
           </div>
-          {/* Review mode: the tabs hold approved cards only, so cards still waiting for sign-off are listed here. */}
-          {review.available && recs.some((r) => r.status !== 'approved') && (
-            <div className="flex flex-col gap-3">
-              <h3 className="subhead">{t('awaitingApproval', { n: recs.filter((r) => r.status === 'draft').length })}</h3>
-              {recs.filter((r) => r.status !== 'approved').map((r) => <ActionCard key={r.rec_id} r={r} id={`card-${r.rec_id}`} issues={cardIssues(r, board)} compact />)}
-            </div>
-          )}
         </>
       )}
     </Card>

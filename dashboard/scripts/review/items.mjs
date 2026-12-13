@@ -27,8 +27,9 @@ export const KINDS = {
   brief: { file: 'watch_briefs.json', key: (r) => r.week, agent: 'business-strategist' },
 };
 
+/** A refusal the review server answers with: an HTTP status and a code from src/lib/reviewErrors.js (the room translates it). */
 export class ReviewError extends Error {
-  constructor(message, status = 400) { super(message); this.status = status; }
+  constructor(message, status = 400, code = 'bad_request') { super(message); this.status = status; this.code = code; }
 }
 
 export const dataPath = (name) => join(PATHS.verified, name);
@@ -46,7 +47,7 @@ export function writeJsonAtomic(path, data) {
 
 export function parseId(id) {
   const m = /^([a-z]+):(.+)$/.exec(String(id ?? ''));
-  if (!m || !KINDS[m[1]]) throw new ReviewError(`Unknown item "${id}"`);
+  if (!m || !KINDS[m[1]]) throw new ReviewError(`Unknown item "${id}"`, 400, 'unknown_item');
   return { kind: m[1], key: m[2] };
 }
 export const itemId = (kind, record) => `${kind}:${KINDS[kind].key(record)}`;
@@ -75,15 +76,15 @@ export function clearApprovals(kind, record) {
  * turns into an agent job. Throws ReviewError for anything the rules refuse.
  */
 export function applyDecision(kind, record, { reviewer, action, note }) {
-  if (!REVIEWERS.includes(reviewer)) throw new ReviewError(`"${reviewer}" is not a reviewer`, 403);
+  if (!REVIEWERS.includes(reviewer)) throw new ReviewError(`"${reviewer}" is not a reviewer`, 403, 'not_reviewer');
   const f = FIELDS;
   const { status, approvals } = reviewState(kind, record);
   const text = String(note ?? '').trim();
 
   if (action === 'approve') {
-    if (status === 'approved' && approvals.length >= FULL_REVIEW) throw new ReviewError('Already approved by two members', 409);
-    if (status === 'rejected') throw new ReviewError('Rejected: request changes before approving again', 409);
-    if (approvals.includes(reviewer)) throw new ReviewError(`${reviewer} has already approved this item; a second, different member must approve`, 409);
+    if (status === 'approved' && approvals.length >= FULL_REVIEW) throw new ReviewError('Already approved by two members', 409, 'already_full');
+    if (status === 'rejected') throw new ReviewError('Rejected: request changes before approving again', 409, 'rejected_needs_changes');
+    if (approvals.includes(reviewer)) throw new ReviewError(`${reviewer} has already approved this item; a second, different member must approve`, 409, 'already_signed');
     const next = [...approvals, reviewer];
     record[f.approvals] = next;
     if (next.length >= approvalsNeeded()) {
@@ -98,7 +99,7 @@ export function applyDecision(kind, record, { reviewer, action, note }) {
     return {};
   }
   if (action === 'reject') {
-    if (!text) throw new ReviewError('A reason is required to reject', 400);
+    if (!text) throw new ReviewError('A reason is required to reject', 400, 'reason_required');
     clearApprovals(kind, record);
     record[f.status] = 'rejected';
     record[f.rejected] = text;
@@ -106,7 +107,7 @@ export function applyDecision(kind, record, { reviewer, action, note }) {
     return {};
   }
   if (action === 'request_changes') {
-    if (!text) throw new ReviewError('A note is required to request changes', 400);
+    if (!text) throw new ReviewError('A note is required to request changes', 400, 'note_required');
     clearApprovals(kind, record);
     record[f.status] = 'draft';
     delete record[f.rejected];
@@ -122,9 +123,9 @@ export function locate(id) {
   const { kind, key } = parseId(id);
   const spec = KINDS[kind];
   const rows = readJson(spec.file);
-  if (!rows) throw new ReviewError(`${spec.file} not found`, 404);
+  if (!rows) throw new ReviewError(`${spec.file} not found`, 404, 'item_missing');
   const record = rows.find((r) => spec.key(r) === key);
-  if (!record) throw new ReviewError(`${id} not found`, 404);
+  if (!record) throw new ReviewError(`${id} not found`, 404, 'item_missing');
   return { kind, key, spec, rows, record };
 }
 

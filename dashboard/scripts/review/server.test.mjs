@@ -203,6 +203,50 @@ test('the Harbor headline in manifest.json is the latest brief\'s, once that bri
   assert.deepEqual([manifest().headline_status, manifest().headline_en], ['draft', null]); // sent back: awaiting again
 });
 
+test('POST /api/session checks the PIN and the reviewer, and writes nothing', async () => {
+  const files = ['verified/recommendations.json', 'verified/verdicts.json', 'verified/outlets.json', 'verified/watch_briefs.json', 'staging/decisions_log.csv'];
+  const before = files.map((f) => readFileSync(join(dir, f), 'utf8'));
+  const ok = await post('/api/session', { reviewer: 'Adam' });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await ok.json(), { ok: true, reviewer: 'Adam' });
+  const wrong = await post('/api/session', { reviewer: 'Adam' }, 'nope');
+  assert.equal(wrong.status, 401);
+  assert.equal((await wrong.json()).code, 'pin_wrong');
+  const stranger = await post('/api/session', { reviewer: 'Mallory' });
+  assert.equal(stranger.status, 403);
+  assert.equal((await stranger.json()).code, 'not_reviewer');
+  assert.deepEqual(files.map((f) => readFileSync(join(dir, f), 'utf8')), before);
+});
+
+test('refusals carry an error code the room can translate', async () => {
+  assert.equal((await decide('Peter', 'rec:REC-002', 'approve')).status, 200);
+  const twice = await decide('Peter', 'rec:REC-002', 'approve');
+  assert.equal(twice.status, 409);
+  assert.equal((await twice.json()).code, 'already_signed');
+  const rejected = await decide('Adam', 'rec:REC-005', 'approve'); // REC-005 was rejected above
+  assert.equal(rejected.status, 409);
+  assert.equal((await rejected.json()).code, 'rejected_needs_changes');
+  const noReason = await decide('Adam', 'rec:REC-002', 'reject', '');
+  assert.equal(noReason.status, 400);
+  assert.equal((await noReason.json()).code, 'reason_required');
+  assert.equal((await (await decide('Adam', 'rec:NOPE', 'approve')).json()).code, 'item_missing');
+  assert.equal((await (await fetch(`${base}/api/nothing`)).json()).code, 'not_found');
+});
+
+test('a revision job records which fields it changed, per item', async () => {
+  const res = await decide('Adam', 'rec:REC-004', 'request_changes', 'Tighten the action and the rationale');
+  const { job } = await res.json();
+  assert.deepEqual(job.fields, {});
+  const revised = { ...rec('REC-004'), action_en: 'Revised action sentence for REC-004.', rationale_en: 'Revised rationale for REC-004.' };
+  writeFileSync(process.env.FAKE_REPLY, JSON.stringify(revised));
+  assert.equal((await post(`/api/jobs/${job.id}/run`, {})).status, 200);
+  const done = await wait(job.id);
+  assert.equal(done.status, 'done', done.message);
+  assert.deepEqual(done.fields, { 'rec:REC-004': ['action_en', 'rationale_en'] });
+  const saved = JSON.parse(readFileSync(join(dir, 'staging/jobs.json'), 'utf8')).find((j) => j.id === job.id);
+  assert.deepEqual(saved.fields, { 'rec:REC-004': ['action_en', 'rationale_en'] }); // persisted in jobs.json
+});
+
 test('a Claude Pro limit message stops the job and every run after it', async () => {
   const { jobs } = await (await fetch(`${base}/api/jobs`)).json();
   const job = jobs.find((j) => j.item === 'outlet:TVBS:2026-12-06');

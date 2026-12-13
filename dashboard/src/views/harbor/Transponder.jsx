@@ -4,7 +4,6 @@ import { useI18n } from '../../lib/i18n.jsx';
 import { useDash } from '../../lib/dash.js';
 import { Alert, Callout, Card, Disclosure, DraftTag, FileError, Header, Rating, State, Tag, ToggleButton, VerdictBadge } from '../../components/ui.jsx';
 import { Actor } from '../../components/PlatformLogo.jsx';
-import { ReviewActions } from '../../review/slots.jsx';
 import { RejectedTag } from '../../components/ui.jsx';
 
 /**
@@ -43,7 +42,6 @@ export function VerdictCard({ p, focused = false, onFocus }) {
         )}
       </div>
       {mismatch && <Alert>{t('integrity')}</Alert>}
-      <ReviewActions id={`verdict:${p.platform}:${current.rated_date}`} record={current} />
     </Card>
   );
 }

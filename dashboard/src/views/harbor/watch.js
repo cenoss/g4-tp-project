@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import { useDash } from '../../lib/dash.js';
+import { isoWeekOf } from '../../lib/viz.js';
 import { ACTORS, PLATFORMS, RIVALS, SIGNALS, responsesTo, suggestedResponse } from '../../lib/model.js';
 
 export const WATCH_DAYS = 90;
-export const NO_FILTERS = { signals: [], highOnly: false, response: 'all', hideReviewed: false, onlyNew: false };
+export const NO_FILTERS = { signals: [], highOnly: false, response: 'all', hideReviewed: false, onlyNew: false, week: null };
 
 /**
  * Harbor's filter state lives in the URL (#/harbor?actor=Meta&signal=competition,both&rel=high&resp=suggested&hide=read&new=1),
@@ -27,13 +28,16 @@ export function readFilters(query) {
   if (hide && hide !== 'read') ignored = true;
   const nw = query.get('new');
   if (nw && nw !== '1') ignored = true;
-  return { player, filters: { signals, highOnly: rel === 'high', response, hideReviewed: hide === 'read', onlyNew: nw === '1' }, ignored };
+  const wk = query.get('wk');
+  const week = wk && /^\d{4}-W\d{2}$/.test(wk) ? wk : null;
+  if (wk && !week) ignored = true;
+  return { player, filters: { signals, highOnly: rel === 'high', response, hideReviewed: hide === 'read', onlyNew: nw === '1', week }, ignored };
 }
 
 /** The query keys for a filter state (null removes a key). */
 export const filtersToQuery = (player, f) => ({
   actor: player, signal: f.signals.length ? f.signals.join(',') : null, rel: f.highOnly ? 'high' : null,
-  resp: f.response !== 'all' ? f.response : null, hide: f.hideReviewed ? 'read' : null, new: f.onlyNew ? '1' : null,
+  resp: f.response !== 'all' ? f.response : null, hide: f.hideReviewed ? 'read' : null, new: f.onlyNew ? '1' : null, wk: f.week ?? null,
 });
 
 /**
@@ -77,6 +81,7 @@ export const involves = (e, player) => !player || e.actor === player || e.target
 /** Newest first, narrowed by the focused platform and the Watch Tower filters. */
 export function filterMoves(watch, { player, filters, reviewed, isNew = () => false }) {
   return [...watch.moves].reverse().filter((e) => involves(e, player)
+    && (!filters.week || isoWeekOf(e.event_date) === filters.week)
     && (!filters.signals.length || filters.signals.includes(e.signal))
     && (!filters.highOnly || e.relevance === 'high')
     && (filters.response === 'all' || watch.kindOf(e) === filters.response)

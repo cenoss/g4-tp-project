@@ -176,7 +176,7 @@ export function createRunner({ staging = PATHS.staging, hermes = 'hermes', cwd =
   const newId = () => `J-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}-${String(++counter).padStart(3, '0')}`;
 
   function add(fields) {
-    const job = { id: newId(), status: 'queued', created: nowIso(), changed: [], message: '', ...fields };
+    const job = { id: newId(), status: 'queued', created: nowIso(), changed: [], fields: {}, message: '', ...fields };
     jobs.push(job);
     save();
     return job;
@@ -184,12 +184,12 @@ export function createRunner({ staging = PATHS.staging, hermes = 'hermes', cwd =
   /** A "request changes" decision becomes a job for the agent that owns that kind of item. */
   const addRevision = ({ id, kind, by, note }) => add({ type: 'revise', agent: KINDS[kind].agent, item: id, note, requested_by: by });
   const addFresh = (agent, by) => {
-    if (!AGENTS.includes(agent)) throw new ReviewError(`Unknown agent "${agent}"`);
+    if (!AGENTS.includes(agent)) throw new ReviewError(`Unknown agent "${agent}"`, 400, 'bad_request');
     return add({ type: 'fresh', agent, item: null, note: '', requested_by: by });
   };
 
   const addScript = (script, by) => {
-    if (!SCRIPTS.includes(script)) throw new ReviewError(`Unknown script "${script}"`);
+    if (!SCRIPTS.includes(script)) throw new ReviewError(`Unknown script "${script}"`, 400, 'bad_request');
     return add({ type: 'script', agent: 'npm', script, item: null, note: '', requested_by: by });
   };
 
@@ -207,21 +207,24 @@ export function createRunner({ staging = PATHS.staging, hermes = 'hermes', cwd =
     onFinish(job);
   }
 
-  /** Applies an agent's reply to the data. Returns the ids of the items that changed. */
+  /** Applies an agent's reply to the data. Returns the ids of the items that changed; job.fields gets the changed field names per item. */
   function applyReply(job, out) {
     const changed = [];
+    const fields = {};
+    const note = (id, names) => { if (names.length) { changed.push(id); fields[id] = names; } };
+    job.fields = fields;
     if (job.type === 'revise') {
       const reply = parseReply(out, 'object') ?? parseReply(out, 'array')?.[0];
       if (!reply) throw new ReviewError('The reply held no JSON object');
       if (reply.item_id && reply.item_id !== job.item) throw new ReviewError(`The reply names ${reply.item_id}, not ${job.item}`);
-      if (applyRevision(job.item, reply).length) changed.push(job.item);
+      note(job.item, applyRevision(job.item, reply));
     } else {
       const reply = parseReply(out, 'array');
       if (!reply) throw new ReviewError('The reply held no JSON array');
       for (const r of reply) {
         const allowed = draftItems(job.agent).some((d) => d.item_id === r.item_id);
         if (!allowed) { log(job.id, `ignored ${r.item_id}: not one of this agent's draft items`); continue; }
-        try { if (applyRevision(r.item_id, r, { protectApproved: true }).length) changed.push(r.item_id); } catch (e) { log(job.id, `refused ${r.item_id}: ${e.message}`); }
+        try { note(r.item_id, applyRevision(r.item_id, r, { protectApproved: true })); } catch (e) { log(job.id, `refused ${r.item_id}: ${e.message}`); }
       }
     }
     return changed;
@@ -230,10 +233,10 @@ export function createRunner({ staging = PATHS.staging, hermes = 'hermes', cwd =
   /** Starts one job. Refuses when another is running or a Pro limit stopped the queue. */
   function run(id) {
     const job = jobs.find((j) => j.id === id);
-    if (!job) throw new ReviewError('No such job', 404);
-    if (state.halted) throw new ReviewError('Stopped: the Claude Pro limit was reached. Restart review mode to run anything else.', 409);
-    if (state.running) throw new ReviewError(`${state.running} is still running: one job at a time`, 409);
-    if (job.status !== 'queued') throw new ReviewError(`This job is ${job.status}`, 409);
+    if (!job) throw new ReviewError('No such job', 404, 'job_missing');
+    if (state.halted) throw new ReviewError('Stopped: the Claude Pro limit was reached. Restart review mode to run anything else.', 409, 'halted');
+    if (state.running) throw new ReviewError(`${state.running} is still running: one job at a time`, 409, 'job_running');
+    if (job.status !== 'queued') throw new ReviewError(`This job is ${job.status}`, 409, 'job_not_queued');
 
     Object.assign(job, { status: 'running', started: nowIso(), message: '' });
     state.running = job.id;

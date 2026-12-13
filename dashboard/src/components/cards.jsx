@@ -4,7 +4,6 @@ import { cx } from '../lib/cx.js';
 import { useTracking } from '../lib/tracking.jsx';
 import { Alert, Card, DraftTag, Ids, LinkedText, PriorityChip, RejectedTag, SignalLabel, Tag, ToggleButton, VerdictBadge } from './ui.jsx';
 import { ObjectLink } from './ObjectLink.jsx';
-import { ReviewActions } from '../review/slots.jsx';
 import { Actor } from './PlatformLogo.jsx';
 
 /**
@@ -44,7 +43,6 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
       <Ids ids={r.evidence_ids} />
       {issues.map((code) => <Alert key={code}>{t(`issue_${code}`)}</Alert>)}
       {children}
-      <ReviewActions id={`rec:${r.rec_id}`} record={r} />
     </Card>
   );
 }

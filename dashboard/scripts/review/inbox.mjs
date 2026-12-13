@@ -12,7 +12,7 @@ export function saveInbox(edits) {
   const byKey = new Map(rows.map((r) => [`${r.kind}:${r.id}`, r]));
   for (const e of edits ?? []) {
     const row = byKey.get(`${e.kind}:${e.id}`);
-    if (!row) throw new ReviewError(`${e.kind}:${e.id} is not in review.csv`, 404);
+    if (!row) throw new ReviewError(`${e.kind}:${e.id} is not in review.csv`, 404, 'item_missing');
     const ok = String(e.ok ?? '').trim().toLowerCase();
     if (!['', 'y', 'n'].includes(ok)) throw new ReviewError(`${e.id}: Keep (y), Drop (n) or nothing`);
     Object.assign(row, Object.fromEntries(REVIEWER_COLUMNS.filter((c) => c in e).map((c) => [c, c === 'ok' ? ok : String(e[c] ?? '').trim()])));

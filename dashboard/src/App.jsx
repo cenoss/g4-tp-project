@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Anchor, BarChart3, CalendarRange, Film, Inbox, Keyboard, Languages, Lighthouse, Menu, Moon, PanelLeftClose, PanelLeftOpen, Play, Search, Sun, X } from 'lucide-react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { Anchor, BarChart3, CalendarRange, Film, Keyboard, Languages, Lighthouse, Menu, Moon, PanelLeftClose, PanelLeftOpen, RadioTower, Search, Sun, X } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { SAMPLE_MODE, useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
@@ -19,14 +19,20 @@ import { CommandPalette } from './components/CommandPalette.jsx';
 import { ShortcutSheet, useGlobalKeys, useSingleKey } from './components/Shortcuts.jsx';
 import { Button, Notice, Segmented, State } from './components/ui.jsx';
 import { hideRejected } from './lib/visibility.js';
-import { useReview } from './review/context.js';
-import { InboxPage, ReviewBar, ReviewGate, RunsPage } from './review/slots.jsx';
+import { ROOM_ENABLED } from './review/gateConfig.js';
+import { rememberReturn, useUnlocked } from './review/gateStore.js';
 
 // Pages inside the dashboard's frame.
-// The Runs page exists only in the dev preview, and shows only while review mode is on.
-const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, video: VideoOverview, ...(import.meta.env.DEV ? { runs: RunsPage, inbox: InboxPage } : {}) };
+const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, video: VideoOverview };
 // Old links keep working: #/brief was the executive brief before it became Harbor.
 const ALIASES = { brief: 'harbor' };
+// The analysts' control room (#/review) has its own frame. It exists only when the build had an access code
+// (REVIEW_ACCESS_CODE); without one the route falls back to Harbor and the room's code is not loaded.
+// __REVIEW_GATE__ is a build-time constant (vite.config.js), used directly so the bundler drops the room's chunk when it is null.
+// eslint-disable-next-line no-undef
+const ControlRoom = typeof __REVIEW_GATE__ === 'string' ? lazy(() => import('./review/ControlRoom.jsx')) : null;
+// The old dev pages #/runs and #/inbox now live in the room.
+const ROOM_ALIASES = { runs: 'runs', inbox: 'inbox' };
 
 const NAV = [
   { group: 'navGroupWatch', items: [
@@ -62,7 +68,7 @@ function Brand() {
 /** The menu entries, shared by the sidebar and the small-screen sheet. */
 function NavLinks({ route, onGo }) {
   const { t } = useI18n();
-  const review = useReview();
+  const unlocked = useUnlocked();
   const active = useActiveSection();
   return (
     <nav className="nav" aria-label={t('menu')}>
@@ -86,11 +92,10 @@ function NavLinks({ route, onGo }) {
           ))}
         </div>
       ))}
-      {review.available && (
+      {ROOM_ENABLED && unlocked && (
         <div className="flex flex-col gap-0.5">
-          <span className="nav-label">{t('reviewMode')}</span>
-          <a href="#/runs" onClick={onGo} aria-current={route.view === 'runs' ? 'page' : undefined}><Play size={17} aria-hidden /><span className="nav-text">{t('navRuns')}</span></a>
-          <a href="#/inbox" onClick={onGo} aria-current={route.view === 'inbox' ? 'page' : undefined}><Inbox size={17} aria-hidden /><span className="nav-text">{t('navInbox')}</span></a>
+          <span className="nav-label">{t('navGroupAnalysts')}</span>
+          <a href={buildHash('review')} onClick={onGo}><RadioTower size={17} aria-hidden /><span className="nav-text">{t('navRoom')}</span></a>
         </div>
       )}
     </nav>
@@ -156,7 +161,8 @@ function Shell() {
     window.addEventListener('afterprint', after);
     return () => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after); };
   }, []);
-  useGlobalKeys({ openSearch: () => setPalette(true), openSheet: () => setKeys(true), singleKey, toggleDetail: () => setDetail(!detail) });
+  const inRoom = ROOM_ENABLED && route.view === 'review';
+  useGlobalKeys({ openSearch: () => setPalette(true), openSheet: () => setKeys(true), singleKey, toggleDetail: () => setDetail(!detail), inRoom });
   // Theme effect is declared before token reading so tokens resolve against the new theme.
   const [theme, setTheme] = useTheme();
   const tokens = useChartTokens(theme);
@@ -164,7 +170,7 @@ function Shell() {
   // Summary mode hides rejected items; Detail mode shows them with the reviewer's reason.
   const data = useMemo(() => (detail ? allData : hideRejected(allData)), [allData, detail]);
 
-  const view = ROUTES[ALIASES[route.view] ?? route.view] ? (ALIASES[route.view] ?? route.view) : 'harbor';
+  const view = inRoom ? 'review' : ROUTES[ALIASES[route.view] ?? route.view] ? (ALIASES[route.view] ?? route.view) : 'harbor';
   const View = ROUTES[view];
 
   // The sample is a fictional data set, reached only at ?data=sample; real data is the default.
@@ -188,23 +194,39 @@ function Shell() {
 
   // The tab title follows the page.
   useEffect(() => {
-    const label = { harbor: 'navHarbor', watch: 'navWatch', analytics: 'navAnalytics', video: 'navVideo' }[view];
+    const label = { harbor: 'navHarbor', watch: 'navWatch', analytics: 'navAnalytics', video: 'navVideo', review: 'navRoom' }[view];
     document.title = label ? `${t(label)} · ${t('appName')}` : t('appName');
   }, [view, lang, t]);
 
   // An old #/brief link is rewritten to #/harbor.
   useEffect(() => { if (ALIASES[route.view]) navigate(buildHash(ALIASES[route.view], route.section, route.query), { replace: true }); }, [route.view]); // eslint-disable-line react-hooks/exhaustive-deps
+  // #/runs and #/inbox move into the room; #/review without a room (no access code at build) goes to Harbor. Both replace.
+  useEffect(() => {
+    if (ROOM_ALIASES[route.view]) navigate(ROOM_ENABLED ? buildHash('review', ROOM_ALIASES[route.view]) : buildHash('harbor'), { replace: true });
+    else if (route.view === 'review' && !ROOM_ENABLED) navigate(buildHash('harbor'), { replace: true });
+  }, [route.view]);
+  // The room's "Main page" link returns to the management page the analyst came from.
+  const lastHash = useRef(window.location.hash);
+  useEffect(() => {
+    const prev = lastHash.current;
+    if (inRoom && prev && !prev.startsWith('#/review')) rememberReturn(prev);
+    lastHash.current = window.location.hash;
+  }, [inRoom, route]);
 
   const toMain = (e) => { e.preventDefault(); const m = document.getElementById('main'); if (m) { m.tabIndex = -1; m.focus(); m.scrollIntoView(); } };
 
   return (
     <DashContext.Provider value={ctx}>
-      <ReviewGate reload={reload}>
-        <ToastProvider>
+      <ToastProvider>
           <TrackingProvider>
             <WatchProvider>
               <PanelProvider>
                 <a href="#main" className="btn btn-primary btn-md skip-link" onClick={toMain}>{t('skipToContent')}</a>
+                {inRoom ? (
+                  <Suspense fallback={<div className="p-6"><State kind="loading">{t('loading')}</State></div>}>
+                    <ControlRoom display={<Display theme={theme} setTheme={setTheme} />} onOpenSheet={() => setKeys(true)} />
+                  </Suspense>
+                ) : (
                 <div className="shell" data-mode={detail ? 'detail' : 'summary'} data-sidebar={sidebarOpen ? 'shown' : 'hidden'}>
                   <aside className="sidebar no-print" id="sidebar" aria-label={t('menu')} inert={!sidebarOpen}>
                     <Brand />
@@ -234,7 +256,6 @@ function Shell() {
                         ))}
                       </nav>
                       <span className="flex-1" />
-                      <ReviewBar />
                       <Button variant="secondary" onClick={() => setPalette(true)} aria-label={t('search')} title={`${t('search')} (Ctrl K)`} className="max-sm:w-9 max-sm:px-0">
                         <Search size={15} aria-hidden /><span className="max-sm:sr-only">{t('search')}</span><kbd className="kbd max-lg:hidden" aria-hidden>/</kbd>
                       </Button>
@@ -252,17 +273,27 @@ function Shell() {
                     </main>
                   </div>
                 </div>
+                )}
                 <NavSheet open={sheet} setOpen={setSheet} route={{ ...route, view }} theme={theme} setTheme={setTheme} />
                 <PanelHost />
                 <CommandPalette open={palette} setOpen={setPalette} />
-                <ShortcutSheet open={keys} setOpen={setKeys} singleKey={singleKey} setSingleKey={setSingleKey} />
+                <ShortcutSheet open={keys} setOpen={setKeys} singleKey={singleKey} setSingleKey={setSingleKey} extraSections={inRoom ? roomShortcuts(t) : undefined} />
               </PanelProvider>
             </WatchProvider>
           </TrackingProvider>
-        </ToastProvider>
-      </ReviewGate>
+      </ToastProvider>
     </DashContext.Provider>
   );
+}
+
+/** The room's part of the shortcut sheet (04 §7.3 key map). */
+function roomShortcuts(t) {
+  return [
+    { title: t('keysRoomQueue'), rows: [[['↑', '↓'], t('keysMove')], [['j', 'k'], t('keysMove')], [['Home', 'End'], t('keysFirstLast')], [['Enter'], t('keysToDock')], [['a'], t('approve')], [['c'], t('requestChanges')], [['r'], t('reject')], [['m'], t('myWork')], [['/'], t('queueFilter')], [['Esc'], t('keysBackToRow')]] },
+    { title: t('keysRoomForms'), rows: [[['⌘/Ctrl', 'Enter'], t('keysSubmitNote')], [['Esc'], t('cancel')]] },
+    { title: t('keysRoomInbox'), rows: [[['↑', '↓'], t('keysMove')], [['y'], t('keep')], [['n'], t('drop')], [['u'], t('keysUndecided')], [['e'], t('keysEditRow')], [['⌘/Ctrl', 'S'], t('saveChoices')]] },
+    { title: t('keysRoomSingle'), rows: [[['1'], t('roomQueue')], [['2'], t('roomRuns')], [['3'], t('roomInbox')], [['4'], t('roomHistory')]] },
+  ];
 }
 
 export default function App() {

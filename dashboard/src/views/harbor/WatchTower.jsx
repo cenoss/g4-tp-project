@@ -42,6 +42,7 @@ export function WatchTower({ watch, shown, filters, setFilters, player, setPlaye
     filters.highOnly && { id: 'rel', name: t('highOnly'), remove: () => set({ highOnly: false }) },
     filters.response !== 'all' && { id: 'resp', name: t(`rf_${filters.response}`), remove: () => set({ response: 'all' }) },
     filters.hideReviewed && { id: 'hide', name: t('hideReviewed'), remove: () => set({ hideReviewed: false }) },
+    filters.week && { id: 'wk', name: t('weekToken', { week: filters.week }), remove: () => set({ week: null }) },
     filters.onlyNew && { id: 'new', name: t('newTag'), remove: () => set({ onlyNew: false }) },
   ].filter(Boolean);
 

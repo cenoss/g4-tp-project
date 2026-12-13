@@ -30,7 +30,19 @@ const TOKEN_NAMES = [
  */
 export function useChartTokens(theme) {
   const [tokens, setTokens] = useState(() => readTokens());
-  useEffect(() => { setTokens(readTokens()); }, [theme]);
+  // Re-read when the theme changes AND whenever <html data-theme> changes, so the SVG colours can never lag the CSS theme.
+  useEffect(() => {
+    const reread = () => setTokens((prev) => {
+      const next = readTokens();
+      return TOKEN_NAMES.every((n) => prev[n] === next[n]) ? prev : next;
+    });
+    reread();
+    const mo = new MutationObserver(reread);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+    const mq = media();
+    mq.addEventListener?.('change', reread);
+    return () => { mo.disconnect(); mq.removeEventListener?.('change', reread); };
+  }, [theme]);
   return tokens;
 }
 

@@ -20,12 +20,13 @@
     ],
     "rated_by": "Research Synthesist (draft)",
     "rated_date": "2026-12-06",
-    "status": "approved",
-    "approvals": [
-      "Peter"
-    ],
-    "approved_by": "Peter",
-    "approved_date": "2026-12-06"
+    "status": "draft",
+    "approvals": [],
+    "approved_by": null,
+    "change_request": {
+      "by": "Helena",
+      "note": "Re-check the sources"
+    }
   },
   {
     "platform": "Meta",

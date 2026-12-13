@@ -1,6 +1,9 @@
 #!/bin/sh
-# Container start (runs as the hermes user): writes the three agent profiles for OpenRouter, then starts the API.
+# Container start (the hermes user): points the three agent profiles (made at build time) at OpenRouter, then starts
+# the API. Quick: no Hermes setup runs here.
 set -eu
+export HOME="${HOME:-/opt/data}" HERMES_HOME="${HERMES_HOME:-/opt/data}"
+mkdir -p "${XDG_RUNTIME_DIR:-/tmp/hermes-runtime}"
 : "${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is not set}"
 MODEL="${HERMES_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}"
 FALLBACK="${HERMES_FALLBACK_MODEL:-deepseek/deepseek-chat}"

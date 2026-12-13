@@ -14,7 +14,7 @@ The agents run through Hermes with OpenRouter. They try a `:free` model first (`
 
 **Weekly run:** a Cron Trigger wakes the container every Monday at 01:00 UTC (09:00 Taipei) and the Evidence Analyst tags staged events. Collecting still runs on the Mac for now (phase 2 moves the collectors to Python). **Run now** works any time.
 
-**Sleep:** to keep the bill down, the container sleeps after 10 minutes without requests. The next visitor waits for it to start (count on one to two minutes), then it answers normally. Nothing is lost by sleeping: the data is in D1. The control room polls while it is open, which keeps the container awake during a job; a job cut off by sleep (for example the Monday run with nobody watching) is marked failed at the next start and can be run again with **Run now**.
+**Sleep:** to keep the bill down, the container sleeps after 10 minutes without requests. The next visitor waits for it to start (usually well under a minute), then it answers normally. Nothing is lost by sleeping: the data is in D1. The control room polls while it is open, which keeps the container awake during a job; a job cut off by sleep (for example the Monday run with nobody watching) is marked failed at the next start and can be run again with **Run now**.
 
 ## Secrets: names only
 
@@ -93,7 +93,7 @@ rm pw.sql
 curl https://<your-api-address>/api/health
 ```
 
-The first call wakes the container (one to two minutes). Then it shows `"ok": true, "database": true`.
+The first call wakes the container (usually well under a minute; longer when Cloudflare first fetches the image onto a machine). Then it shows `"ok": true, "database": true`.
 
 ### 7. Point the live site at the API (GitHub)
 
@@ -129,7 +129,7 @@ The API tests run inside the image, on a SQLite file, with a stand-in `hermes`:
 
 ```
 docker build -t psd-review-api:dev .
-docker run --rm --entrypoint /bin/sh -e IMPORT_DATA=/import/data \
+docker run --rm -u root --entrypoint /bin/sh -e IMPORT_DATA=/import/data \
   -v "$PWD/tests:/opt/api/tests:ro" -v "$PWD/../dashboard/public/data:/import/data:ro" psd-review-api:dev \
   -c '/opt/api/venv/bin/pip install -q pytest && cd /opt/api && /opt/api/venv/bin/python -m pytest -q -p no:cacheprovider tests'
 ```

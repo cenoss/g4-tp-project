@@ -10,7 +10,7 @@ const PORT = 8000;
 // Sleep after 10 quiet minutes (to keep the bill down). Requests renew it, including the control room's polling while
 // it is open; a job cut off by sleep is marked failed at the next start and can be run again.
 const IDLE_MS = 10 * 60 * 1000;
-const READY_MS = 240 * 1000; // a cold start writes the three Hermes profiles before the API answers
+const READY_MS = 360 * 1000; // a cold start may first fetch the image onto the machine; then the API answers in seconds
 // Worker secrets and vars the container needs. Nothing else of the Worker's env reaches it.
 const PASS = ['OPENROUTER_API_KEY', 'GITHUB_TOKEN', 'SESSION_SECRET', 'REQUIRED_APPROVALS', 'ALLOWED_ORIGINS',
   'HERMES_MODEL', 'HERMES_FALLBACK_MODEL', 'GITHUB_REPO', 'GITHUB_BRANCH'];

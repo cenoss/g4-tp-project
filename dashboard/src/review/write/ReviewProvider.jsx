@@ -5,11 +5,14 @@ import { answer } from '../../lib/inboxDraft.js';
 import { canRun, canWrite, connReducer, halted, initialConn, lockReason, roomState } from '../../lib/reviewConn.js';
 import { ReviewContext, useLive } from '../context.js';
 import { SESSION_KEY } from '../gateStore.js';
+import { REVIEW_API } from '../gateConfig.js';
 import { call } from './api.js';
 
 const TICK_MS = 3000;
 const readSession = () => { try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)) ?? {}; } catch { return {}; } };
 const writeSession = (s) => { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch { /* storage unavailable */ } };
+// What a write sends: the review API's token, or the local server's team PIN.
+const credsOf = (sess) => (sess.token ? { token: sess.token } : { pin: sess.pin });
 const AGENT_KEY = { 'evidence-analyst': 'agentNameEvidence', 'research-synthesist': 'agentNameSynthesist', 'business-strategist': 'agentNameStrategist', npm: 'agentNpm' };
 
 /**
@@ -21,7 +24,7 @@ export default function ReviewProvider({ reload, onDataChanged, children }) {
   const { isSample } = useDash();
   const { announce } = useLive();
   const [s, dispatch] = useReducer(connReducer, undefined, () => initialConn('local'));
-  const [session, setSession] = useState(readSession); // { reviewer, pin } for this browser session only
+  const [session, setSession] = useState(readSession); // { reviewer, token } (review API) or { reviewer, pin } (local server), this browser session only
   const [jobsState, setJobsState] = useState(null); // { jobs, running, halted } from GET /jobs
   const [inboxCount, setInboxCount] = useState(null);
   const [inboxEpoch, setInboxEpoch] = useState(0);
@@ -32,12 +35,13 @@ export default function ReviewProvider({ reload, onDataChanged, children }) {
 
   const agentName = useCallback((a) => t(AGENT_KEY[a] ?? a), [t]);
 
-  const checkSession = useCallback(async (reviewer, pin, { silent = false } = {}) => {
+  // With `password` (review API) it signs in and returns the token; otherwise it checks the stored credentials.
+  const checkSession = useCallback(async (reviewer, creds, { silent = false, password } = {}) => {
     dispatch({ type: 'SESSION_CHECK' });
     try {
-      await call('/session', { method: 'POST', body: { reviewer }, pin, timeout: 8000 });
+      const r = await call('/session', { method: 'POST', body: password ? { reviewer, password } : { reviewer }, ...creds, timeout: 15000 });
       dispatch({ type: 'SESSION_OK' });
-      return { ok: true };
+      return { ok: true, token: r?.token };
     } catch (e) {
       if (e.code === 'pin_wrong') dispatch({ type: 'SESSION_REJECTED' });
       else if (e.net) { dispatch({ type: 'WRITE_NET_FAIL' }); dispatch({ type: 'SIGN_OUT' }); }
@@ -86,7 +90,7 @@ export default function ReviewProvider({ reload, onDataChanged, children }) {
       call('/jobs').then(onJobs, () => {});
       if (firstOnline) {
         loadInboxCount();
-        if (sess.reviewer && sess.pin && (!sessionChecked.current || cur.conn === 'offline')) { sessionChecked.current = true; checkSession(sess.reviewer, sess.pin, { silent: true }); }
+        if (sess.reviewer && (sess.pin || sess.token) && (!sessionChecked.current || cur.conn === 'offline')) { sessionChecked.current = true; checkSession(sess.reviewer, credsOf(sess), { silent: true }); }
       }
     } catch {
       if (cur.conn === 'online') say(tr('connLost'));
@@ -110,7 +114,7 @@ export default function ReviewProvider({ reload, onDataChanged, children }) {
   /** One write. A network error drops the room to A1 at once; a 401 marks the PIN rejected. The caller keeps its text. */
   const post = useCallback(async (path, body) => {
     try {
-      return await call(path, { method: 'POST', body, pin: ref.current.session.pin });
+      return await call(path, { method: 'POST', body, ...credsOf(ref.current.session) });
     } catch (e) {
       if (e.net) dispatch({ type: 'WRITE_NET_FAIL' });
       if (e.code === 'pin_wrong') dispatch({ type: 'SESSION_REJECTED' });
@@ -130,9 +134,10 @@ export default function ReviewProvider({ reload, onDataChanged, children }) {
       jobs: jobsState?.jobs ?? null, running: jobsState?.running ?? s.server?.running ?? null,
       inboxCount, inboxEpoch, setInboxCount, agentName,
       retry: tick,
-      signIn: async (name, pin) => {
-        await checkSession(name, pin);
-        const next = { reviewer: name, pin };
+      signIn: async (name, secret) => {
+        // Review API: a password per reviewer, exchanged for a token (the password is never stored). Local: the team PIN.
+        const r = REVIEW_API ? await checkSession(name, {}, { password: secret }) : await checkSession(name, { pin: secret });
+        const next = REVIEW_API ? { reviewer: name, token: r.token } : { reviewer: name, pin: secret };
         writeSession(next); setSession(next);
         announce(t(s.session === 'signed_in' && session.reviewer !== name ? 'liveSwitched' : 'liveSignedIn', { who: name }));
       },

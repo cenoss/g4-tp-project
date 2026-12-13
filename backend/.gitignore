@@ -1,0 +1,9 @@
+.env
+import/
+__pycache__/
+.pytest_cache/
+*.gz
+node_modules/
+.wrangler/
+.dev.vars*
+*.sql

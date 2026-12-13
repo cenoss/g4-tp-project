@@ -1,0 +1,36 @@
+"""Settings, all from the environment (backend/.env on the server, never committed)."""
+import os
+
+from .rules import parse_approvals
+
+
+def _env(name, default=None):
+    v = os.environ.get(name)
+    return v if v not in (None, "") else default
+
+
+# d1 in the Cloudflare container (the Worker sets it); otherwise a SQLite file (laptop/Oracle fallback, tests).
+DATABASE = _env("DATABASE", "sqlite")
+DATABASE_PATH = _env("DATABASE_PATH", "/opt/data/db/review.db")
+SESSION_SECRET = _env("SESSION_SECRET")  # signs sign-in tokens; required
+REQUIRED_APPROVALS = parse_approvals(_env("REQUIRED_APPROVALS"))
+# The site's origins allowed to call the API from a browser.
+ALLOWED_ORIGINS = [o.strip() for o in _env("ALLOWED_ORIGINS", "https://cenoss.github.io").split(",") if o.strip()]
+
+# Snapshot publishing: a commit of dashboard/public/data/* to GitHub, which redeploys the management site.
+GITHUB_TOKEN = _env("GITHUB_TOKEN")
+GITHUB_REPO = _env("GITHUB_REPO", "cenoss/g4-tp-project")
+GITHUB_BRANCH = _env("GITHUB_BRANCH", "main")
+GITHUB_DATA_DIR = _env("GITHUB_DATA_DIR", "dashboard/public/data")
+PUBLISH_DELAY_S = 60  # waits this long after the last change, so a burst is one commit
+
+# Hermes: the CLI inside this image, its home, and where runs start (outside any project folder).
+HERMES_BIN = _env("HERMES_BIN", "hermes")
+HERMES_HOME = _env("HERMES_HOME", "/opt/data")
+HERMES_RUNS = _env("HERMES_RUNS", "/opt/data/hermes-runs")
+JOB_TIMEOUT_S = 20 * 60
+HALT_COOLDOWN_S = 15 * 60  # after a model limit, runs pause this long
+
+# Weekly Evidence Analyst run: Mondays 09:00 Taipei time. WEEKLY_RUN=off disables it (tests, local runs).
+WEEKLY_RUN = _env("WEEKLY_RUN", "on") != "off"
+WEEKLY_DAY, WEEKLY_HOUR = 0, 9

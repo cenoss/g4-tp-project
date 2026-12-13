@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PATHS } from '../collect/config.mjs';
-import { REVIEWERS, ReviewError, approvalsNeeded, decide } from './items.mjs';
+import { KINDS, REVIEWERS, ReviewError, approvalsNeeded, decide, itemId, readJson } from './items.mjs';
 import { createRunner } from './jobs.mjs';
 import { readInbox, saveInbox } from './inbox.mjs';
 import { decisionsJson } from './decisions.mjs';
@@ -29,7 +29,7 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, veri
   if (!existsSync(logFile)) writeFileSync(logFile, LOG_COLUMNS);
   // The CSV (with notes) stays local and untracked; the published history is its notes-free copy in public/data,
   // rewritten after every logged decision so committing public/data publishes it.
-  const publishLog = () => { mkdirSync(verified, { recursive: true }); writeFileSync(join(verified, 'decisions.json'), decisionsJson(staging)); };
+  const publishLog = () => { mkdirSync(verified, { recursive: true }); writeFileSync(join(verified, 'decisions.json'), decisionsJson(staging, verified)); };
   const logDecision = ({ reviewer, id, action, note }) => {
     appendFileSync(logFile, `${[new Date().toISOString(), reviewer, id, action, note ?? ''].map(csvCell).join(',')}\n`);
     publishLog();
@@ -39,6 +39,15 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, veri
     if (job.status === 'done') for (const id of job.changed) logDecision({ reviewer: job.agent, id, action: 'revised', note: `${job.id}${job.note ? `; ${job.requested_by} asked: ${job.note}` : ''}` });
   };
   const runner = createRunner({ staging, onFinish, ...runnerOptions });
+  // Change requests in a pulled API snapshot have no job here yet: queue one per item, so a team
+  // member can press Run now on the Mac. Nothing runs by itself.
+  for (const [kind, spec] of Object.entries(KINDS)) {
+    for (const record of readJson(spec.file) ?? []) {
+      const id = itemId(kind, record);
+      const open = runner.jobs.some((j) => j.type === 'revise' && j.item === id && (j.status === 'queued' || j.status === 'running'));
+      if (record.change_request && record.status !== 'rejected' && !open) runner.addRevision({ id, kind, by: record.change_request.by, note: record.change_request.note });
+    }
+  }
 
   const send = (res, status, body) => {
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
@@ -82,7 +91,7 @@ export function startReviewServer({ pin, port = 0, staging = PATHS.staging, veri
         const result = decide({ reviewer, id, action, note });
         logDecision({ reviewer, id, action, note });
         const job = action === 'request_changes' ? runner.addRevision({ id, kind: result.kind, by: reviewer, note: result.change.note }) : null;
-        return send(res, 200, { ok: true, id, job: job && publicJob(job) });
+        return send(res, 200, { ok: true, id, record: result.record, job: job && publicJob(job) });
       }
       let m;
       if ((m = /^\/api\/jobs\/([\w-]+)\/run$/.exec(path))) return send(res, 200, { job: publicJob(runner.run(m[1])) });

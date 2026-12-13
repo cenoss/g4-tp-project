@@ -26,8 +26,8 @@ function parseCsv(text) {
   );
 }
 
-async function loadFile(name) {
-  const res = await fetch(BASE + name, { cache: 'no-cache' });
+async function loadFile(name, base = BASE) {
+  const res = await fetch(base + name, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
   const parsed = name.endsWith('.csv') ? parseCsv(await res.text()) : await res.json();
   return VALIDATORS[name] ? VALIDATORS[name](parsed) : parsed;
@@ -52,10 +52,11 @@ export function useFile(name) {
 }
 
 /**
- * Loads the manifest and every data file. A file that fails to load or fails its schema check is
+ * Loads the manifest and every data file, from the published files or, with `base` (the control room on a build with
+ * the review API), live from the API. A file that fails to load or fails its schema check is
  * reported in `errors` and left undefined, so its panels show an error state instead of guessing (fail closed).
  */
-export function useDashboardData() {
+export function useDashboardData(base = null) {
   const [state, setState] = useState({ status: 'loading', manifest: null, data: {}, errors: {}, attemptedAt: null });
   const [tick, setTick] = useState(0); // the control room bumps it after a decision, so the page shows the change at once
   const pending = useRef([]); // resolvers of reload() calls, settled once the load they triggered has set its state
@@ -63,8 +64,9 @@ export function useDashboardData() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const manifest = await loadFile('manifest.json').catch(() => null);
-      const results = await Promise.allSettled(DATA_FILES.map(loadFile));
+      const from = base ?? BASE;
+      const manifest = await loadFile('manifest.json', from).catch(() => null);
+      const results = await Promise.allSettled(DATA_FILES.map((name) => loadFile(name, from)));
       if (cancelled) return;
       const data = {};
       const errors = {};
@@ -77,7 +79,7 @@ export function useDashboardData() {
       pending.current.splice(0).forEach((resolve) => resolve());
     })();
     return () => { cancelled = true; };
-  }, [tick]);
+  }, [tick, base]);
 
   const reload = useCallback(() => new Promise((resolve) => { pending.current.push(resolve); setTick((n) => n + 1); }), []);
   return { ...state, reload };

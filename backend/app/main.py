@@ -1,0 +1,226 @@
+"""The review API: the control room's live backend. Same routes and answers as the local review server
+(dashboard/scripts/review/server.mjs), so the room works against either; sign-in is a password per reviewer.
+
+Reads are open (they are the same records the site publishes, without decision notes). Every write needs a token
+from POST /api/session.
+"""
+import asyncio
+import hmac
+import logging
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+from typing import Optional
+
+from fastapi import FastAPI, Header, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
+from pydantic import BaseModel
+
+from . import auth, config, jobs, store
+from .publish import Publisher
+from .rules import KINDS, REVIEWERS, ReviewError, apply_decision, find_record, parse_id
+
+log = logging.getLogger("api")
+DECISIONS = ["approve", "reject", "request_changes"]
+
+
+class Session(BaseModel):
+    reviewer: str = ""
+    password: str = ""
+
+
+class Decide(BaseModel):
+    id: str
+    action: str
+    note: str = ""
+
+
+class InboxSave(BaseModel):
+    rows: list = []
+
+
+class Script(BaseModel):
+    script: str
+
+
+class FreshRun(BaseModel):
+    agent: str
+
+
+publisher = Publisher()
+runner = jobs.Runner(on_change=publisher.mark_dirty)
+
+
+async def weekly_if_due():
+    """The Evidence Analyst's weekly run (compliance): Mondays 09:00 Taipei. Recorded in meta, so it runs once a week.
+    Returns what happened. Called every minute while the API is up, and by the Worker's cron (which wakes it)."""
+    now = datetime.now(timezone(timedelta(hours=8)))
+    if now.weekday() != config.WEEKLY_DAY or now.hour < config.WEEKLY_HOUR:
+        return "not due"
+    week = now.strftime("%G-W%V")
+    if ((await store.get_meta("weekly")) or {}).get("week") == week:
+        return "already ran this week"
+    if runner.running or runner.halted:
+        return "busy"  # the minute loop tries again
+    try:
+        job = await runner.start_or_drop(await runner.add_fresh("evidence-analyst", "schedule"))
+    except ReviewError as e:
+        log.warning("weekly run did not start: %s", e.message)
+        return e.message
+    await store.set_meta("weekly", {"week": week, "started": store.now_iso()})
+    return f"started {job['id']}"
+
+
+async def weekly():
+    while True:
+        await asyncio.sleep(60)
+        try:
+            await weekly_if_due()
+        except Exception:  # noqa: BLE001
+            log.exception("weekly check failed")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    if not config.SESSION_SECRET:
+        raise RuntimeError("SESSION_SECRET is not set")
+    await store.connect()
+    await runner.recover()
+    publisher.start()
+    tasks = [asyncio.create_task(weekly())] if config.WEEKLY_RUN else []
+    yield
+    for t in tasks:
+        t.cancel()
+    await publisher.stop()
+    await store.close()
+
+
+app = FastAPI(title="Review API", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.add_middleware(CORSMiddleware, allow_origins=config.ALLOWED_ORIGINS, allow_methods=["GET", "POST"],
+                   allow_headers=["Authorization", "Content-Type"], max_age=600)
+
+
+@app.exception_handler(ReviewError)
+async def review_error(_req: Request, e: ReviewError):
+    return JSONResponse({"ok": False, "error": e.message, "code": e.code}, status_code=e.status)
+
+
+@app.exception_handler(Exception)
+async def server_error(_req: Request, e: Exception):
+    log.exception("server error")
+    return JSONResponse({"ok": False, "error": "Server error", "code": "server_error"}, status_code=500)
+
+
+NO_STORE = {"Cache-Control": "no-store"}
+
+
+# ---- Reads ---------------------------------------------------------------------------------------------------
+
+@app.get("/api/health")
+async def health():
+    try:
+        await store.db.query("SELECT 1 AS ok")
+    except Exception:  # noqa: BLE001
+        return JSONResponse({"ok": False, "database": False}, status_code=503)
+    return {"ok": True, "database": True, "running": runner.running, "halted": runner.halted,
+            "publish": {"enabled": publisher.enabled, **publisher.last}}
+
+
+@app.post("/internal/weekly")
+async def weekly_cron(x_cron_key: Optional[str] = Header(default=None)):
+    """The Worker's Monday cron. The Worker never forwards /internal/ from outside; the key is checked anyway."""
+    if not x_cron_key or not hmac.compare_digest(x_cron_key, config.SESSION_SECRET):
+        raise ReviewError("Not found", 404, "not_found")
+    return {"ok": True, "weekly": await weekly_if_due()}
+
+
+@app.get("/api/status")
+async def status():
+    return JSONResponse({"ok": True, "reviewers": REVIEWERS, "required": config.REQUIRED_APPROVALS,
+                         "running": runner.running, "halted": runner.halted}, headers=NO_STORE)
+
+
+@app.get("/api/data/{name}")
+async def data(name: str):
+    if name not in store.PUBLISHED_FILES:
+        raise ReviewError("Not found", 404, "not_found")
+    text = await store.export_file(name)
+    kind = "text/csv" if name.endswith(".csv") else "application/json"
+    return Response(text, media_type=f"{kind}; charset=utf-8", headers=NO_STORE)
+
+
+@app.get("/api/jobs")
+async def list_jobs():
+    return JSONResponse({"jobs": await runner.list(), "running": runner.running, "halted": runner.halted}, headers=NO_STORE)
+
+
+@app.get("/api/inbox")
+async def inbox():
+    return JSONResponse({"columns": ["kind", "id", "date", "who", "what", "detail", "source_name", "source_url",
+                                     "source_tier", *jobs.REVIEWER_COLUMNS],
+                         "rows": await jobs.inbox_rows()}, headers=NO_STORE)
+
+
+# ---- Writes --------------------------------------------------------------------------------------------------
+
+@app.post("/api/session")
+async def session(body: Session, authorization: Optional[str] = Header(None)):
+    """Signs in with a password (returns a token), or checks a token the browser already holds."""
+    if body.password:
+        token = await auth.login(body.reviewer, body.password)
+        return {"ok": True, "reviewer": body.reviewer, "token": token}
+    return {"ok": True, "reviewer": auth.require(authorization)}
+
+
+@app.post("/api/decide")
+async def decide(body: Decide, authorization: Optional[str] = Header(None)):
+    reviewer = auth.require(authorization)
+    if body.action not in DECISIONS:
+        raise ReviewError(f'Unknown decision "{body.action}"', 400, "bad_request")
+    kind, _ = parse_id(body.id)
+    spec = KINDS[kind]
+    async with store.WRITE_LOCK:
+        rows = await store.read_file(spec["file"])
+        _, record = find_record(body.id, rows)
+        key = spec["key"](record)
+        pending = await runner.revision_pending(body.id)
+        change = apply_decision(record, reviewer, body.action, body.note, config.REQUIRED_APPROVALS, pending)
+        await store.replace_record(spec["file"], key, record)
+        await store.log_decision(reviewer, body.id, body.action, body.note)
+    job = await runner.add_revision(body.id, kind, reviewer, change["note"]) if change else None
+    publisher.mark_dirty()
+    return {"ok": True, "id": body.id, "record": record, "job": job and jobs.public_job(job)}
+
+
+@app.post("/api/jobs/{job_id}/run")
+async def run_job(job_id: str, authorization: Optional[str] = Header(None)):
+    auth.require(authorization)
+    return {"job": await runner.run(job_id)}
+
+
+@app.post("/api/inbox/save")
+async def inbox_save(body: InboxSave, authorization: Optional[str] = Header(None)):
+    auth.require(authorization)
+    async with store.WRITE_LOCK:
+        n = await jobs.save_inbox(body.rows)
+    return {"ok": True, "rows": n}
+
+
+@app.post("/api/scripts")
+async def scripts(body: Script, authorization: Optional[str] = Header(None)):
+    reviewer = auth.require(authorization)
+    if body.script == "apply-review" and reviewer != "Peter":
+        raise ReviewError("Only Peter may apply approved rows", 403, "only_peter")
+    job = await runner.start_or_drop(await runner.add_script(body.script, reviewer))
+    return {"job": job}
+
+
+@app.post("/api/runs")
+async def runs(body: FreshRun, authorization: Optional[str] = Header(None)):
+    reviewer = auth.require(authorization)
+    return {"job": await runner.start_or_drop(await runner.add_fresh(body.agent, reviewer))}
+
+
+@app.get("/")
+async def root():
+    return PlainTextResponse("Review API. See /api/health.")

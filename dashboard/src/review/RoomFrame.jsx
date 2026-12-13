@@ -9,6 +9,7 @@ import { isPersisted, lock, returnHash, useAnalyst } from './gateStore.js';
 import { ConnState, JobTicker, ReadOnlyLine } from './StatusStrip.jsx';
 import { SignIn } from './slots.jsx';
 import { START_COMMAND } from './LocalOnly.jsx';
+import { REVIEW_API } from './gateConfig.js';
 import { clockTime } from './labels.jsx';
 
 export const SECTIONS = [
@@ -41,9 +42,9 @@ function OfflineBanner() {
   return (
     <div className="rm-banner">
       <CircleOff size={16} aria-hidden />
-      <h2 ref={h2} tabIndex={-1}>{t('connOfflineTitle')}</h2>
-      <code className="rm-cmd">{START_COMMAND}</code>
-      <Button size="sm" variant="ghost" onClick={copy}><Copy size={14} aria-hidden />{t('copy')}</Button>
+      <h2 ref={h2} tabIndex={-1}>{t(REVIEW_API ? 'connServiceOffline' : 'connOfflineTitle')}</h2>
+      {!REVIEW_API && <code className="rm-cmd">{START_COMMAND}</code>}
+      {!REVIEW_API && <Button size="sm" variant="ghost" onClick={copy}><Copy size={14} aria-hidden />{t('copy')}</Button>}
       <Button size="sm" onClick={() => r.retry?.()}><RotateCw size={14} aria-hidden />{t('connRetryNow')}</Button>
       <span className="text-label" aria-live="off">{t('connLastChecked', { time: clockTime(r.lastCheckAt) })}</span>
     </div>

@@ -2,11 +2,13 @@ import { Suspense, lazy } from 'react';
 import { ReviewContext, PUBLISHED, useReview } from './context.js';
 import LocalOnly from './LocalOnly.jsx';
 
-// The control room's write pieces live in ./write/ and are imported ONLY from here, ONLY in the dev preview.
-// import.meta.env.DEV is false in a build, so the lazy imports below are removed: the published room is read-only and
-// holds no code that can reach the review server. In dev, the slots fall back to the read-only pieces whenever the
-// server is not reachable (A1), so no write control is ever rendered where writing is impossible.
-const dev = import.meta.env.DEV;
+// The control room's write pieces live in ./write/ and are imported ONLY from here: in the dev preview (the local
+// review server) and in a build with REVIEW_API_URL (the review API). A build without it folds `dev` to false, the
+// lazy imports below are removed and the published room is read-only. The slots fall back to the read-only pieces
+// whenever the server is not reachable (A1), so no write control is ever rendered where writing is impossible.
+/* global __REVIEW_API__ */
+// Written against the define constant itself (not an imported value), so the bundler can fold it and drop the chunks.
+const dev = import.meta.env.DEV || (typeof __REVIEW_API__ !== 'undefined' && __REVIEW_API__ !== null);
 const Provider = dev ? lazy(() => import('./write/ReviewProvider.jsx')) : null;
 const SignInC = dev ? lazy(() => import('./write/SignIn.jsx')) : null;
 const Decision = dev ? lazy(() => import('./write/DecisionPanel.jsx')) : null;

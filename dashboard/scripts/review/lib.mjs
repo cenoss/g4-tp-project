@@ -8,7 +8,8 @@ import { readCsv, writeCsv } from '../collect/stage.mjs';
 import { DEFAULT_COVERAGE } from '../../src/lib/coverage.js';
 
 export const REVIEWER = 'Peter';
-export const taipeiToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+import { headlineFromBriefs, taipeiToday } from '../../src/lib/reviewRules.js';
+export { headlineFromBriefs, taipeiToday };
 export const DATA_FILES = ['events.json', 'figures.csv', 'verdicts.json', 'outlets.json', 'recommendations.json', 'watch_briefs.json'];
 
 const vpath = (name) => join(PATHS.verified, name);
@@ -43,21 +44,6 @@ export function coverageFromRuns(old = null) {
     not_reached: [...none('platform'), ...none('rival')],
     team_added: (inbox?.loaded?.manual_records ?? 0) > 0 || old?.team_added === true, // stays on once the team has added rows
     sources,
-  };
-}
-
-/**
- * The Harbor headline is the latest brief's headline, once that brief is approved (PRD §5.7). A rejected brief is
- * skipped, as the site skips it in Summary. A draft latest brief leaves the headline waiting: the site shows "Awaiting approval".
- */
-export function headlineFromBriefs(briefs) {
-  const latest = briefs.filter((b) => b.status !== 'rejected').sort((a, b) => a.week.localeCompare(b.week)).at(-1);
-  const approved = latest?.status === 'approved' && latest.headline_en && latest.headline_zh;
-  return {
-    headline_en: approved ? latest.headline_en : null,
-    headline_zh: approved ? latest.headline_zh : null,
-    headline_status: approved ? 'approved' : 'draft',
-    headline_approved_by: approved ? latest.approved_by ?? null : null,
   };
 }
 

@@ -19,7 +19,7 @@ import { CommandPalette } from './components/CommandPalette.jsx';
 import { ShortcutSheet, useGlobalKeys, useSingleKey } from './components/Shortcuts.jsx';
 import { Button, Notice, Segmented, State } from './components/ui.jsx';
 import { hideRejected } from './lib/visibility.js';
-import { ROOM_ENABLED } from './review/gateConfig.js';
+import { REVIEW_API, ROOM_ENABLED } from './review/gateConfig.js';
 import { rememberReturn, useUnlocked } from './review/gateStore.js';
 
 // Pages inside the dashboard's frame.
@@ -166,7 +166,8 @@ function Shell() {
   // Theme effect is declared before token reading so tokens resolve against the new theme.
   const [theme, setTheme] = useTheme();
   const tokens = useChartTokens(theme);
-  const { status, manifest, data: allData, errors, reload, attemptedAt } = useDashboardData();
+  // The control room reads live from the review API when the build has one; the management pages read the published files.
+  const { status, manifest, data: allData, errors, reload, attemptedAt } = useDashboardData(inRoom && REVIEW_API && !SAMPLE_MODE ? `${REVIEW_API}/api/data/` : null);
   // Summary mode hides rejected items; Detail mode shows them with the reviewer's reason.
   const data = useMemo(() => (detail ? allData : hideRejected(allData)), [allData, detail]);
 

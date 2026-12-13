@@ -37,14 +37,33 @@ export const decisionsCsvPath = (staging) => {
   return join(dir, 'decisions_log.csv');
 };
 const readLog = (staging) => { const p = decisionsCsvPath(staging); return existsSync(p) ? readFileSync(p, 'utf8') : ''; };
-export const decisionsJson = (staging) => `${JSON.stringify(publishDecisions(readLog(staging)), null, 2)}\n`;
+
+/** One history from two writers: rows already published (the review API's snapshots) and rows from the local CSV. */
+export function mergeDecisionRows(published = [], local = []) {
+  const key = (r) => `${r.time}|${r.reviewer}|${r.item}|${r.decision}`;
+  const byKey = new Map();
+  for (const r of [...published, ...local]) if (!byKey.has(key(r))) byKey.set(key(r), r);
+  return [...byKey.values()].sort((a, b) => String(a.time).localeCompare(String(b.time)));
+}
+
+const readPublished = (verified) => {
+  const p = verified && join(verified, 'decisions.json');
+  try { return p && existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')).rows ?? [] : []; } catch { return []; }
+};
+const DEFAULT_VERIFIED = join(DASHBOARD, 'public', 'data');
+
+/** The published history: what is already in public/data/decisions.json plus the local log, notes dropped. */
+export function decisionsJson(staging, verified = DEFAULT_VERIFIED) {
+  const local = publishDecisions(readLog(staging));
+  return `${JSON.stringify({ ...local, rows: mergeDecisionRows(readPublished(verified), local.rows) }, null, 2)}\n`;
+}
 
 /**
  * Vite plugin (dev only): serves /data/decisions.json live from the local CSV, so the room sees each decision at once.
  * The build ships the committed notes-free copy, public/data/decisions.json, which the review server rewrites after every
  * logged decision (the CSV itself is untracked: its notes stay on the machine).
  */
-export function decisionsPlugin({ enabled = false, staging } = {}) {
+export function decisionsPlugin({ enabled = false, staging, verified } = {}) {
   return {
     name: 'review-decisions',
     configureServer(server) {
@@ -54,7 +73,7 @@ export function decisionsPlugin({ enabled = false, staging } = {}) {
         try {
           res.setHeader('content-type', 'application/json; charset=utf-8');
           res.setHeader('cache-control', 'no-store');
-          res.end(decisionsJson(staging)); // re-read on every request
+          res.end(decisionsJson(staging, verified)); // re-read on every request
         } catch (e) { next(e); }
       });
     },

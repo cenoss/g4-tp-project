@@ -1,0 +1,30 @@
+// The review API on Cloudflare (Workers Paid plan): a Worker, one container from ./Dockerfile, a D1 database and
+// the weekly cron. Secrets are set with `npx wrangler secret put <NAME>`, never here. See README.md.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "psd-review-api",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-07",
+  "observability": { "enabled": true },
+  "containers": [
+    {
+      "class_name": "ReviewApi",
+      "scheduling_policy": "durable_object",
+      "images": { "api": { "dockerfile": "./Dockerfile" } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "REVIEW_API", "class_name": "ReviewApi" }] },
+  "exports": { "ReviewApi": { "type": "durable-object", "storage": "sqlite" } },
+  "d1_databases": [
+    // database_id: paste the id that `npx wrangler d1 create psd` prints.
+    { "binding": "DB", "database_name": "psd", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
+  // Mondays 01:00 UTC = 09:00 Taipei: the Evidence Analyst's weekly run.
+  "triggers": { "crons": ["0 1 * * 1"] },
+  "vars": {
+    "REQUIRED_APPROVALS": "2",
+    "ALLOWED_ORIGINS": "https://cenoss.github.io",
+    "HERMES_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "HERMES_FALLBACK_MODEL": "deepseek/deepseek-chat"
+  }
+}

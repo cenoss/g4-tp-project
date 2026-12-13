@@ -1,20 +1,26 @@
-// Calls to the local review server through the dev server's /review-api proxy (dev only; never in a build).
-const API = '/review-api';
+import { REVIEW_API } from '../gateConfig.js';
+
+// The review API when the build names one (REVIEW_API_URL, the live site); otherwise the local review server,
+// through the dev server's /review-api proxy.
+const API = REVIEW_API ? `${REVIEW_API}/api` : '/review-api';
 
 /** An error from a call: `code` is one of src/lib/reviewErrors.js ERROR_CODES; `net` marks an unreachable server. */
 export class CallError extends Error {
   constructor(message, { code = 'server_error', status = 0, net = false } = {}) { super(message); this.code = code; this.status = status; this.net = net; }
 }
 
-/** GETs time out after 2.5 s (probe), writes after 15 s. A 5xx from the proxy means the server is down. */
-export async function call(path, { method = 'GET', body, pin, timeout = method === 'GET' ? 2500 : 15000 } = {}) {
+/**
+ * GETs time out after 2.5 s (probe), writes after 15 s. A 5xx from the proxy means the server is down.
+ * Credentials: `token` (the review API's sign-in token) or `pin` (the local server's team PIN).
+ */
+export async function call(path, { method = 'GET', body, pin, token, timeout = method === 'GET' ? 2500 : 15000 } = {}) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeout);
   let res;
   try {
     res = await fetch(API + path, {
-      method, cache: 'no-store', signal: ctl.signal,
-      headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(pin ? { 'x-review-pin': pin } : {}) },
+      method, cache: 'no-store', signal: ctl.signal, credentials: 'omit',
+      headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: `Bearer ${token}` } : pin ? { 'x-review-pin': pin } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch (e) {

@@ -6,6 +6,10 @@ import { Button } from '../../components/ui.jsx';
 import { useReview } from '../context.js';
 import Dialog from './Dialog.jsx';
 import { useAnalyst } from '../gateStore.js';
+import { REVIEW_API } from '../gateConfig.js';
+
+// The review API signs in with each reviewer's own password; the local server with the team PIN.
+const k = (key) => (REVIEW_API ? `${key}Api` : key);
 
 /** Open the sign-in dialog from anywhere in the room (the dock's "Sign in" link). */
 export const OPEN_SIGN_IN = 'rm:open-sign-in';
@@ -43,7 +47,7 @@ export default function SignIn() {
     } finally { setBusy(false); }
   };
 
-  const errText = error === 'pin_empty' ? t('pinEmpty') : error === 'pin_wrong' ? t('pinRejected') : error ? t(errorKey(error)) : '';
+  const errText = error === 'pin_empty' ? t(k('pinEmpty')) : error === 'pin_wrong' ? t(k('pinRejected')) : error ? t(errorKey(error)) : '';
 
   return (
     <>
@@ -56,20 +60,20 @@ export default function SignIn() {
         <>
           <span className="text-label">{t('analystAs', { who: name })}</span>
           <button type="button" className="rm-cbtn" onClick={() => setOpen(true)}>
-            <LogIn size={14} aria-hidden />{r.session === 'pin_rejected' ? t('pinReenter') : r.session === 'checking' ? t('pinChecking') : t('signInToReview')}
+            <LogIn size={14} aria-hidden />{r.session === 'pin_rejected' ? t(k('pinReenter')) : r.session === 'checking' ? t('pinChecking') : t('signInToReview')}
           </button>
         </>
       )}
       <Dialog open={open} onClose={() => !busy && setOpen(false)} title={signedIn ? t('connSignedInAs', { who: name }) : t('signInToReview')} titleId="rm-signin-title"
         initialFocus="#rm-pin">
         <form className="flex flex-col gap-3.5" onSubmit={submit} aria-busy={busy || undefined} noValidate>
-          <p className="text-meta text-ink">{t('pinForAnalyst', { who: name })}</p>
+          <p className="text-meta text-ink">{t(k('pinForAnalyst'), { who: name })}</p>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="rm-pin" className="field-label">{t('teamPin')}</label>
+            <label htmlFor="rm-pin" className="field-label">{t(k('teamPin'))}</label>
             <div className="rm-field-row">
-              <input id="rm-pin" className="input flex-1" type={show ? 'text' : 'password'} autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value)}
+              <input id="rm-pin" className="input flex-1" type={show ? 'text' : 'password'} autoComplete={REVIEW_API ? 'current-password' : 'off'} value={pin} onChange={(e) => setPin(e.target.value)}
                 aria-invalid={error === 'pin_wrong' || error === 'pin_empty' ? true : undefined} aria-describedby={error ? 'rm-signin-err' : 'rm-signin-help'} />
-              <Button variant="ghost" size="sm" iconOnly aria-pressed={show} aria-label={t('pinShow')} title={t('pinShow')} onClick={() => setShow(!show)}>{show ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}</Button>
+              <Button variant="ghost" size="sm" iconOnly aria-pressed={show} aria-label={t(k('pinShow'))} title={t(k('pinShow'))} onClick={() => setShow(!show)}>{show ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}</Button>
             </div>
           </div>
           {error && <p id="rm-signin-err" className="rm-err" role="alert"><AlertTriangle size={14} aria-hidden />{errText}</p>}

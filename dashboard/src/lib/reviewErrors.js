@@ -5,6 +5,7 @@ export const ERROR_CODES = [
   'already_full', 'rejected_needs_changes', 'already_signed', 'reason_required', 'note_required',
   'unknown_item', 'item_missing',
   'job_missing', 'job_running', 'job_not_queued', 'halted',
+  'agent_pending', 'rate_limited', 'not_configured', // the review API
   'bad_request', 'body_too_large', 'not_found', 'method_not_allowed', 'server_error',
   'offline', 'timeout', // client only
 ];

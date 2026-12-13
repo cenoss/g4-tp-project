@@ -34,6 +34,9 @@ jobs:
         env:
           # Analyst control room. Only its SHA-256 hash reaches the site; unset or empty = no control room (fail closed).
           REVIEW_ACCESS_CODE: ${{ secrets.REVIEW_ACCESS_CODE }}
+          # The review API (backend/, behind the Cloudflare Tunnel) for the live room: a public URL, kept as a repo variable.
+          # Unset = the live room is read-only.
+          REVIEW_API_URL: ${{ vars.REVIEW_API_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dashboard/dist

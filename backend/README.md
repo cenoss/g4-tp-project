@@ -79,10 +79,10 @@ rm import.sql
 
 ### 5. Reviewer passwords
 
-Run this once per reviewer: Peter, Adam, Calista, Bella, Helena and Professor. Use at least 10 characters. It asks for the password twice and never shows it; the file holds only the hash.
+Run this once per reviewer: Peter, Adam, Calista, Bella, Helena and ShihminLo. Use at least 10 characters. It asks for the password twice and never shows it; the file holds only the hash.
 
 ```
-docker run --rm -it -v "$PWD:/out" --entrypoint /opt/api/venv/bin/python psd-review-api -m app.manage set-password Professor --sql /out/pw.sql
+docker run --rm -it -v "$PWD:/out" --entrypoint /opt/api/venv/bin/python psd-review-api -m app.manage set-password ShihminLo --sql /out/pw.sql
 npx wrangler d1 execute psd --remote --file pw.sql
 rm pw.sql
 ```
@@ -143,7 +143,7 @@ The same image runs with Docker Compose and a plain SQLite file (`DATABASE=sqlit
 3. The import and passwords go straight into the SQLite file (no `--sql`):
    ```
    docker compose exec api /opt/api/venv/bin/python -m app.manage import /import
-   docker compose exec api /opt/api/venv/bin/python -m app.manage set-password Professor
+   docker compose exec api /opt/api/venv/bin/python -m app.manage set-password ShihminLo
    ```
 4. The weekly run happens inside the API: every minute it checks whether Monday 09:00 Taipei has passed.
 

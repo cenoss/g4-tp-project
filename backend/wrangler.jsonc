@@ -16,8 +16,8 @@
   "durable_objects": { "bindings": [{ "name": "REVIEW_API", "class_name": "ReviewApi" }] },
   "exports": { "ReviewApi": { "type": "durable-object", "storage": "sqlite" } },
   "d1_databases": [
-    // database_id: paste the id that `npx wrangler d1 create psd` prints.
-    { "binding": "DB", "database_name": "psd", "database_id": "00000000-0000-0000-0000-000000000000" }
+    // The id that `npx wrangler d1 create psd` printed.
+    { "binding": "DB", "database_name": "psd", "database_id": "9aba8291-e7db-4d89-95f8-11f8a0ae0932" }
   ],
   // Mondays 01:00 UTC = 09:00 Taipei: the Evidence Analyst's weekly run.
   "triggers": { "crons": ["0 1 * * 1"] },

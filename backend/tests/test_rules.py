@@ -40,8 +40,8 @@ def test_two_member_rule():
     with pytest.raises(ReviewError) as e:
         apply_decision(r, "Peter", "approve", "", required=2)
     assert e.value.code == "already_signed"
-    apply_decision(r, "Professor", "approve", "", required=2)
-    assert r["status"] == "approved" and r["approved_by"] == "Peter, Professor" and r["approved_date"]
+    apply_decision(r, "ShihminLo", "approve", "", required=2)
+    assert r["status"] == "approved" and r["approved_by"] == "Peter, ShihminLo" and r["approved_date"]
     with pytest.raises(ReviewError) as e:
         apply_decision(r, "Adam", "approve", "", required=2)
     assert e.value.code == "already_full"

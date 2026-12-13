@@ -45,7 +45,7 @@ def client(tmp_path_factory):
     with TestClient(app) as c:
         c.portal.call(store.db.batch, stmts)
         c.portal.call(auth.set_password, "Peter", "peter-test-password")
-        c.portal.call(auth.set_password, "Professor", "prof-test-password")
+        c.portal.call(auth.set_password, "ShihminLo", "prof-test-password")
         with pytest.raises(Exception, match="import_done"):  # the import runs once only
             c.portal.call(store.db.batch, stmts)
         yield c
@@ -101,7 +101,7 @@ def test_health_status_and_cors(client):
     assert client.post("/internal/weekly", headers={"x-cron-key": "wrong"}).status_code == 404
     assert client.post("/internal/weekly", headers={"x-cron-key": "test-secret-not-real"}).json()["ok"] is True
     s = client.get("/api/status").json()
-    assert s["ok"] and s["required"] == 2 and "Professor" in s["reviewers"]
+    assert s["ok"] and s["required"] == 2 and "ShihminLo" in s["reviewers"]
     pre = client.options("/api/decide", headers={"Origin": ORIGIN, "Access-Control-Request-Method": "POST",
                                                  "Access-Control-Request-Headers": "authorization,content-type"})
     assert pre.headers.get("access-control-allow-origin") == ORIGIN
@@ -121,16 +121,16 @@ def test_sign_in(client):
 
 
 def test_second_approval_and_private_notes(client):
-    prof = login(client, "Professor", "prof-test-password")
+    prof = login(client, "ShihminLo", "prof-test-password")
     r = client.post("/api/decide", json={"id": "verdict:Google:2026-12-06", "action": "approve", "note": "prof note"}, headers=prof)
     assert r.status_code == 200, r.text
-    assert r.json()["record"]["approved_by"] == "Peter, Professor"
+    assert r.json()["record"]["approved_by"] == "Peter, ShihminLo"
     google = next(v for v in client.get("/api/data/verdicts.json").json() if v["platform"] == "Google")
-    assert google["status"] == "approved" and google["approvals"] == ["Peter", "Professor"]
+    assert google["status"] == "approved" and google["approvals"] == ["Peter", "ShihminLo"]
     again = client.post("/api/decide", json={"id": "verdict:Google:2026-12-06", "action": "approve"}, headers=prof)
     assert again.status_code == 409 and again.json()["code"] == "already_full"
     history = client.get("/api/data/decisions.json").json()
-    assert any(r["reviewer"] == "Professor" for r in history["rows"])
+    assert any(r["reviewer"] == "ShihminLo" for r in history["rows"])
     assert "note" not in json.dumps(history) and "private" not in json.dumps(history)
 
 
@@ -140,7 +140,7 @@ def test_request_changes_then_agent_revision(client):
     assert r.status_code == 200, r.text
     job = r.json()["job"]
     assert job["status"] == "queued" and job["agent"] == "business-strategist"
-    blocked = client.post("/api/decide", json={"id": "rec:REC-002", "action": "approve"}, headers=login(client, "Professor", "prof-test-password"))
+    blocked = client.post("/api/decide", json={"id": "rec:REC-002", "action": "approve"}, headers=login(client, "ShihminLo", "prof-test-password"))
     assert blocked.status_code == 409 and blocked.json()["code"] == "agent_pending"
     assert client.post(f"/api/jobs/{job['id']}/run", headers=peter).status_code == 200
     done = wait_job(client, job["id"])
@@ -160,7 +160,7 @@ def test_fresh_runs_and_inbox(client):
     assert [r["id"] for r in rows] == ["EV-20261201-901"]
     assert client.post("/api/inbox/save", json={"rows": [{"kind": "event", "id": "EV-20261201-901", "ok": "maybe"}]}, headers=peter).status_code == 400
     assert client.post("/api/inbox/save", json={"rows": [{"kind": "event", "id": "EV-20261201-901", "ok": "y"}]}, headers=peter).json()["ok"]
-    prof = login(client, "Professor", "prof-test-password")
+    prof = login(client, "ShihminLo", "prof-test-password")
     refused = client.post("/api/scripts", json={"script": "apply-review"}, headers=prof)
     assert refused.status_code == 403 and refused.json()["code"] == "only_peter"
     assert client.post("/api/scripts", json={"script": "collect"}, headers=peter).json()["code"] == "not_configured"

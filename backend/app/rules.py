@@ -6,7 +6,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 FULL_REVIEW = 2  # the two-member rule: an item is fully reviewed with two different members
-REVIEWERS = ["Peter", "Adam", "Calista", "Bella", "Helena", "Professor"]  # same list as dashboard/src/lib/reviewers.js
+REVIEWERS = ["Peter", "Adam", "Calista", "Bella", "Helena", "ShihminLo"]  # same list as dashboard/src/lib/reviewers.js
 
 
 def taipei_today():

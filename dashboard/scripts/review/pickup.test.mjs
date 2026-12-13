@@ -10,7 +10,7 @@ for (const d of ['staging', 'verified', 'inbox', 'cwd']) mkdirSync(join(dir, d))
 cpSync(new URL('../../public/data/', import.meta.url).pathname, join(dir, 'verified'), { recursive: true });
 const recsPath = join(dir, 'verified', 'recommendations.json');
 const recs = JSON.parse(readFileSync(recsPath, 'utf8')).map((r) => { delete r.change_request; return r; });
-recs[0].change_request = { by: 'Professor', note: 'Cite the source for the second claim.' };
+recs[0].change_request = { by: 'ShihminLo', note: 'Cite the source for the second claim.' };
 recs[0].status = 'draft';
 writeFileSync(recsPath, `${JSON.stringify(recs, null, 2)}\n`);
 for (const name of ['verdicts.json', 'outlets.json', 'watch_briefs.json']) {
@@ -28,7 +28,7 @@ test('a live change request is queued once for Run now, and not again on restart
   await first.close();
   const mine = jobs.filter((j) => j.item === `rec:${recs[0].rec_id}`);
   assert.equal(mine.length, 1);
-  assert.deepEqual([mine[0].type, mine[0].status, mine[0].requested_by, mine[0].note], ['revise', 'queued', 'Professor', 'Cite the source for the second claim.']);
+  assert.deepEqual([mine[0].type, mine[0].status, mine[0].requested_by, mine[0].note], ['revise', 'queued', 'ShihminLo', 'Cite the source for the second claim.']);
   const second = await start();
   const again = (await (await fetch(`http://127.0.0.1:${second.port}/api/jobs`)).json()).jobs.filter((j) => j.item === `rec:${recs[0].rec_id}`);
   await second.close();

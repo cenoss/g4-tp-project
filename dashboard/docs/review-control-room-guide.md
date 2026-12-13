@@ -6,7 +6,7 @@ The management pages (Harbor, Watch, Analytics) only read the result.
 ## 1. Enter the room
 
 1. Open `…/#/review` (locally `http://localhost:5173/#/review`, or the published site).
-2. **Choose your name** (the course professor chooses **Professor**, a full reviewer). Whoever enters is the analyst: your name is attached to every decision in this browser session,
+2. **Choose your name** (the course professor, Shihmin Lo, chooses **ShihminLo**, a full reviewer). Whoever enters is the analyst: your name is attached to every decision in this browser session,
    and **My work** shows the items still waiting for your sign-off.
 3. Enter the **access code** and press **Open**.
 

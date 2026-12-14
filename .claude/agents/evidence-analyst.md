@@ -20,8 +20,8 @@ Gather evidence for one question: "Which platforms should ETtoday partner with, 
 - Records supplied by reviewers in data_inbox/manual_records.csv are inputs: check them against the schema and rules like any other row.
 # METHOD (each weekly run)
 1. Propose the query plan from the keyword lists; wait for approval (H1).
-2. Collect, then apply the keep, drop and deduplication rules.
-3. Tag each move (action type, signal, relevance, and the earlier move it answers, if any) and extract figures.
+2. Collect: the collector reads the permitted sources for you, checks robots.txt and applies the keep, drop and deduplication rules. You do not browse.
+3. Tag each staged move (action type, signal, relevance, and the earlier move it answers, if any) and extract figures.
 4. Write rows to the staging tabs using the schema exactly.
 5. After verification, pass the verified records to the Research Synthesist and answer data requests left in the run log.
 # OUTPUT RULES

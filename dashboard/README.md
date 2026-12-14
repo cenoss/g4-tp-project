@@ -75,7 +75,7 @@ The app reads only `public/data/*` (the PRD §4.4 `/data` folder): `events.json`
 
 **Where you can decide.**
 - **Live site, with the review API** ([`backend/`](../backend/README.md): FastAPI and Hermes in a Cloudflare container, data in Cloudflare D1): everything, from any browser. Each reviewer signs in with their own password. The room reads the data live from the API; agent runs (Run now, fresh runs, the weekly Evidence Analyst run) use OpenRouter models through Hermes in the container. The API commits a snapshot of the data (`public/data/*`, decisions history without notes) to this repository about a minute after the last change, and the Pages deploy publishes it to the management pages. The site gets the API's address from the repo variable `REVIEW_API_URL`; without it the live room is read-only.
-- **Your Mac, with the local review server** (`npm run review-mode` + `npm run dev`): the fallback. It works on the files in your working copy, with the team PIN. Collecting (`Collect`, `Load inbox`) still runs only here until the collectors move to Python.
+- **Your Mac, with the local review server** (`npm run review-mode` + `npm run dev`): the fallback. It works on the files in your working copy, with the team PIN. Loading manual records (`Load inbox`) still runs only here; `Collect` also runs on the live site, as the Evidence Analyst's run (collect, then tag).
 
 **One source of truth.** With the API live, the D1 database holds the data and `public/data` is its published copy: `git pull` before you push, so you never overwrite the API's snapshot commits. Use the Mac fallback only while the API is down, and then the API's data and your files differ.
 

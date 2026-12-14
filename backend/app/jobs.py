@@ -6,11 +6,13 @@ agent, writes the data: it keeps the fields an agent may change, checks the resu
 """
 import asyncio
 import copy
+import csv
 import json
 import os
 import re
+import shutil
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import config, store
@@ -454,8 +456,10 @@ class Runner:
     async def add_script(self, script, by):
         if script not in SCRIPTS:
             raise ReviewError(f'Unknown script "{script}"', 400, "bad_request")
-        if script in ("collect", "load-inbox"):
-            raise ReviewError("Collecting and loading the inbox still run on the team's Mac for now", 501, "not_configured")
+        if script == "collect":  # collecting is the first step of the Evidence Analyst's run
+            return await self.add_fresh("evidence-analyst", by)
+        if script == "load-inbox":
+            raise ReviewError("Loading manual records still runs on the team's Mac for now", 501, "not_configured")
         return await self.add(type="script", agent="npm", script=script, requested_by=by)
 
     async def start_or_drop(self, job):
@@ -534,7 +538,9 @@ class Runner:
             if job["type"] == "script":
                 await self._script(job)
             elif job["agent"] == "evidence-analyst":
-                await self._tag(job)
+                collected = await self._collect(job)
+                if collected is not None:
+                    await self._tag(job, collected)
             else:
                 await self._agent(job)
         except ReviewError as e:
@@ -600,11 +606,52 @@ class Runner:
                         fields[rid] = names
         await self._finish(job, "done", f"Changed {', '.join(changed)}" if changed else "No change proposed", changed, fields)
 
-    async def _tag(self, job):
-        """Tags the staged events that are not tagged yet, in batches; stops at the first unreadable batch."""
+    async def _collect(self, job):
+        """Step 1 of the Evidence Analyst's run: the collector reads the permitted sources (PRD v4 §2) for the last
+        COLLECT_DAYS days and stages new candidate rows. It runs on a folder holding the inbox and verified records from
+        the database, so its duplicate, rejection and weekly-cap rules see everything; new rows are then stored.
+        Returns a one-line summary, or None when the job has already been finished as failed."""
+        work = Path(config.HERMES_RUNS) / f"{job['id']}-collect"
+        staging, verified, inbox = work / "staging", work / "verified", work / "inbox"
+        for d in (staging, verified, inbox):
+            d.mkdir(parents=True, exist_ok=True)
+        try:
+            before = {e["event_id"] for e in await store.staged("event")}, {f["figure_id"] for f in await store.staged("figure")}
+            await _write_collector_folder(staging, verified)
+            to = taipei_today()
+            frm = (datetime.fromisoformat(to) - timedelta(days=config.COLLECT_DAYS)).date().isoformat()
+            await self._log(job["id"], f"step 1: collecting {frm} to {to} from the permitted sources")
+            env = {k: os.environ[k] for k in ("PATH", "LANG", "TZ") if k in os.environ}
+            env.update(ETL_STAGING=str(staging), ETL_VERIFIED=str(verified), ETL_INBOX=str(inbox), HOME=str(work))
+            if config.YOUTUBE_API_KEY:
+                env["YOUTUBE_API_KEY"] = config.YOUTUBE_API_KEY
+            proc = await asyncio.create_subprocess_exec(
+                *config.COLLECT_CMD, "--from", frm, "--to", to, cwd=work, env=env,
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+            try:
+                out, _ = await asyncio.wait_for(proc.communicate(), config.COLLECT_TIMEOUT_S)
+            except asyncio.TimeoutError:
+                proc.kill()
+                await self._finish(job, "failed", f"Collecting stopped at the {config.COLLECT_TIMEOUT_S // 60} minute limit")
+                return None
+            text = out.decode("utf-8", "replace")
+            await self._log(job["id"], "\n".join(text.rstrip().splitlines()[-40:]))
+            if proc.returncode != 0:
+                await self._finish(job, "failed", f"The collector exited {proc.returncode}")
+                return None
+            async with store.WRITE_LOCK:
+                events, figures = await _store_collected(staging, *before)
+            return f"Collected {events} new events and {figures} new figures"
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+
+    async def _tag(self, job, collected=""):
+        """Step 2: tags the staged events that are not tagged yet, in batches; stops at the first unreadable batch."""
+        lead = f"{collected}. " if collected else ""
+        await self._log(job["id"], "step 2: tagging")
         todo = [e for e in sorted(await store.staged("event"), key=lambda e: (e["event_date"], e["event_id"])) if not tagged(e)]
         if not todo:
-            return await self._finish(job, "done", "No untagged staged events: nothing to tag")
+            return await self._finish(job, "done", f"{lead}No untagged staged events: nothing to tag")
         totals = {"tagged": 0, "rejected": 0}
         for n, start in enumerate(range(0, len(todo), TAG_BATCH), 1):
             batch = todo[start:start + TAG_BATCH]
@@ -618,7 +665,7 @@ class Runner:
             if not isinstance(answer, list):
                 status = "stopped_limit" if LIMIT_WORDS.search(out) else "failed"
                 await store.add_logs("tag_log", [{"run_date": taipei_today(), "batch": n, "rows_in": len(batch), "status": status}])
-                return await self._finish(job, status, f"Batch {n} unreadable; tagged {totals['tagged']}, rejected {totals['rejected']} before it")
+                return await self._finish(job, status, f"{lead}Batch {n} unreadable; tagged {totals['tagged']}, rejected {totals['rejected']} before it")
             async with store.WRITE_LOCK:
                 for obj in answer:
                     if check_tag(obj, ids, date_of):
@@ -637,7 +684,64 @@ class Runner:
                     await store.put_staged("event", obj["event_id"], {**e, **fill})
                     totals["tagged"] += 1
             await store.add_logs("tag_log", [{"run_date": taipei_today(), "batch": n, "rows_in": len(batch), "status": "ok", **totals}])
-        await self._finish(job, "done", f"Tagging finished: {totals['tagged']} tagged, {totals['rejected']} rejected")
+        await self._finish(job, "done", f"{lead}Tagging finished: {totals['tagged']} tagged, {totals['rejected']} rejected")
+
+
+# ---- The collector's folder: the database's inbox and verified records as the files it reads ------------------
+
+def _write_csv(path, columns, rows):
+    with path.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(columns)
+        for r in rows:
+            w.writerow(["" if r.get(c) is None else r.get(c) for c in columns])
+
+
+def _read_csv(path):
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+async def _logs(kind):
+    return [json.loads(r["data"]) for r in await store.db.query("SELECT data FROM logs WHERE kind = ? ORDER BY id", (kind,))]
+
+
+async def _write_collector_folder(staging, verified):
+    events, figures = await store.staged("event"), await store.staged("figure")
+    _write_csv(staging / "events.csv", store.EVENT_COLUMNS, events)
+    _write_csv(staging / "figures.csv", store.FIGURE_COLUMNS, figures)
+    (staging / "candidates.jsonl").write_text("".join(
+        json.dumps({"event_id": e["event_id"], "title": e.get("title"), "excerpt": e.get("excerpt"),
+                    "submitted_by": e.get("submitted_by")}, ensure_ascii=False) + "\n" for e in events), encoding="utf-8")
+    # Rows a person dropped, and rows the Evidence Analyst rejected, are never staged again.
+    review_log = await _logs("review_log")
+    _write_csv(staging / "review_log.csv", ["decided_date", "decision", "kind", "id", "source_url"], review_log)
+    rejected = await _logs("tag_rejected")
+    _write_csv(staging / "tag_rejected.csv", ["event_id", "event_date", "actor", "source_url", "reason"], rejected)
+    (verified / "events.json").write_text(json.dumps(await store.read_file("events.json"), ensure_ascii=False), encoding="utf-8")
+    (verified / "figures.csv").write_text(store.figures_csv(await store.read_file("figures.csv")), encoding="utf-8")
+
+
+async def _store_collected(staging, had_events, had_figures):
+    """Stores the rows the collector added (new ids only), and its run log. Caller holds WRITE_LOCK."""
+    cand = {}
+    cp = staging / "candidates.jsonl"
+    if cp.exists():
+        for line in cp.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                c = json.loads(line)
+                cand[c.get("event_id")] = c
+    stmts = [store.put_staged_statement("event", e["event_id"], store.staged_event(e, cand.get(e["event_id"])))
+             for e in _read_csv(staging / "events.csv") if e["event_id"] not in had_events]
+    n_events = len(stmts)
+    stmts += [store.put_staged_statement("figure", f["figure_id"], store.staged_figure(f))
+              for f in _read_csv(staging / "figures.csv") if f["figure_id"] not in had_figures]
+    if stmts:
+        await store.db.batch(stmts)
+    await store.add_logs("run_log", _read_csv(staging / "run_log.csv"))
+    return n_events, len(stmts) - n_events
 
 
 def public_job(d):

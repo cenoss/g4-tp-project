@@ -9,6 +9,7 @@ import shutil
 import sqlite3
 import tempfile
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,7 @@ import pytest
 HERE = Path(__file__).parent
 DB_FILE = Path(tempfile.mkdtemp()) / "review.db"
 os.environ.update(DATABASE="sqlite", DATABASE_PATH=str(DB_FILE), SESSION_SECRET="test-secret-not-real", WEEKLY_RUN="off",
-                  REQUIRED_APPROVALS="2", HERMES_BIN=str(HERE / "fake_hermes.py"), HERMES_RUNS="/tmp/hermes-runs")
+                  REQUIRED_APPROVALS="2", HERMES_BIN=str(HERE / "fake_hermes.py"), COLLECT_CMD=str(HERE / "fake_collect.py"), HERMES_RUNS="/tmp/hermes-runs")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -99,7 +100,12 @@ def test_health_status_and_cors(client):
     assert client.get("/api/health").json()["database"] is True
     assert client.post("/internal/weekly").status_code == 404
     assert client.post("/internal/weekly", headers={"x-cron-key": "wrong"}).status_code == 404
-    assert client.post("/internal/weekly", headers={"x-cron-key": "test-secret-not-real"}).json()["ok"] is True
+    day = config.WEEKLY_DAY
+    config.WEEKLY_DAY = (datetime.now(timezone(timedelta(hours=8))).weekday() + 1) % 7  # not today: nothing starts
+    try:
+        assert client.post("/internal/weekly", headers={"x-cron-key": "test-secret-not-real"}).json() == {"ok": True, "weekly": "not due"}
+    finally:
+        config.WEEKLY_DAY = day
     s = client.get("/api/status").json()
     assert s["ok"] and s["required"] == 2 and "ShihminLo" in s["reviewers"]
     pre = client.options("/api/decide", headers={"Origin": ORIGIN, "Access-Control-Request-Method": "POST",
@@ -154,23 +160,32 @@ def test_request_changes_then_agent_revision(client):
 def test_fresh_runs_and_inbox(client):
     peter = login(client, "Peter", "peter-test-password")
     assert client.get("/api/inbox").json()["rows"] == []  # the staged event is not tagged yet
-    tag = client.post("/api/runs", json={"agent": "evidence-analyst"}, headers=peter).json()["job"]
-    assert wait_job(client, tag["id"])["status"] == "done"
+    # The Evidence Analyst's run: the collector stages one new event, then both untagged events are tagged.
+    run = client.post("/api/runs", json={"agent": "evidence-analyst"}, headers=peter).json()["job"]
+    done = wait_job(client, run["id"])
+    assert done["status"] == "done", done
+    assert done["message"].startswith("Collected 1 new events and 0 new figures. Tagging finished: 2 tagged"), done["message"]
+    assert "step 1: collecting" in done["log"] and "step 2: tagging" in done["log"]
     rows = client.get("/api/inbox").json()["rows"]
-    assert [r["id"] for r in rows] == ["EV-20261201-901"]
+    assert [r["id"] for r in rows] == ["EV-20261201-901", "EV-20261202-902"]
+    assert rows[1]["who"] == "Meta → market" or rows[1]["who"].startswith("Meta")
     assert client.post("/api/inbox/save", json={"rows": [{"kind": "event", "id": "EV-20261201-901", "ok": "maybe"}]}, headers=peter).status_code == 400
     assert client.post("/api/inbox/save", json={"rows": [{"kind": "event", "id": "EV-20261201-901", "ok": "y"}]}, headers=peter).json()["ok"]
     prof = login(client, "ShihminLo", "prof-test-password")
     refused = client.post("/api/scripts", json={"script": "apply-review"}, headers=prof)
     assert refused.status_code == 403 and refused.json()["code"] == "only_peter"
-    assert client.post("/api/scripts", json={"script": "collect"}, headers=peter).json()["code"] == "not_configured"
+    # Collect in the room is the same Evidence Analyst run; nothing new this time (the collector skips what is staged).
+    again = client.post("/api/scripts", json={"script": "collect"}, headers=peter).json()["job"]
+    assert again["agent"] == "evidence-analyst"
+    assert wait_job(client, again["id"])["message"].startswith("Collected 0 new events")
+    assert client.post("/api/scripts", json={"script": "load-inbox"}, headers=peter).json()["code"] == "not_configured"
     apply = client.post("/api/scripts", json={"script": "apply-review"}, headers=peter).json()["job"]
     finished = wait_job(client, apply["id"])
     assert finished["status"] == "done", finished
     events = client.get("/api/data/events.json").json()
     added = next(e for e in events if e["event_id"] == "EV-20261201-901")
     assert added["checked_by"] == "Peter" and added["target"] == "market" and added["source_tier"] == 1
-    assert client.get("/api/inbox").json()["rows"] == []
+    assert [r["id"] for r in client.get("/api/inbox").json()["rows"]] == ["EV-20261202-902"]  # not marked: stays
     fresh = client.post("/api/runs", json={"agent": "research-synthesist"}, headers=peter).json()["job"]
     assert wait_job(client, fresh["id"])["message"] == "No change proposed"
 

@@ -1,0 +1,9 @@
+# The build context is the repository root: send only what the image uses.
+*
+!backend/requirements.txt
+!backend/app
+!backend/hermes
+!backend/start.sh
+!dashboard/scripts/collect
+**/__pycache__
+**/*.test.mjs

@@ -19,8 +19,6 @@ from pathlib import Path
 
 from . import auth, db, store
 
-NUMERIC = {"value", "source_tier"}
-REVIEW_COLUMNS = ["ok", "note", "fix_actor", "fix_signal", "fix_relevance", "fix_responds_to"]
 # The import's first statement: it fails if the import already ran, and nothing after it runs.
 IMPORT_GUARD = ("CREATE TABLE import_done (at TEXT)", ())
 
@@ -32,20 +30,6 @@ def read_csv(path):
         return list(csv.DictReader(f))
 
 
-def typed_figure(r):
-    """A figures.csv row as the site reads it (Papa dynamicTyping): numbers as numbers, empty cells as null."""
-    out = {}
-    for k, v in r.items():
-        v = (v or "").strip()
-        if v == "":
-            out[k] = None
-        elif k in NUMERIC:
-            out[k] = int(v) if v.lstrip("-").isdigit() else float(v)
-        else:
-            out[k] = v
-    return out
-
-
 def import_statements(folder):
     """Every statement of the one-time import, schema and guard first. Validates the site files before anything."""
     root = Path(folder)
@@ -54,7 +38,7 @@ def import_statements(folder):
     report = []
     for name in store.FILES:
         p = data / name
-        rows = [typed_figure(r) for r in read_csv(p)] if name.endswith(".csv") else json.loads(p.read_text(encoding="utf-8"))
+        rows = [store.typed_figure(r) for r in read_csv(p)] if name.endswith(".csv") else json.loads(p.read_text(encoding="utf-8"))
         stmts += store.replace_file_statements(name, rows)
         report.append(f"{name}: {len(rows)} records")
     manifest = json.loads((data / "manifest.json").read_text(encoding="utf-8"))
@@ -88,15 +72,11 @@ def import_statements(folder):
                 cand[c.get("event_id")] = c
     events = figures = 0
     for e in read_csv(staging / "events.csv"):
-        c = cand.get(e["event_id"], {})
-        rv = review.get(("event", e["event_id"]), {})
-        stmts.append(store.put_staged_statement("event", e["event_id"], {
-            **{k: (v or "") for k, v in e.items()}, "title": c.get("title"), "excerpt": c.get("excerpt"),
-            "submitted_by": c.get("submitted_by"), **{k: rv.get(k, "") for k in REVIEW_COLUMNS}}))
+        stmts.append(store.put_staged_statement("event", e["event_id"], store.staged_event(
+            e, cand.get(e["event_id"]), review.get(("event", e["event_id"])))))
         events += 1
     for f in read_csv(staging / "figures.csv"):
-        rv = review.get(("figure", f["figure_id"]), {})
-        stmts.append(store.put_staged_statement("figure", f["figure_id"], {**typed_figure(f), **{k: rv.get(k, "") for k in REVIEW_COLUMNS}}))
+        stmts.append(store.put_staged_statement("figure", f["figure_id"], store.staged_figure(f, review.get(("figure", f["figure_id"])))))
         figures += 1
     for name, kind in (("review_log.csv", "review_log"), ("tag_rejected.csv", "tag_rejected")):
         stmts += [("INSERT INTO logs (kind, data) VALUES (?, ?)", (kind, store.dumps_compact(r))) for r in read_csv(staging / name)]

@@ -190,6 +190,36 @@ async def add_logs(kind, rows):
 
 # ---- The H2 inbox: staged events and figures -----------------------------------------------------------------
 
+REVIEW_COLUMNS = ["ok", "note", "fix_actor", "fix_signal", "fix_relevance", "fix_responds_to"]
+NUMERIC = {"value", "source_tier"}
+
+
+def typed_figure(r):
+    """A figures.csv row as the site reads it (Papa dynamicTyping): numbers as numbers, empty cells as null."""
+    out = {}
+    for k, v in r.items():
+        v = (v or "").strip() if isinstance(v, str) or v is None else v
+        if v == "":
+            out[k] = None
+        elif k in NUMERIC and isinstance(v, str):
+            out[k] = int(v) if v.lstrip("-").isdigit() else float(v)
+        else:
+            out[k] = v
+    return out
+
+
+def staged_event(e, cand=None, review=None):
+    """A staged event as the inbox keeps it: the collector's row, its title and excerpt, and the reviewer's columns."""
+    cand, review = cand or {}, review or {}
+    return {**{k: (v or "") for k, v in e.items()}, "title": cand.get("title"), "excerpt": cand.get("excerpt"),
+            "submitted_by": cand.get("submitted_by"), **{k: review.get(k, "") for k in REVIEW_COLUMNS}}
+
+
+def staged_figure(f, review=None):
+    review = review or {}
+    return {**typed_figure(f), **{k: review.get(k, "") for k in REVIEW_COLUMNS}}
+
+
 async def staged(kind):
     """kind 'event' or 'figure'."""
     return [json.loads(r["data"]) for r in await db.query("SELECT data FROM staging WHERE kind = ?", (kind,))]

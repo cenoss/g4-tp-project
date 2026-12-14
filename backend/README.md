@@ -12,19 +12,20 @@ The site stays on GitHub Pages. The control room (`#/review`) reads and writes t
 
 The agents run through Hermes with OpenRouter. They try a `:free` model first (`HERMES_MODEL`) and fall back to a cheap paid model (`HERMES_FALLBACK_MODEL`). They get no tools (no terminal, files, web or memory) and see none of the API's secrets: they read the data in the prompt and answer with JSON, and the API checks every answer before writing anything.
 
-**Weekly run:** a Cron Trigger wakes the container every Monday at 01:00 UTC (09:00 Taipei) and the Evidence Analyst tags staged events. Collecting still runs on the Mac for now (phase 2 moves the collectors to Python). **Run now** works any time.
+**The Evidence Analyst's run (one job, two steps):** step 1, the collector (code, no AI; `dashboard/scripts/collect`, copied into the image) reads the permitted sources for the last two weeks, checks robots.txt and stages new candidate events and figures; step 2, the Evidence Analyst tags each new event or rejects it with a reason. It runs by itself every Monday at 01:00 UTC (09:00 Taipei, a Cron Trigger, which keeps the container awake until the run ends), and any time from the room: **Run now** on the Evidence Analyst, or **Collect**. Loading manual records from `data_inbox` still runs on the Mac.
 
 **Sleep:** to keep the bill down, the container sleeps after 10 minutes without requests. The next visitor waits for it to start (usually well under a minute), then it answers normally. Nothing is lost by sleeping: the data is in D1. The control room polls while it is open, which keeps the container awake during a job; a job cut off by sleep (for example the Monday run with nobody watching) is marked failed at the next start and can be run again with **Run now**.
 
 ## Secrets: names only
 
-Set each with `npx wrangler secret put <NAME>` (it asks for the value; nothing is saved in files). Never commit or paste them anywhere.
+Set each with `npx wrangler secret put <NAME>` in your own terminal window (it asks for the value and waits; nothing is saved in files). Not through Claude Code's `!`: that cannot answer the prompt, and an empty value is saved. Never commit or paste them anywhere.
 
 | Name | What it is | Where it comes from |
 |---|---|---|
 | `OPENROUTER_API_KEY` | Pays for the agent runs (free models use no credit) | openrouter.ai → Keys. Set a credit limit on the key (for example $5). |
 | `GITHUB_TOKEN` | Lets the API commit the data snapshot | GitHub → Settings → Developer settings → Fine-grained tokens. Repository access: only `cenoss/g4-tp-project`. Permissions: **Contents: Read and write**. Expiry: 30 days. |
 | `SESSION_SECRET` | Signs reviewers' sign-in tokens, and the cron's call | `openssl rand -hex 32` |
+| `YOUTUBE_API_KEY` (optional) | YouTube figures in the collector's step (subscribers, uploads) | The key in your local `dashboard/.env`. Without it the run skips YouTube figures and logs it. |
 
 Reviewers' passwords are not Worker secrets: each one is hashed on your computer (step 5), and D1 keeps only the scrypt hash.
 
@@ -68,7 +69,7 @@ The first deploy builds and uploads the image (about 4 GB, so it takes a while).
 The admin commands run inside the api image and write a SQL file; Wrangler then runs it on D1.
 
 ```
-docker build -t psd-review-api .
+docker build -t psd-review-api -f Dockerfile ..
 docker run --rm -v "$PWD/../dashboard/public/data:/import/data:ro" -v "$PWD/../data_staging:/import/staging:ro" -v "$PWD:/out" \
   --entrypoint /opt/api/venv/bin/python psd-review-api -m app.manage import /import --sql /out/import.sql
 npx wrangler d1 execute psd --remote --file import.sql
@@ -128,7 +129,7 @@ Load data with the commands of steps 4 and 5, using `--local` instead of `--remo
 The API tests run inside the image, on a SQLite file, with a stand-in `hermes`:
 
 ```
-docker build -t psd-review-api:dev .
+docker build -t psd-review-api:dev -f Dockerfile ..
 docker run --rm -u root --entrypoint /bin/sh -e IMPORT_DATA=/import/data \
   -v "$PWD/tests:/opt/api/tests:ro" -v "$PWD/../dashboard/public/data:/import/data:ro" psd-review-api:dev \
   -c '/opt/api/venv/bin/pip install -q pytest && cd /opt/api && /opt/api/venv/bin/python -m pytest -q -p no:cacheprovider tests'
@@ -156,5 +157,5 @@ The routes and answers are the same as `dashboard/scripts/review/server.mjs`, so
 Differences:
 - **Sign-in:** a password per reviewer instead of the team PIN.
 - **Inbox:** the H2 list is always current, so **Refresh list** only reports the count.
-- **Collect and Load inbox:** these answer "not available yet" until phase 2.
+- **Collect** starts the Evidence Analyst's run (collect, then tag). **Load inbox** (manual records in `data_inbox`) answers "not available yet": it still runs on the Mac.
 - **Model limits:** a model-provider limit pauses runs for 15 minutes; locally it stops them until a restart.

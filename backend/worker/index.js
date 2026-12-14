@@ -12,7 +12,7 @@ const PORT = 8000;
 const IDLE_MS = 10 * 60 * 1000;
 const READY_MS = 360 * 1000; // a cold start may first fetch the image onto the machine; then the API answers in seconds
 // Worker secrets and vars the container needs. Nothing else of the Worker's env reaches it.
-const PASS = ['OPENROUTER_API_KEY', 'GITHUB_TOKEN', 'SESSION_SECRET', 'REQUIRED_APPROVALS', 'ALLOWED_ORIGINS',
+const PASS = ['OPENROUTER_API_KEY', 'GITHUB_TOKEN', 'SESSION_SECRET', 'YOUTUBE_API_KEY', 'REQUIRED_APPROVALS', 'ALLOWED_ORIGINS',
   'HERMES_MODEL', 'HERMES_FALLBACK_MODEL', 'GITHUB_REPO', 'GITHUB_BRANCH'];
 
 const main = (env) => env.REVIEW_API.getByName('main');
@@ -87,9 +87,17 @@ export default {
     }
   },
 
+  // The Evidence Analyst's weekly run (collect, then tag). Nobody has the room open then, so the cron checks on the
+  // job every minute until it ends (at most 14 minutes): that keeps the container awake for this run only.
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(main(env).fetch('http://do/internal/weekly', {
-      method: 'POST', headers: { 'x-cron-key': env.SESSION_SECRET },
-    }).then(async (r) => console.log('weekly:', r.status, await r.text())));
+    ctx.waitUntil((async () => {
+      const r = await main(env).fetch('http://do/internal/weekly', { method: 'POST', headers: { 'x-cron-key': env.SESSION_SECRET } });
+      console.log('weekly:', r.status, await r.text());
+      for (let i = 0; i < 14; i++) {
+        await scheduler.wait(60_000);
+        const s = await main(env).fetch('http://do/api/status').then((x) => x.json()).catch(() => null);
+        if (!s?.running) break;
+      }
+    })());
   },
 };

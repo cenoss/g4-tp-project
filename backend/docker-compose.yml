@@ -2,7 +2,9 @@
 # Tunnel. Nothing listens on a public port: the API is reached only through the tunnel.
 services:
   api:
-    build: .
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
     restart: unless-stopped
     env_file: .env
     environment:

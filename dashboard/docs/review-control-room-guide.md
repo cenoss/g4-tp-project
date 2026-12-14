@@ -20,10 +20,10 @@ wouldn't want made public.
 
 | Where | What you can do |
 |---|---|
-| **Live site** | Everything: approve, reject, request changes, **Run now**, fresh agent runs and the **H2 inbox**, after **Sign in to review** with **your own password**. The room reads live data; the management pages update about two minutes after a change. |
-| **The review Mac** (`npm run review-mode` + `npm run dev`) | The fallback, with the team PIN, on the files in the working copy. **Collect** and **Load inbox** run only here for now. |
+| **Live site** | Everything: approve, reject, request changes, **Run now**, fresh agent runs, **Collect** (the Evidence Analyst's run: collect, then tag; also every Monday 09:00 Taipei) and the **H2 inbox**, after **Sign in to review** with **your own password**. The room reads live data; the management pages update about two minutes after a change. |
+| **The review Mac** (`npm run review-mode` + `npm run dev`) | The fallback, with the team PIN, on the files in the working copy. **Load inbox** (manual records) runs only here for now. |
 
-Ask the team for your password (Peter sets it on the server). Five wrong tries lock your name for five minutes.
+Ask the team for your password (Peter sets it with the API's set-password command). Five wrong tries lock your name for five minutes.
 
 ## 3. Read the room
 
@@ -88,7 +88,7 @@ After a decision the next item that needs you is selected.
 | "The review service is not answering" (live) | The review API is down | Wait and retry; ask the team to check the server (`/api/health`) |
 | "Too many attempts" | Five wrong passwords for your name | Wait five minutes |
 | "Password rejected" / "PIN rejected" | Wrong password (live) or team PIN (Mac) | Re-enter it; ask Peter to reset your password |
-| "Not available on the hosted service yet" | Collect and Load inbox still run on the Mac | Run them on the Mac |
+| "Not available on the hosted service yet" | Load inbox (manual records) still runs on the Mac | Run it on the Mac |
 | "Halted" | The model provider reported a limit | Decisions still work; agent runs resume after about 15 minutes |
 | "Read-only" on your machine | You opened the built site, not `npm run dev` | Use `npm run dev` |
 | The code no longer works | The access code was changed | Ask the team for the new code |

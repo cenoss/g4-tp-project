@@ -29,6 +29,11 @@ HERMES_BIN = _env("HERMES_BIN", "hermes")
 HERMES_HOME = _env("HERMES_HOME", "/opt/data")
 HERMES_RUNS = _env("HERMES_RUNS", "/opt/data/hermes-runs")
 JOB_TIMEOUT_S = 20 * 60
+# The collector (dashboard/scripts/collect, copied into the image): the first step of the Evidence Analyst's run.
+COLLECT_CMD = _env("COLLECT_CMD", "node /opt/collector/scripts/collect/run.mjs").split()
+COLLECT_DAYS = 14  # each run reads the last two weeks; the collector skips what is already staged or verified
+COLLECT_TIMEOUT_S = 15 * 60
+YOUTUBE_API_KEY = _env("YOUTUBE_API_KEY", "")
 HALT_COOLDOWN_S = 15 * 60  # after a model limit, runs pause this long
 
 # Weekly Evidence Analyst run: Mondays 09:00 Taipei time. WEEKLY_RUN=off disables it (tests, local runs).

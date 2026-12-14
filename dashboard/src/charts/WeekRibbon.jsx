@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
+import { headlineIsStale } from '../lib/reviewRules.js';
 import { useWatch } from '../lib/watchContext.jsx';
 import { usePanels } from '../panels/context.js';
 import { suggestedResponse } from '../lib/model.js';
@@ -185,8 +186,8 @@ export function WeekRibbon({ weekFilter, onWeek }) {
   const n = narrow && !all13 ? 8 : 13;
 
   const weeks = useMemo(() => ribbonWeeks(watch.moves, watch.end, data.watch_briefs, n), [watch.moves, watch.end, data.watch_briefs, n]);
-  const headline = useMemo(() => headlineMove(manifest, latestBrief, watch.eventById, lang), [manifest, latestBrief, watch.eventById, lang]);
-  const published = (manifest?.headline_status ?? 'approved') === 'approved';
+  const published = (manifest?.headline_status ?? 'approved') === 'approved' && (manifest?.sample || !headlineIsStale(latestBrief?.week));
+  const headline = useMemo(() => (published ? headlineMove(manifest, latestBrief, watch.eventById, lang) : null), [published, manifest, latestBrief, watch.eventById, lang]);
   const total = weeks.reduce((s, w) => s + w.moves.length, 0);
 
   const columns = weeks.map((w) => {

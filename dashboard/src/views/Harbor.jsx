@@ -9,6 +9,7 @@ import { Card, Disclaimer, DraftTag, Header, Tag } from '../components/ui.jsx';
 import { useTracking } from '../lib/tracking.jsx';
 import { useWatch } from '../lib/watchContext.jsx';
 import { anyApprovedByOne } from '../lib/approval.js';
+import { headlineIsStale } from '../lib/reviewRules.js';
 import { NO_FILTERS, filterMoves, filtersToQuery, readFilters } from './harbor/watch.js';
 import { WatchTower } from './harbor/WatchTower.jsx';
 import { RadioSatellite } from './harbor/RadioSatellite.jsx';
@@ -123,7 +124,8 @@ function Headline({ brief }) {
   const { t, pick, detail } = useI18n();
   const { manifest } = useDash();
   // A headline waiting for sign-off is not published; manifests without a review state (the sample) show theirs.
-  const published = (manifest?.headline_status ?? 'approved') === 'approved';
+  // A headline from a brief older than the last full week is not shown: the published files do not change as days pass.
+  const published = (manifest?.headline_status ?? 'approved') === 'approved' && (manifest?.sample || !headlineIsStale(brief?.week));
   const sentence = published ? pick(manifest, 'headline') : null;
   return (
     <section className="headline md flex flex-col gap-3" aria-labelledby="headline">
@@ -131,7 +133,7 @@ function Headline({ brief }) {
         <span>{t('headline')}</span>
         {brief && <><span aria-hidden>·</span><span className="tnum">{brief.week}</span></>}
         {manifest?.run_date && <><span aria-hidden>·</span><span className="tnum">{manifest.run_date}</span></>}
-        <DraftTag status={manifest?.headline_status} />
+        <DraftTag status={published ? manifest?.headline_status : 'draft'} />
       </div>
       {sentence ? <h2 id="headline">{sentence}</h2> : <h2 id="headline" className="pending">{t('headlinePending')}</h2>}
       <p className="text-meta text-muted">{t('question')}</p>

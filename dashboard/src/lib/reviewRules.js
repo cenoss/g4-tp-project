@@ -111,13 +111,26 @@ export function applyDecision(kind, record, { reviewer, action, note }, { requir
   throw new ReviewError(`Unknown decision "${action}"`);
 }
 
+/** The ISO week the current headline must come from: the last full week (Monday to Sunday) before `today`, Taipei time. */
+export function headlineWeekDue(today = taipeiToday()) {
+  const d = new Date(`${today}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 7 + 3 - ((d.getUTCDay() + 6) % 7)); // Thursday of last week
+  const year = d.getUTCFullYear();
+  const week = Math.floor((d - Date.UTC(year, 0, 1)) / 864e5 / 7) + 1;
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}
+
+/** True when an approved headline belongs to a brief older than the last full week: the site then shows "Awaiting approval". */
+export const headlineIsStale = (week, today = taipeiToday()) => !week || week < headlineWeekDue(today);
+
 /**
  * The Harbor headline is the latest brief's headline, once that brief is approved (PRD §5.7). A rejected brief is
- * skipped, as the site skips it in Summary. A draft latest brief leaves the headline waiting: the site shows "Awaiting approval".
+ * skipped, as the site skips it in Summary. A draft latest brief, or an approved one from before the last full week,
+ * leaves the headline waiting: the site shows "Awaiting approval" rather than an old week's headline.
  */
-export function headlineFromBriefs(briefs) {
+export function headlineFromBriefs(briefs, today = taipeiToday()) {
   const latest = briefs.filter((b) => b.status !== 'rejected').sort((a, b) => a.week.localeCompare(b.week)).at(-1);
-  const approved = latest?.status === 'approved' && latest.headline_en && latest.headline_zh;
+  const approved = latest?.status === 'approved' && latest.headline_en && latest.headline_zh && !headlineIsStale(latest.week, today);
   return {
     headline_en: approved ? latest.headline_en : null,
     headline_zh: approved ? latest.headline_zh : null,

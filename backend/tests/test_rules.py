@@ -70,6 +70,7 @@ def test_settings_and_headline():
         parse_approvals("3")
     briefs = [{"week": "2026-W48", "status": "approved", "headline_en": "a", "headline_zh": "甲", "approved_by": "Peter"},
               {"week": "2026-W49", "status": "rejected", "headline_en": "b", "headline_zh": "乙"}]
-    assert headline_from_briefs(briefs)["headline_en"] == "a"
+    assert headline_from_briefs(briefs, "2026-12-02")["headline_en"] == "a"
+    assert headline_from_briefs(briefs, "2026-12-14")["headline_status"] == "draft"  # W48 is two weeks old
     briefs.append({"week": "2026-W50", "status": "draft", "headline_en": "c", "headline_zh": "丙"})
-    assert headline_from_briefs(briefs)["headline_status"] == "draft"
+    assert headline_from_briefs(briefs, "2026-12-02")["headline_status"] == "draft"

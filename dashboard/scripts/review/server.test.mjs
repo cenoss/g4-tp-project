@@ -184,22 +184,32 @@ test('the Harbor headline in manifest.json is the latest brief\'s, once that bri
   const { headlineFromBriefs } = await import('./lib.mjs');
   const brief = (week, status, extra = {}) => ({ week, status, headline_en: `${week} en`, headline_zh: `${week} zh`, approved_by: status === 'approved' ? 'Peter' : null, ...extra });
   const none = { headline_en: null, headline_zh: null, headline_status: 'draft', headline_approved_by: null };
-  assert.deepEqual(headlineFromBriefs([]), none);
-  assert.deepEqual(headlineFromBriefs([brief('2026-W47', 'approved'), brief('2026-W48', 'draft')]), none); // the latest is not approved yet
-  assert.deepEqual(headlineFromBriefs([brief('2026-W48', 'approved'), brief('2026-W47', 'draft')]), { headline_en: '2026-W48 en', headline_zh: '2026-W48 zh', headline_status: 'approved', headline_approved_by: 'Peter' });
-  assert.equal(headlineFromBriefs([brief('2026-W47', 'approved'), brief('2026-W48', 'rejected')]).headline_en, '2026-W47 en'); // a rejected brief is skipped, as in Summary
-  assert.deepEqual(headlineFromBriefs([brief('2026-W48', 'approved', { headline_en: null })]), none); // no sentence, nothing to publish
+  const T = '2026-12-02'; // a Wednesday of 2026-W49: the last full week is 2026-W48
+  assert.deepEqual(headlineFromBriefs([], T), none);
+  assert.deepEqual(headlineFromBriefs([brief('2026-W47', 'approved'), brief('2026-W48', 'draft')], T), none); // the latest is not approved yet
+  assert.deepEqual(headlineFromBriefs([brief('2026-W48', 'approved'), brief('2026-W47', 'draft')], T), { headline_en: '2026-W48 en', headline_zh: '2026-W48 zh', headline_status: 'approved', headline_approved_by: 'Peter' });
+  assert.equal(headlineFromBriefs([brief('2026-W47', 'approved'), brief('2026-W48', 'rejected')], '2026-11-25').headline_en, '2026-W47 en'); // a rejected brief is skipped, as in Summary
+  assert.deepEqual(headlineFromBriefs([brief('2026-W48', 'approved', { headline_en: null })], T), none); // no sentence, nothing to publish
+
+  assert.deepEqual(headlineFromBriefs([brief('2026-W48', 'approved')], '2026-12-14'), none); // two weeks on, W48's headline is stale
+  const { headlineWeekDue } = await import('../../src/lib/reviewRules.js');
+  assert.equal(headlineWeekDue('2026-12-14'), '2026-W50'); assert.equal(headlineWeekDue('2026-12-20'), '2026-W50'); assert.equal(headlineWeekDue('2027-01-04'), '2026-W53');
 
   const manifest = () => JSON.parse(readFileSync(join(dir, 'verified/manifest.json'), 'utf8'));
-  const week = JSON.parse(readFileSync(join(dir, 'verified/watch_briefs.json'), 'utf8')).find((b) => b.week === '2026-W48');
-  assert.equal((await decide('Peter', 'brief:2026-W48', 'approve')).status, 200);
+  // The sample's newest brief moves to the week that is due today, so its approval publishes the headline.
+  const due = headlineWeekDue();
+  const all = JSON.parse(readFileSync(join(dir, 'verified/watch_briefs.json'), 'utf8'));
+  const week = all.find((b) => b.week === '2026-W48');
+  week.week = due;
+  writeFileSync(join(dir, 'verified/watch_briefs.json'), `${JSON.stringify(all, null, 2)}\n`);
+  assert.equal((await decide('Peter', `brief:${due}`, 'approve')).status, 200);
   assert.deepEqual([manifest().headline_status, manifest().headline_en], ['draft', null]); // one of two: still awaiting
-  assert.equal((await decide('Helena', 'brief:2026-W48', 'approve')).status, 200);
+  assert.equal((await decide('Helena', `brief:${due}`, 'approve')).status, 200);
   assert.deepEqual(
     [manifest().headline_en, manifest().headline_zh, manifest().headline_status, manifest().headline_approved_by],
     [week.headline_en, week.headline_zh, 'approved', 'Peter, Helena'],
   );
-  assert.equal((await decide('Adam', 'brief:2026-W48', 'request_changes', 'Lead with the response, not the number.')).status, 200);
+  assert.equal((await decide('Adam', `brief:${due}`, 'request_changes', 'Lead with the response, not the number.')).status, 200);
   assert.deepEqual([manifest().headline_status, manifest().headline_en], ['draft', null]); // sent back: awaiting again
 });
 
@@ -259,9 +269,9 @@ test('a Claude Pro limit message stops the job and every run after it', async ()
 });
 
 test('every logged decision rewrites the notes-free public history', async () => {
-  assert.equal((await decide('Calista', 'brief:2026-W48', 'request_changes', 'private note text')).status, 200);
+  assert.equal((await decide('Calista', 'brief:2026-W47', 'request_changes', 'private note text')).status, 200);
   const pub = readFileSync(join(dir, 'verified/decisions.json'), 'utf8');
   const last = JSON.parse(pub).rows.at(-1);
-  assert.deepEqual([last.reviewer, last.item, last.decision], ['Calista', 'brief:2026-W48', 'request_changes']);
+  assert.deepEqual([last.reviewer, last.item, last.decision], ['Calista', 'brief:2026-W47', 'request_changes']);
   assert.ok(!pub.includes('private note text') && !pub.includes('"note"'));
 });

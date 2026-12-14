@@ -3,7 +3,7 @@
 What can be reviewed and what each decision does to a record. Pure: the callers load and save.
 """
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 FULL_REVIEW = 2  # the two-member rule: an item is fully reviewed with two different members
 REVIEWERS = ["Peter", "Adam", "Calista", "Bella", "Helena", "ShihminLo"]  # same list as dashboard/src/lib/reviewers.js
@@ -126,11 +126,19 @@ def apply_decision(record, reviewer, action, note, required=FULL_REVIEW, revisio
     raise ReviewError(f'Unknown decision "{action}"')
 
 
-def headline_from_briefs(briefs):
-    """The Harbor headline: the latest non-rejected brief's headline, once that brief is approved (PRD §5.7)."""
+def headline_week_due(today=None):
+    """The ISO week the current headline must come from: the last full week (Monday to Sunday) before today, Taipei."""
+    day = date.fromisoformat(today or taipei_today())
+    return (day - timedelta(days=day.weekday() + 7)).strftime("%G-W%V")
+
+
+def headline_from_briefs(briefs, today=None):
+    """The Harbor headline: the latest non-rejected brief's headline, once that brief is approved (PRD §5.7) and only if
+    it is the last full week's brief; an older week's headline is not shown, the site says "Awaiting approval"."""
     live = sorted((b for b in briefs if b.get("status") != "rejected"), key=lambda b: b["week"])
     latest = live[-1] if live else None
-    ok = bool(latest and latest.get("status") == "approved" and latest.get("headline_en") and latest.get("headline_zh"))
+    ok = bool(latest and latest.get("status") == "approved" and latest.get("headline_en") and latest.get("headline_zh")
+              and latest["week"] >= headline_week_due(today))
     return {
         "headline_en": latest["headline_en"] if ok else None,
         "headline_zh": latest["headline_zh"] if ok else None,

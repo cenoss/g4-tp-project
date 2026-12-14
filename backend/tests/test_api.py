@@ -24,7 +24,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app import auth, config, db, manage, store  # noqa: E402
 from app.main import app  # noqa: E402
 
-DATA = Path(os.environ.get("IMPORT_DATA", "/import/data"))
+DATA = HERE / "data"  # a fixed copy of dashboard/public/data (commit 2e083ef): the live files change with every review
 ORIGIN = "https://cenoss.github.io"
 
 
@@ -157,6 +157,19 @@ def test_request_changes_then_agent_revision(client):
     assert any(r["decision"] == "revised" and r["job"] == job["id"] for r in client.get("/api/data/decisions.json").json()["rows"])
 
 
+def test_revision_with_spelled_out_codes_is_accepted(client):
+    """Helena's failed run: the model wrote "Insufficient evidence" for insufficient_evidence. Read as the code."""
+    helena = login(client, "Peter", "peter-test-password")
+    yt = next(v for v in client.get("/api/data/verdicts.json").json() if v["platform"] == "YouTube")
+    item = f"verdict:YouTube:{yt['rated_date']}"
+    job = client.post("/api/decide", json={"id": item, "action": "request_changes", "note": "SIMULATE-SPACED-CODES"}, headers=helena).json()["job"]
+    client.post(f"/api/jobs/{job['id']}/run", headers=helena)
+    done = wait_job(client, job["id"])
+    assert done["status"] == "done", done
+    yt = next(v for v in client.get("/api/data/verdicts.json").json() if v["platform"] == "YouTube")
+    assert (yt["cooperation_value"], yt["competition_pressure"], yt["verdict"]) == ("insufficient_evidence", "insufficient_evidence", "none")
+
+
 def test_fresh_runs_and_inbox(client):
     peter = login(client, "Peter", "peter-test-password")
     assert client.get("/api/inbox").json()["rows"] == []  # the staged event is not tagged yet
@@ -224,6 +237,29 @@ def test_publish_commits_snapshot_and_retries_moved_branch(client):
         assert sum(c.startswith("PATCH") for c in calls) == 2  # the first update met a moved branch and was rebuilt
     finally:
         config.GITHUB_TOKEN = None
+
+
+def test_manual_record_from_the_room(client):
+    """A reviewer adds a record in the room: checked like manual_records.csv, staged under their name, never published."""
+    rec = {"event_date": "2026-12-03", "actor": "LINE", "source_name": "LINE Today notice", "source_tier": 1,
+           "source_url": "https://today.line.me/tw/v3/test-manual", "summary_en": "LINE tests a publisher revenue panel",
+           "summary_zh": "LINE測試媒體分潤面板", "action_type": "alliance_partnership", "signal": "cooperation", "relevance": "high"}
+    assert client.post("/api/inbox/manual", json={"record": rec}).status_code == 401
+    calista = login(client, "Peter", "peter-test-password")
+    bad = client.post("/api/inbox/manual", json={"record": {**rec, "source_url": "not a link", "actor": "Nobody"}}, headers=calista)
+    assert bad.status_code == 400 and "actor" in bad.json()["error"] and "source_url" in bad.json()["error"]
+    r = client.post("/api/inbox/manual", json={"record": rec}, headers=calista)
+    assert r.status_code == 200, r.text
+    assert r.json()["tagged"] is True and r.json()["id"].startswith("EV-20261203-")
+    row = next(x for x in client.get("/api/inbox").json()["rows"] if x["id"] == r.json()["id"])
+    assert row["who"] == "LINE" and row["source_tier"] == "1"
+    again = client.post("/api/inbox/manual", json={"record": rec}, headers=calista)
+    assert again.status_code == 409 and again.json()["code"] == "duplicate"
+    untagged = {k: v for k, v in rec.items() if k not in ("action_type", "signal", "relevance", "summary_zh")}
+    r2 = client.post("/api/inbox/manual", json={"record": {**untagged, "source_url": "https://today.line.me/tw/v3/test-2"}}, headers=calista)
+    assert r2.status_code == 200 and r2.json()["tagged"] is False  # waits for the Evidence Analyst
+    assert r2.json()["id"] not in {x["id"] for x in client.get("/api/inbox").json()["rows"]}
+    assert "test-manual" not in json.dumps(client.get("/api/data/events.json").json())
 
 
 def test_provider_limit_pauses_runs(client):

@@ -77,6 +77,7 @@ After a decision the next item that needs you is selected.
 
 - **Runs:** start a fresh agent check for all draft items of one kind, and see the job history with logs.
 - **Inbox H2:** the collected rows waiting for a person. Keep or Drop each row, add a note, then save.
+- **Add a record** (Inbox, live site): one event you checked yourself (date, actor, what happened, source name, link and tier). It is staged under your name and checked in H2 like any other row. Fill in all three tags and it appears in the list at once; leave them empty and the Evidence Analyst tags it on its next run. A record already staged, verified or rejected (same link, date and actor) is refused.
   Unsaved choices survive reloads; scripts are blocked until you save or discard. **Apply** (Peter only) shows what it
   will write before it writes the verified records.
 

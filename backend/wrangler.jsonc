@@ -20,11 +20,12 @@
     { "binding": "DB", "database_name": "psd", "database_id": "9aba8291-e7db-4d89-95f8-11f8a0ae0932" }
   ],
   // Mondays 01:00 UTC = 09:00 Taipei: the Evidence Analyst's weekly run.
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "triggers": { "crons": ["0 1 * * 1"] },
   "vars": {
     "REQUIRED_APPROVALS": "2",
     "ALLOWED_ORIGINS": "https://cenoss.github.io",
-    "HERMES_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "HERMES_FALLBACK_MODEL": "deepseek/deepseek-chat"
+    "HERMES_MODEL": "anthropic/claude-sonnet-5.5",
+    "HERMES_FALLBACK_MODEL": "anthropic/claude-haiku-5.5"
   }
 }

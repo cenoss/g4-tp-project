@@ -39,6 +39,10 @@ class InboxSave(BaseModel):
     rows: list = []
 
 
+class Manual(BaseModel):
+    record: dict = {}
+
+
 class Script(BaseModel):
     script: str
 
@@ -204,6 +208,14 @@ async def inbox_save(body: InboxSave, authorization: Optional[str] = Header(None
     async with store.WRITE_LOCK:
         n = await jobs.save_inbox(body.rows)
     return {"ok": True, "rows": n}
+
+
+@app.post("/api/inbox/manual")
+async def inbox_manual(body: Manual, authorization: Optional[str] = Header(None)):
+    reviewer = auth.require(authorization)
+    async with store.WRITE_LOCK:
+        out = await jobs.add_manual(body.record, reviewer)
+    return {"ok": True, **out}
 
 
 @app.post("/api/scripts")

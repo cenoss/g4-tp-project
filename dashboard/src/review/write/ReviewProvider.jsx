@@ -152,6 +152,9 @@ export default function ReviewProvider({ reload, onDataChanged, children }) {
       freshRun: (agent) => post('/runs', { agent, reviewer: session.reviewer }),
       runScript: (script) => post('/scripts', { script, reviewer: session.reviewer }),
       saveInbox: (rows) => post('/inbox/save', { rows }),
+      // Manual records typed in the room: the review API only (on the Mac they go in data_inbox/manual_records.csv).
+      canAddManual: !!REVIEW_API,
+      addManual: (record) => post('/inbox/manual', { record }),
       loadInbox: () => call('/inbox'),
       announce,
     };

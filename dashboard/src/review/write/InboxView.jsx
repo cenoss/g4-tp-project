@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ChevronDown, ChevronRight, Download, FolderInput, Play, RefreshCw, Save, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronRight, Download, FilePlus, FolderInput, Play, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { useI18n } from '../../lib/i18n.jsx';
 import { ACTORS, RELEVANCE, SIGNALS } from '../../lib/model.js';
 import { EDITABLE, answer, applySummary, clearSent, dirtyCount, mergeAfterReload, rowKey, setEdit, valueOf } from '../../lib/inboxDraft.js';
@@ -8,6 +8,7 @@ import { Button, FilterChip, State } from '../../components/ui.jsx';
 import { useReview } from '../context.js';
 import { ElapsedMeter } from '../StatusStrip.jsx';
 import Dialog from './Dialog.jsx';
+import ManualRecordDialog from './ManualRecordDialog.jsx';
 
 const DRAFT_KEY = 'psd.review.inbox.v1';
 const SCRIPTS = [['collect', Download], ['load-inbox', FolderInput], ['review', RefreshCw]];
@@ -30,6 +31,7 @@ export default function InboxView() {
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
   const [confirm, setConfirm] = useState(null); // 'apply' | 'discard'
+  const [adding, setAdding] = useState(false);
   const gridRef = useRef(null);
 
   const load = useCallback(async () => {
@@ -135,6 +137,7 @@ export default function InboxView() {
       <div className="rm-toolbar">
         <span className="text-label text-ink-2">{t('inboxScripts')}</span>
         {SCRIPTS.map(([s, Icon]) => <Button key={s} size="sm" onClick={() => run(s)} disabled={!!scriptReason} aria-describedby="rm-inbox-why"><Icon size={14} aria-hidden />{t(`script_${s}`)}</Button>)}
+        {r.canAddManual && <Button size="sm" onClick={() => setAdding(true)} disabled={!r.canWrite}><FilePlus size={14} aria-hidden />{t('manualOpen')}</Button>}
         {running && <span className="inline-flex items-center gap-2 text-label">{t(`script_${running.script}`)} · {t('job_running')} <ElapsedMeter started={running.started} showBar={false} /><span className="text-muted">npm run {running.script}</span></span>}
         {!running && lastScript && <span className="text-label text-ink-2">{t(`script_${lastScript.script}`)} · {t(`job_${lastScript.status}`)}</span>}
         <span className="rm-dock-spacer" />
@@ -194,6 +197,7 @@ export default function InboxView() {
               </div>
             )}
 
+      <ManualRecordDialog open={adding} onClose={() => setAdding(false)} onAdded={load} />
       <Dialog open={confirm === 'apply'} onClose={() => setConfirm(null)} title={t('applyConfirmTitle')} titleId="rm-apply-title" initialFocus="[data-cancel]" width={480}>
         <p className="text-meta text-ink-2">{t('applyIrreversible')}</p>
         <table className="data">

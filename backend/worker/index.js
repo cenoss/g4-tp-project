@@ -48,11 +48,18 @@ export class ReviewApi extends DurableObject {
 
   async start() {
     const c = this.ctx.container;
+    // A container started by an earlier deploy keeps its old image and settings while requests keep it awake. Replace
+    // it on the first request after a deploy, unless a job is running (then the next request after the job checks again).
+    const version = this.env.CF_VERSION_METADATA?.id;
+    if (c.running && version && (await this.ctx.storage.get('version')) !== version && !(await this.busy())) {
+      await c.destroy('new deploy');
+    }
     if (!c.running) {
       await c.interceptOutboundHttp('d1.internal', this.ctx.exports.D1Gateway({ props: {} }));
       const env = { DATABASE: 'd1' };
       for (const k of PASS) if (this.env[k] != null && this.env[k] !== '') env[k] = String(this.env[k]);
       c.start({ image: c.images.api, instance: 'standard-1', enableInternet: true, env });
+      if (version) await this.ctx.storage.put('version', version);
     }
     await c.setInactivityTimeout(IDLE_MS);
     const port = c.getTcpPort(PORT);
@@ -70,6 +77,16 @@ export class ReviewApi extends DurableObject {
       await scheduler.wait(1000);
     }
     throw new Error('The review API did not start', { cause: last });
+  }
+
+  // True when the running container has a job in progress (or does not answer: then leave it alone).
+  async busy() {
+    try {
+      const r = await this.ctx.container.getTcpPort(PORT).fetch('http://container/api/status', { signal: AbortSignal.timeout(5000) });
+      return r.ok ? (await r.json()).running != null : true;
+    } catch {
+      return true;
+    }
   }
 }
 

@@ -11,6 +11,10 @@ if "SIMULATE-RATE-LIMIT" in prompt:
 if prompt.startswith("Task: revise ONE item"):
     m = re.search(r"Current item \([^)]*\):\n(\{.*?\n\})", prompt, re.S)
     item = json.loads(m.group(1))
+    if "SIMULATE-SPACED-CODES" in prompt:  # Helena's case: valid ratings, spelled as words
+        if "cooperation_value: high | moderate | low | insufficient_evidence" not in prompt:
+            print("the prompt does not list the exact codes"); sys.exit(3)
+        item.update(cooperation_value="Insufficient evidence", competition_pressure="insufficient-evidence", verdict="None")
     if "reason_en" in item:
         item["reason_en"] = "Revised by the stand-in agent."
     elif "rationale_en" in item:

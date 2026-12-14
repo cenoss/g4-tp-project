@@ -1,0 +1,118 @@
+{
+  "version": "2026.12.06-real",
+  "run_date": "2026-12-06",
+  "sample": false,
+  "headline_en": "TVBS's election-night YouTube live stream drew 6.59 million views (self-reported), the month's only verified rival move above low relevance; ETtoday answers selectively, on big-event live video.",
+  "headline_zh": "TVBS選舉夜YouTube直播觀看659萬次（自述），是本月唯一關聯度高於「低」的已驗證對手動態；ETtoday僅在重大事件直播上選擇性回應。",
+  "headline_status": "approved",
+  "headline_approved_by": "Peter",
+  "coverage": {
+    "events_from": "2026-09-01",
+    "events_to": "2026-12-05",
+    "pending_from": "2025-01-01",
+    "pending_to": "2026-08-31",
+    "platform_from": "2026-09-01",
+    "platform_all_from": "2026-12-04",
+    "rival_from": "2026-12-03",
+    "rival_all_from": "2026-12-04",
+    "not_reached": [
+      "nownews"
+    ],
+    "team_added": true,
+    "sources": [
+      {
+        "id": "google-blog",
+        "group": "platform",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-12-04"
+      },
+      {
+        "id": "google-blog-tw",
+        "group": "platform",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-12-02"
+      },
+      {
+        "id": "google-search-central",
+        "group": "platform",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-12-01"
+      },
+      {
+        "id": "meta-newsroom",
+        "group": "platform",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-12-04"
+      },
+      {
+        "id": "youtube-blog",
+        "group": "platform",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-12-05"
+      },
+      {
+        "id": "line-today",
+        "group": "platform",
+        "covered_from": "2026-12-04",
+        "covered_to": "2026-12-05"
+      },
+      {
+        "id": "ettoday",
+        "group": "own",
+        "covered_from": "2026-09-01",
+        "covered_to": "2026-12-05"
+      },
+      {
+        "id": "nownews",
+        "group": "rival",
+        "covered_from": null,
+        "covered_to": null
+      },
+      {
+        "id": "tvbs",
+        "group": "rival",
+        "covered_from": "2026-12-03",
+        "covered_to": "2026-12-05"
+      },
+      {
+        "id": "setn",
+        "group": "rival",
+        "covered_from": "2026-12-04",
+        "covered_to": "2026-12-05"
+      }
+    ]
+  },
+  "files": [
+    {
+      "name": "events.json",
+      "rows": 33,
+      "checksum": "bc613064da68d1bd"
+    },
+    {
+      "name": "figures.csv",
+      "rows": 85,
+      "checksum": "a49057005689b52d"
+    },
+    {
+      "name": "verdicts.json",
+      "rows": 4,
+      "checksum": "18cd9e7028d6e72b"
+    },
+    {
+      "name": "outlets.json",
+      "rows": 4,
+      "checksum": "c135be3c45450750"
+    },
+    {
+      "name": "recommendations.json",
+      "rows": 9,
+      "checksum": "a1e29fff7db212cd"
+    },
+    {
+      "name": "watch_briefs.json",
+      "rows": 4,
+      "checksum": "95edb6f711e17b75"
+    }
+  ],
+  "checked_by": "Peter"
+}

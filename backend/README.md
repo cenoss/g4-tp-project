@@ -10,7 +10,7 @@ The live control room's backend, on Cloudflare (Workers Paid plan):
 
 The site stays on GitHub Pages. The control room (`#/review`) reads and writes through this API. The management pages read the static `public/data` files. About a minute after the last change, the API commits a fresh copy of those files to GitHub, and the Pages deploy publishes them.
 
-The agents run through Hermes with OpenRouter. They try a `:free` model first (`HERMES_MODEL`) and fall back to a cheap paid model (`HERMES_FALLBACK_MODEL`). They get no tools (no terminal, files, web or memory) and see none of the API's secrets: they read the data in the prompt and answer with JSON, and the API checks every answer before writing anything.
+The agents run through Hermes with OpenRouter. They use Claude Sonnet 5.5 (`HERMES_MODEL`, $2 in / $10 out per million tokens; it follows the JSON formats reliably, where a free model did not) and fall back to Claude Haiku 5.5 (`HERMES_FALLBACK_MODEL`, $0.10 / $0.50) when it is unavailable. A run costs a few US cents. They get no tools (no terminal, files, web or memory) and see none of the API's secrets: they read the data in the prompt and answer with JSON, and the API checks every answer before writing anything.
 
 **The Evidence Analyst's run (one job, two steps):** step 1, the collector (code, no AI; `dashboard/scripts/collect`, copied into the image) reads the permitted sources for the last two weeks, checks robots.txt and stages new candidate events and figures; step 2, the Evidence Analyst tags each new event or rejects it with a reason. It runs by itself every Monday at 01:00 UTC (09:00 Taipei, a Cron Trigger, which keeps the container awake until the run ends), and any time from the room: **Run now** on the Evidence Analyst, or **Collect**. Loading manual records from `data_inbox` still runs on the Mac.
 
@@ -22,7 +22,7 @@ Set each with `npx wrangler secret put <NAME>` in your own terminal window (it a
 
 | Name | What it is | Where it comes from |
 |---|---|---|
-| `OPENROUTER_API_KEY` | Pays for the agent runs (free models use no credit) | openrouter.ai → Keys. Set a credit limit on the key (for example $5). |
+| `OPENROUTER_API_KEY` | Pays for the agent runs | openrouter.ai → Keys. Set a credit limit on the key (for example $5). |
 | `GITHUB_TOKEN` | Lets the API commit the data snapshot | GitHub → Settings → Developer settings → Fine-grained tokens. Repository access: only `cenoss/g4-tp-project`. Permissions: **Contents: Read and write**. Expiry: 30 days. |
 | `SESSION_SECRET` | Signs reviewers' sign-in tokens, and the cron's call | `openssl rand -hex 32` |
 | `YOUTUBE_API_KEY` (optional) | YouTube figures in the collector's step (subscribers, uploads) | The key in your local `dashboard/.env`. Without it the run skips YouTube figures and logs it. |
@@ -32,7 +32,7 @@ Reviewers' passwords are not Worker secrets: each one is hashed on your computer
 Settings, not secrets, are in `wrangler.jsonc` under `vars`:
 - `REQUIRED_APPROVALS`: 2, or 1 for a night with one reviewer.
 - `ALLOWED_ORIGINS`: `https://cenoss.github.io`.
-- `HERMES_MODEL` and `HERMES_FALLBACK_MODEL`. Check the model IDs at openrouter.ai/models (search ":free"), because the free list changes often.
+- `HERMES_MODEL` and `HERMES_FALLBACK_MODEL`. Model IDs are as listed at openrouter.ai/models. Change them here and `npx wrangler deploy`; the next container start uses them.
 
 ## Setup (from the Mac, in `backend/`)
 
@@ -130,8 +130,7 @@ The API tests run inside the image, on a SQLite file, with a stand-in `hermes`:
 
 ```
 docker build -t psd-review-api:dev -f Dockerfile ..
-docker run --rm -u root --entrypoint /bin/sh -e IMPORT_DATA=/import/data \
-  -v "$PWD/tests:/opt/api/tests:ro" -v "$PWD/../dashboard/public/data:/import/data:ro" psd-review-api:dev \
+docker run --rm -u root --entrypoint /bin/sh -v "$PWD/tests:/opt/api/tests:ro" psd-review-api:dev \
   -c '/opt/api/venv/bin/pip install -q pytest && cd /opt/api && /opt/api/venv/bin/python -m pytest -q -p no:cacheprovider tests'
 ```
 

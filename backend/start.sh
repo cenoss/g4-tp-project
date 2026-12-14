@@ -5,8 +5,8 @@ set -eu
 export HOME="${HOME:-/opt/data}" HERMES_HOME="${HERMES_HOME:-/opt/data}"
 mkdir -p "${XDG_RUNTIME_DIR:-/tmp/hermes-runtime}"
 : "${OPENROUTER_API_KEY:?OPENROUTER_API_KEY is not set}"
-MODEL="${HERMES_MODEL:-nvidia/nemotron-3-ultra-550b-a55b:free}"
-FALLBACK="${HERMES_FALLBACK_MODEL:-deepseek/deepseek-chat}"
+MODEL="${HERMES_MODEL:-anthropic/claude-sonnet-5.5}"
+FALLBACK="${HERMES_FALLBACK_MODEL:-anthropic/claude-haiku-5.5}"
 
 for dir in /opt/api/hermes/profiles/*/; do
   p=$(basename "$dir")

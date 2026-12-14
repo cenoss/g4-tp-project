@@ -4,7 +4,7 @@ import { ROOM_TABS, gateOfKind, itemHash, jobSection, legacyRoomHash } from './r
 
 test('the room tabs follow the weekly flow', () => {
   assert.deepEqual(ROOM_TABS.map((s) => s.id ?? 'overview'),
-    ['overview', 'h2', 'h3', 'h4', 'evidence-analyst', 'research-synthesist', 'business-strategist', 'history']);
+    ['overview', 'evidence-analyst', 'h2', 'research-synthesist', 'h3', 'business-strategist', 'h4', 'history']);
 });
 
 test('items open in their gate', () => {

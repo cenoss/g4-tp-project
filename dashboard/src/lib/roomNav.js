@@ -5,14 +5,19 @@ import { buildHash } from './route.js';
 export const AGENT_IDS = ['evidence-analyst', 'research-synthesist', 'business-strategist'];
 export const AGENT_NAME_KEY = { 'evidence-analyst': 'agentNameEvidence', 'research-synthesist': 'agentNameSynthesist', 'business-strategist': 'agentNameStrategist' };
 
-/** The tabs, in order. `group` puts a tab under "Review gates" or "Agents". */
+/**
+ * The tabs, in order. The weekly flow (`step` 1-6) runs agent, then the gate that checks its work, three times, the
+ * same order as This week; `kind` tells an agent's page from a review gate's.
+ */
 export const ROOM_TABS = [
-  { id: undefined, key: 'roomOverview', group: null },
-  { id: 'h2', key: 'roomH2', group: 'gates' },
-  { id: 'h3', key: 'roomH3', group: 'gates' },
-  { id: 'h4', key: 'roomH4', group: 'gates' },
-  ...AGENT_IDS.map((id) => ({ id, key: AGENT_NAME_KEY[id], group: 'agents' })),
-  { id: 'history', key: 'roomHistory', group: null },
+  { id: undefined, key: 'roomOverview', kind: 'home' },
+  { id: 'evidence-analyst', key: AGENT_NAME_KEY['evidence-analyst'], kind: 'agent', step: 1, does: 'step_collect' },
+  { id: 'h2', key: 'roomH2', kind: 'gate', step: 2 },
+  { id: 'research-synthesist', key: AGENT_NAME_KEY['research-synthesist'], kind: 'agent', step: 3, does: 'step_rate' },
+  { id: 'h3', key: 'roomH3', kind: 'gate', step: 4 },
+  { id: 'business-strategist', key: AGENT_NAME_KEY['business-strategist'], kind: 'agent', step: 5, does: 'step_advise' },
+  { id: 'h4', key: 'roomH4', kind: 'gate', step: 6 },
+  { id: 'history', key: 'roomHistory', kind: 'record' },
 ];
 
 /** Sections with a page but no tab: every sign-off in one list, and every job (scripts included). */

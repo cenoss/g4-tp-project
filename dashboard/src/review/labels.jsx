@@ -1,7 +1,11 @@
+import { Compass, Scale, ScanSearch } from 'lucide-react';
 import { PlatformLogo, hasLogo } from '../components/PlatformLogo.jsx';
 import { FULL_REVIEW } from '../lib/queue.js';
 
 // Small pieces shared by the room's views: item titles, kind labels, sign-off pips, Taipei times.
+
+/** One icon per agent persona, the same in the room's menu, its pages and This week. */
+export const AGENT_ICON = { 'evidence-analyst': ScanSearch, 'research-synthesist': Scale, 'business-strategist': Compass };
 
 /** Plain-text title of an item in the UI language (also used in accessible names and announcements). */
 export function itemTitle(item, { t, pick, actor }) {

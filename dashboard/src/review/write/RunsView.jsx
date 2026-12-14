@@ -9,6 +9,7 @@ import { useReview } from '../context.js';
 import { ElapsedMeter } from '../StatusStrip.jsx';
 import { mmss } from '../labels.jsx';
 import { JobCard } from './DecisionPanel.jsx';
+import PageHead from '../PageHead.jsx';
 
 const AGENTS = ['evidence-analyst', 'research-synthesist', 'business-strategist'];
 const ICON = { queued: Clock, running: LoaderCircle, done: CircleCheck, failed: CircleX, stopped_limit: OctagonX };
@@ -59,16 +60,16 @@ export default function RunsView({ items, titleOf, agent = null, embedded = fals
   const what = (j) => (j.item ? titleOf(j.item) : j.type === 'script' ? t(`script_${j.script}`) : t('jobFresh'));
 
   return (
-    <div className={embedded ? 'flex-1 min-h-0 flex flex-col' : 'rm-full-pane flex flex-col'}>
-      <div className="rm-section-pad !max-w-none border-b border-rule">
-        {!embedded && <h1 className="text-h2 font-semibold"><span className="sr-only">{t('roomTitle')}: </span>{t('roomAllRuns')}</h1>}
+    <div className={embedded ? 'flex flex-col gap-4' : 'rm-page'}>
+      {!embedded && <PageHead eyebrow={t('roomEyebrowRecord')} title={t('roomAllRuns')} lead={t('runsLead')} />}
+      <div className={embedded ? 'rm-run-card' : 'rm-section-pad !max-w-none border-b border-rule'}>
         {r.halted && <p className="alert" role="alert"><OctagonX size={16} aria-hidden /><span>{t('connHalted')}</span></p>}
         <div className="flex flex-col gap-2">
-          <h2 className="text-meta font-semibold text-ink-2">{t('freshRun')}</h2>
+          <h2 className="text-meta font-semibold text-ink-2">{t(embedded ? 'runCheckDrafts' : 'freshRun')}</h2>
           <div className="rm-fresh">
             {shown.map((a) => (
-              <Button key={a} onClick={() => fresh(a)} busy={busy === a} disabled={!!runReason || !!busy} aria-describedby="rm-fresh-why">
-                <span className="inline-flex items-center gap-1.5 font-medium">{busy !== a && <Play size={14} aria-hidden />}{r.agentName?.(a)}</span>
+              <Button key={a} variant={embedded ? 'primary' : undefined} onClick={() => fresh(a)} busy={busy === a} disabled={!!runReason || !!busy} aria-describedby="rm-fresh-why">
+                <span className="inline-flex items-center gap-1.5 font-medium">{busy !== a && <Play size={14} aria-hidden />}{embedded ? t('runNow') : r.agentName?.(a)}</span>
                 <span className="rm-scope-l">{scopeText(a)}</span>
               </Button>
             ))}
@@ -78,9 +79,9 @@ export default function RunsView({ items, titleOf, agent = null, embedded = fals
         </div>
       </div>
       {!jobs.length ? (
-        <div className="rm-section-pad"><State kind="empty">{t('jobsEmpty')}</State></div>
+        <div className={embedded ? '' : 'rm-section-pad'}><State kind="empty">{t('jobsEmpty')}</State></div>
       ) : (
-        <div className="rm-panes flex-1 min-h-0">
+        <div className={embedded ? 'rm-panes rm-panes-embedded' : 'rm-panes flex-1 min-h-0'}>
           <section className="rm-pane" aria-labelledby="rm-jobs-h">
             <div className="rm-pane-head"><h2 id="rm-jobs-h" className="rm-pane-title">{t('jobQueue')}</h2></div>
             <div className="rm-pane-body">

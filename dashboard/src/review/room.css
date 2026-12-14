@@ -61,46 +61,124 @@
 /* R12 fallback: in dark theme the band's bottom edge is the stronger control boundary, so the band reads against the page. */
 [data-theme='dark'] .rm-console { border-bottom-color: var(--console-control); }
 
-/* Room nav: tabs with counts, outstanding summary on the right. */
-.rm-nav { display: flex; align-items: stretch; gap: 4px; min-height: var(--room-nav); padding: 0 12px; background: var(--surface); border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }
-.rm-nav .tab[aria-current='page'] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
-.rm-nav .tab .rm-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: 0.6875rem; font-weight: 600; }
-.rm-nav .tab .rm-count.rm-zero { color: var(--muted); }
-/* Tab groups: Review gates (H2-H4) and Agents. A small label and a rule open each group. */
-.rm-nav-item { display: flex; align-items: stretch; flex-shrink: 0; }
-.rm-nav-opens { margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--rule); position: relative; }
-.rm-nav-group { position: absolute; top: 2px; left: 10px; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; pointer-events: none; }
-.rm-nav-opens .tab { padding-top: 12px; }
+/* Room menu: a left rail from 1024 px, a scrolling row under the band below that. It lists the weekly flow in order,
+   step 1-6 (agent, then the gate that checks its work, three times). A round code mark is a review gate; a square icon
+   tile is an agent. A gate's count is work for a person (warn tint); an agent shows its state (running, queued). */
+.rm-scope { --room-rail: 252px; }
+@media (min-width: 1024px) {
+  .rm-room { grid-template-columns: var(--room-rail) minmax(0, 1fr); grid-template-rows: var(--room-band) minmax(0, 1fr); }
+  .rm-console { grid-column: 1 / -1; }
+}
+.rm-rail { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 12px 8px; overflow-y: auto; background: var(--surface-2); border-right: 1px solid var(--rule); }
+.rm-rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rm-rail-item { position: relative; }
+.rm-kind-agent:not(:first-child) { margin-top: 6px; }
+.rm-kind-record { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.rm-kind-home { margin-bottom: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.rm-rail-link { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 8px 4px 4px; border-radius: var(--radius-md); color: var(--ink-2); text-decoration: none; }
+.rm-rail-link:hover { background: var(--surface-hover); color: var(--ink); }
+.rm-rail-link:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.rm-rail-link[aria-current='page'] { background: var(--surface); color: var(--ink); box-shadow: inset 3px 0 0 var(--ink), 0 0 0 1px var(--rule); }
+.rm-rail-link[aria-current='page'] .rm-rail-name { font-weight: 600; }
+.rm-rail-step { width: 12px; flex: none; text-align: end; font-size: 0.6875rem; font-weight: 600; color: var(--muted); }
+.rm-rail-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.rm-rail-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rm-rail-sub { font-size: 0.6875rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rm-rail-ico { display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; color: var(--ink-2); }
+/* Gate mark: a round code badge (H2, H3, H4). Agent mark: a square persona tile. */
+.rm-gmark { display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 999px; border: 1.5px solid var(--control-border); background: var(--surface); font-size: 0.625rem; font-weight: 700; color: var(--ink-2); }
+.rm-gmark.is-todo { border-color: var(--warn-ink); color: var(--warn-ink); }
+.rm-gmark.is-clear { border-color: var(--good-ink); color: var(--good-ink); }
+[aria-current='page'] .rm-gmark { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.rm-persona-sm { display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--rule-strong); color: var(--ink); }
+.rm-persona { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--radius-lg); background: var(--surface-2); border: 1px solid var(--rule-strong); color: var(--ink); }
+/* The flow line joins the six steps in the rail. */
+.rm-kind-agent::before, .rm-kind-gate::before { content: ''; position: absolute; left: 34px; top: -6px; height: 8px; width: 2px; background: var(--rule-strong); }
+.rm-rail-item:nth-child(2)::before { display: none; }
+.rm-badge { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: none; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--surface-hover); color: var(--ink-2); border: 1px solid transparent; font-size: 0.6875rem; font-weight: 600; }
+.rm-badge.is-zero { background: transparent; color: var(--muted); }
+.rm-badge.is-attn { background: var(--warn-soft); color: var(--warn-ink); border-color: var(--warn-rule); }
+.rm-rail-run { display: inline-flex; flex: none; color: var(--ink); }
+.rm-rail-sum { margin-top: auto; padding: 12px 8px 4px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; }
+.rm-rail-sum a { color: var(--ink-2); text-decoration: none; }
+.rm-rail-sum a:hover { color: var(--ink); text-decoration: underline; }
+.rm-rail-sum .rm-big { font-size: 1.125rem; font-weight: 600; color: var(--ink); margin-inline-end: 6px; }
+.rm-sum-split { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.rm-sum-inline { display: none; }
+@media (max-width: 1023.98px) {
+  .rm-sum-inline { display: block; }
+  .rm-rail { flex-direction: row; align-items: center; padding: 4px 8px; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid var(--rule);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+  .rm-rail-list { flex-direction: row; align-items: center; gap: 2px; }
+  .rm-rail-link { min-height: 40px; white-space: nowrap; padding-inline-end: 10px; }
+  .rm-rail-link[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--ink), 0 0 0 1px var(--rule); }
+  .rm-rail-sub { display: none; }
+  .rm-kind-home, .rm-kind-record { margin: 0; padding: 0 0 0 6px; border: 0; }
+  .rm-kind-home { padding: 0 6px 0 0; border-right: 1px solid var(--rule); }
+  .rm-kind-record { border-left: 1px solid var(--rule); }
+  .rm-kind-agent:not(:first-child) { margin-top: 0; }
+  .rm-kind-agent::before, .rm-kind-gate::before { left: -3px; top: calc(50% - 1px); width: 4px; height: 2px; }
+  .rm-rail-sum { display: none; }
+}
+@media (pointer: coarse) and (max-width: 639.98px) { .rm-rail-link { min-height: 44px; } }
 
-/* This week: the next step, then the seven steps of the weekly flow. */
-.rm-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 16px; border: 1px solid var(--ink); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); text-decoration: none; }
+/* Page header shared by every room page: eyebrow (what kind of page), title, one-line lead, then notes and actions. */
+.rm-page { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.rm-page.rm-scroll { overflow-y: auto; background: var(--surface); }
+.rm-phead { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 20px 24px 16px; background: var(--surface); border-bottom: 1px solid var(--rule); }
+.rm-phead-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 320px; }
+.rm-eyebrow { font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+.rm-phead h1 { font-size: 1.375rem; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.rm-phead h1:focus, .rm-phead h1:focus-visible { outline: none; }
+.rm-lead { font-size: 0.8125rem; color: var(--ink-2); max-width: 80ch; }
+.rm-phead-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+@media (max-width: 767.98px) { .rm-phead { padding: 16px; } .rm-phead h1 { font-size: 1.1875rem; } }
+
+/* This week: the next step, then the seven steps joined by a flow line. State shows as icon + word and a top stripe. */
+.rm-week { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 20px; }
+.rm-next { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 14px 16px; border: 1px solid var(--rule-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: inset 4px 0 0 var(--warn-ink); }
+.rm-next.is-running { box-shadow: inset 4px 0 0 var(--ink); }
 .rm-next:hover { background: var(--surface-hover); }
 .rm-next:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.rm-pipeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); counter-reset: none; }
-@media (min-width: 1024px) { .rm-pipeline { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
-.rm-step { min-width: 0; }
-.rm-step-link { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); text-decoration: none; }
+.rm-next-n { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 600; }
+.rm-next-title { font-size: 1rem; font-weight: 600; }
+.rm-next-detail { color: var(--ink-2); }
+.rm-next .btn { pointer-events: none; }
+@media (max-width: 639.98px) { .rm-next { grid-template-columns: auto minmax(0, 1fr); } .rm-next .btn { grid-column: 2; justify-self: start; } }
+.rm-pipeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .rm-pipeline { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; } }
+.rm-step { position: relative; min-width: 0; }
+.rm-step-link { height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--rule); border-top: 3px solid var(--rule-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); text-decoration: none; }
 .rm-step-link:hover { background: var(--surface-hover); }
 .rm-step-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.rm-step-head { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
-.rm-step-n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; background: var(--surface-2); font-size: 0.6875rem; font-weight: 600; }
-.rm-step-title { font-weight: 600; }
-.rm-step-detail { color: var(--ink-2); }
-.rm-step[aria-current='step'] .rm-step-link { border-color: var(--ink); border-width: 2px; padding: 9px 11px; }
-.rm-step-todo .rm-step-head { color: var(--warn-ink); }
-.rm-step-clear .rm-step-head { color: var(--good-ink); }
+.rm-step-todo .rm-step-link { border-top-color: var(--warn-ink); }
+.rm-step-running .rm-step-link { border-top-color: var(--ink); }
+.rm-step-clear .rm-step-link { border-top-color: var(--good-ink); }
 .rm-step-unknown .rm-step-link { background: var(--surface-2); }
+.rm-step-link[aria-current='step'] { border-color: var(--ink); border-top-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.rm-step-head { display: flex; align-items: center; gap: 6px; }
+.rm-step-n { font-size: 0.6875rem; font-weight: 600; color: var(--muted); min-width: 8px; }
+.rm-step-state { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 0.6875rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.rm-step-todo .rm-step-state { color: var(--warn-ink); }
+.rm-step-clear .rm-step-state { color: var(--good-ink); }
+.rm-step-idle .rm-step-state, .rm-step-unknown .rm-step-state { color: var(--muted); }
+.rm-step-title { font-size: 0.875rem; font-weight: 600; }
+.rm-step-who { font-size: 0.75rem; color: var(--muted); }
+.rm-step-detail { color: var(--ink-2); }
+.rm-step:not(:last-child)::after { content: ''; position: absolute; left: 24px; top: 100%; width: 2px; height: 10px; background: var(--rule-strong); }
+.rm-step-clear:not(:last-child)::after { background: var(--good-ink); }
+@media (min-width: 1024px) { .rm-step:not(:last-child)::after { left: 100%; top: 26px; width: 14px; height: 2px; } }
 
-/* An agent's page: what it reads and writes, and when it runs. */
-.rm-agent-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 0.8125rem; }
-.rm-agent-facts dt { color: var(--muted); }
-.rm-agent-facts dd { margin: 0; color: var(--ink); }
-.rm-summary { display: flex; align-items: center; gap: 2px; margin-inline-start: auto; white-space: nowrap; }
-.rm-summary .rm-big { font-size: 1rem; font-weight: 600; }
-@media (max-width: 1279.98px) { .rm-summary .rm-sum-extra { display: none; } }
-@media (max-width: 1023.98px) { .rm-summary { display: none; } }
-.rm-sum-inline { display: none; }
-@media (max-width: 1023.98px) { .rm-sum-inline { display: block; } }
+/* An agent's page: four fact cards, then the run card and its jobs. */
+.rm-agent-body { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+.rm-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 0; }
+.rm-fact { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); }
+.rm-fact dt { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+.rm-fact dd { margin: 0; color: var(--ink); display: flex; flex-direction: column; gap: 6px; }
+.rm-fact-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink-2); text-decoration: none; }
+.rm-fact-row:hover { color: var(--ink); text-decoration: underline; }
+.rm-run-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface-2); }
+.rm-panes-embedded { border: 1px solid var(--rule); border-radius: var(--radius-lg); overflow: hidden; min-height: 320px; }
 
 /* Notices across the workspace: A1 banner, storage notice, incomplete counts. */
 .rm-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--rule); background: var(--danger-soft); color: var(--danger-ink); }
@@ -278,7 +356,7 @@
 }
 
 /* Print: the room is not printed, apart from the History table. */
-@media print { .rm-console, .rm-nav, .rm-dock, .rm-toolbar { display: none !important; } .rm-room { height: auto; overflow: visible; } }
+@media print { .rm-console, .rm-rail, .rm-dock, .rm-toolbar { display: none !important; } .rm-room { height: auto; overflow: visible; } }
 
 /* The room's own spinners (checking, running) use the app's spin keyframes; the global reduced-motion rule stops them. */
 .rm-spin { animation: spin 0.8s linear infinite; }

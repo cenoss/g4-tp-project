@@ -24,7 +24,7 @@ function agentStep(id, agent, jobs) {
   const last = mine.find((j) => j.status !== 'queued') ?? null; // the job list is newest first
   if (mine.some((j) => j.status === 'running')) return { id, agent, state: 'running', count: null, last };
   const queued = mine.filter((j) => j.status === 'queued').length;
-  return { id, agent, state: queued ? 'todo' : 'clear', count: queued, last };
+  return { id, agent, state: queued ? 'todo' : last ? 'clear' : 'idle', count: queued, last };
 }
 
 function gateStep(id, items, rows, errors) {
@@ -34,7 +34,7 @@ function gateStep(id, items, rows, errors) {
 
 /**
  * The seven steps, in order. state: 'todo' (something waits here), 'running' (an agent is at work), 'clear' (nothing
- * waits), 'unknown' (no job list or inbox count: the read-only room). `current` is the first step that waits.
+ * waits), 'idle' (an agent that has not run yet), 'unknown' (no job list or inbox count: the read-only room). `current` is the first step that waits.
  */
 export function pipelineSteps({ items = [], rows = [], errors = {}, jobs = null, inboxCount = null, briefs = [] }) {
   const latest = [...briefs].filter((b) => b.status !== 'rejected').sort((a, b) => a.week.localeCompare(b.week)).at(-1) ?? null;

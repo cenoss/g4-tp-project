@@ -11,6 +11,7 @@ import { useAnalyst } from './gateStore.js';
 import ItemInspector, { EmptyInspector } from './ItemInspector.jsx';
 import { ItemTitle, Pips, itemTitle, shortTitle, signedText } from './labels.jsx';
 import { GATE_KINDS } from '../lib/roomNav.js';
+import PageHead from './PageHead.jsx';
 import { buildHash } from '../lib/route.js';
 
 const CHIPS = ['needs', 'revised', 'second', 'first', 'changes', 'rejected', 'done'];
@@ -145,16 +146,18 @@ export default function QueueView({ ordered, counts, data, log, loading, errors,
   }
 
   return (
-    <div className="rm-panes">
-      <section className="rm-pane" aria-labelledby="rm-queue-h1">
+    <div className="rm-page">
+      <PageHead
+        eyebrow={gate ? t('roomEyebrowGate', { code: gate.toUpperCase() }) : t('roomEyebrowRecord')}
+        title={gate ? t(gate === 'h3' ? 'roomH3' : 'roomH4').split(' · ').slice(1).join(' · ') : t('roomAllSignoffs')}
+        lead={gate ? t(`gateLead_${gate}`) : null}
+      >
+        {gate === 'h4' && h3Open > 0 && <p className="rm-warn-ink text-label inline-flex gap-1.5 items-start" role="note"><AlertTriangle size={14} aria-hidden /><span>{t('h4AfterH3', { n: h3Open })} <a href={buildHash('review', 'h3')}>{t('roomH3')}</a></span></p>}
+      </PageHead>
+    <div className="rm-panes flex-1 min-h-0">
+      <section className="rm-pane" aria-labelledby="rm-page-h1">
         <div className="rm-pane-head">
-          <div className="flex items-center gap-2">
-            <h1 id="rm-queue-h1" className="rm-pane-title flex-1"><span className="sr-only">{t('roomTitle')}: </span>{t(gate === 'h3' ? 'roomH3' : gate === 'h4' ? 'roomH4' : 'roomAllSignoffs')}</h1>
-            <kbd className="kbd rm-hide-lg" aria-hidden>/</kbd>
-          </div>
-          {gate && <p className="text-label text-ink-2">{t(`gateLead_${gate}`)}</p>}
-          {gate === 'h4' && h3Open > 0 && <p className="rm-warn-ink text-label inline-flex gap-1.5 items-start" role="note"><AlertTriangle size={14} aria-hidden /><span>{t('h4AfterH3', { n: h3Open })} <a href={buildHash('review', 'h3')}>{t('roomH3')}</a></span></p>}
-          <p className="rm-sum-inline text-label text-ink-2"><strong className="tnum">{counts.outstanding}</strong> {t('outstandingSignoffsLabel')}</p>
+          <p className="rm-sum-inline text-label text-ink-2"><strong className="tnum">{counts.needsAction}</strong> {t('railToSign')}</p>
           <div className="rm-filter">
             <Search size={14} aria-hidden />
             <input id="rm-filter" ref={filterRef} className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onFilterKey} placeholder={t('queueFilterPh')} aria-label={t('queueFilter')} />
@@ -216,6 +219,7 @@ export default function QueueView({ ordered, counts, data, log, loading, errors,
           : item ? <ItemInspector item={item} data={data} log={log} apiRef={apiRef} onDecided={onDecided} getOrder={getOrder} errors={errors} />
             : <EmptyInspector kind={selected ? 'missing' : 'select'} id={selected} onBack={selected ? () => setQuery({ item: null }) : null} />}
       </section>
+    </div>
     </div>
   );
 }

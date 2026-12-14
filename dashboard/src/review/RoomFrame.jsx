@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CircleOff, Copy, Info, Keyboard, Lock, RadioTower, RotateCw, X } from 'lucide-react';
+import { ArrowLeft, CalendarRange, CircleOff, Clock, Copy, History as HistoryIcon, Info, Keyboard, LoaderCircle, Lock, RadioTower, RotateCw, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { buildHash, setQuery } from '../lib/route.js';
 import { useToast } from '../components/Toast.jsx';
@@ -11,15 +11,13 @@ import { SignIn } from './slots.jsx';
 import { START_COMMAND } from './LocalOnly.jsx';
 import { REVIEW_API } from './gateConfig.js';
 import { clockTime } from './labels.jsx';
-import { AGENT_IDS, ROOM_TABS } from '../lib/roomNav.js';
+import { ROOM_TABS } from '../lib/roomNav.js';
+import { AGENT_ICON } from './labels.jsx';
 
 
-function Count({ n }) {
-  return <span className={`rm-count tnum${n === 0 ? ' rm-zero' : ''}`}>{n}</span>;
-}
 function LockGlyph() {
   const { t } = useI18n();
-  return <span className="rm-count"><Lock size={11} aria-hidden /><span className="sr-only">{t('localOnlySr')}</span></span>;
+  return <span className="rm-badge"><Lock size={11} aria-hidden /><span className="sr-only">{t('localOnlySr')}</span></span>;
 }
 
 /** A1: the server stopped answering. Recovery is automatic (3 s ticks); Retry ticks at once. */
@@ -56,7 +54,24 @@ export default function RoomFrame({ section, counts, gateCounts, titleOf, displa
   const local = r.mode === 'local';
   const lockedTabs = !local || r.roomState === 'A1';
   const jobs = r.jobs ?? [];
-  const agentJobs = (a) => jobs.filter((j) => j.agent === a && (j.status === 'running' || j.status === 'queued')).length;
+  const railRef = useRef(null);
+  useEffect(() => { railRef.current?.querySelector('[aria-current=page]')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' }); }, [section]);
+  const gateNeeds = (g) => (g === 'h2' ? r.inboxCount ?? 0 : gateCounts?.[g]?.counts.needsAction ?? 0);
+  // A gate's badge is work for a person (warn tint); an agent's is its state (running, or jobs waiting to run).
+  function TabState({ tab }) {
+    if (tab.kind === 'gate') {
+      if (tab.id === 'h2' && lockedTabs) return <LockGlyph />;
+      if (tab.id === 'h2' ? r.inboxCount == null : !gateCounts) return null;
+      const n = gateNeeds(tab.id);
+      return <span className={`rm-badge tnum${n ? ' is-attn' : ' is-zero'}`}>{n}<span className="sr-only"> {t('railNeedAction')}</span></span>;
+    }
+    if (tab.kind !== 'agent') return null;
+    if (lockedTabs) return <LockGlyph />;
+    const mine = jobs.filter((j) => j.agent === tab.id);
+    if (mine.some((j) => j.status === 'running')) return <span className="rm-rail-run"><LoaderCircle size={14} className="rm-spin" aria-hidden /><span className="sr-only">{t('job_running')}</span></span>;
+    const queued = mine.filter((j) => j.status === 'queued').length;
+    return queued ? <span className="rm-badge"><Clock size={11} aria-hidden /><span className="tnum">{queued}</span><span className="sr-only"> {t('job_queued')}</span></span> : null;
+  }
   const goQueue = (bucket) => (e) => { e.preventDefault(); if (section !== 'queue') window.location.hash = buildHash('review', 'queue', bucket ? { bucket } : undefined); else setQuery({ bucket, who: null }); };
 
   return (
@@ -76,29 +91,40 @@ export default function RoomFrame({ section, counts, gateCounts, titleOf, displa
         </div>
       </header>
 
-      <nav className="rm-nav" aria-label={t('roomSections')}>
-        {ROOM_TABS.map((s, i) => {
-          let count = null;
-          if (s.id === 'h2') count = lockedTabs ? <LockGlyph /> : r.inboxCount != null ? <Count n={r.inboxCount} /> : null;
-          if (s.id === 'h3' || s.id === 'h4') count = gateCounts ? <Count n={gateCounts[s.id].counts.needsAction} /> : null;
-          if (AGENT_IDS.includes(s.id)) count = lockedTabs ? <LockGlyph /> : r.jobs ? <Count n={agentJobs(s.id)} /> : null;
-          const opens = s.group && s.group !== ROOM_TABS[i - 1]?.group;
-          return (
-            <span key={s.key} className={`rm-nav-item${opens ? ' rm-nav-opens' : ''}`}>
-              {opens && <span className="rm-nav-group" aria-hidden>{t(s.group === 'gates' ? 'roomGates' : 'roomAgents')}</span>}
-              <a className="tab" href={buildHash('review', s.id)} aria-current={section === s.id ? 'page' : undefined}>
-                {t(s.key)}{count}
-              </a>
-            </span>
-          );
-        })}
+      <nav className="rm-rail" aria-label={t('roomSections')} ref={railRef}>
+        <ol className="rm-rail-list">
+          {ROOM_TABS.map((s) => {
+            const current = section === s.id ? 'page' : undefined;
+            const name = t(s.key);
+            let mark;
+            if (s.kind === 'gate') mark = <span className={`rm-gmark${gateNeeds(s.id) ? ' is-todo' : ''}`} aria-hidden>{name.split(' · ')[0]}</span>;
+            else { const Icon = s.kind === 'agent' ? AGENT_ICON[s.id] : s.kind === 'home' ? CalendarRange : HistoryIcon; mark = <span className={s.kind === 'agent' ? 'rm-persona-sm' : 'rm-rail-ico'} aria-hidden><Icon size={15} /></span>; }
+            return (
+              <li key={s.key} className={`rm-rail-item rm-kind-${s.kind}`}>
+                <a className="rm-rail-link" href={buildHash('review', s.id)} aria-current={current} title={s.does ? `${s.step}. ${t(s.does)} · ${name}` : name}>
+                  {s.step ? <span className="rm-rail-step tnum" aria-hidden>{s.step}</span> : <span className="rm-rail-step" aria-hidden />}
+                  {mark}
+                  <span className="rm-rail-t">
+                    <span className="rm-rail-name">{s.kind === 'gate' ? name.split(' · ').slice(1).join(' · ') || name : name}</span>
+                    {s.step && <span className="rm-rail-sub">{s.kind === 'gate' ? t('railGate', { code: name.split(' · ')[0] }) : t(s.does)}</span>}
+                    {s.step && <span className="sr-only">, {t('railStepOf', { n: s.step })}</span>}
+                  </span>
+                  <TabState tab={s} />
+                </a>
+              </li>
+            );
+          })}
+        </ol>
         {counts && (
-          <div className="rm-summary">
-            <a className="btn btn-ghost btn-sm" href={buildHash('review', 'queue')} onClick={goQueue(null)}>
-              <span className="rm-big tnum">{counts.outstanding}</span><span>{t('outstandingSignoffsLabel')}</span>
+          <div className="rm-rail-sum">
+            <a href={buildHash('review', 'queue')} onClick={goQueue(null)}>
+              <span className="rm-big tnum">{counts.needsAction}</span>{t('railToSign')}
             </a>
-            <a className="btn btn-ghost btn-sm rm-sum-extra" href={buildHash('review', 'queue', { bucket: 'first' })} onClick={goQueue('first')}><span className="tnum">{counts.first}</span> {t('bucket_first')}</a>
-            <a className="btn btn-ghost btn-sm rm-sum-extra" href={buildHash('review', 'queue', { bucket: 'second' })} onClick={goQueue('second')}><span className="tnum">{counts.second}</span> {t('bucket_second')}</a>
+            <span className="rm-sum-split">
+              {counts.revised > 0 && <a href={buildHash('review', 'queue', { bucket: 'revised' })} onClick={goQueue('revised')}><span className="tnum">{counts.revised}</span> {t('bucket_revised')}</a>}
+              <a href={buildHash('review', 'queue', { bucket: 'first' })} onClick={goQueue('first')}><span className="tnum">{counts.first}</span> {t('bucket_first')}</a>
+              <a href={buildHash('review', 'queue', { bucket: 'second' })} onClick={goQueue('second')}><span className="tnum">{counts.second}</span> {t('bucket_second')}</a>
+            </span>
           </div>
         )}
       </nav>

@@ -33,6 +33,7 @@ test('the steps show where the week stands', () => {
 });
 
 test('without a job list or inbox count the agent steps are unknown, not zero', () => {
+  assert.equal(pipelineSteps({ jobs: [] }).steps[0].state, 'idle'); // never ran: not a green check
   const { steps, current } = pipelineSteps({ items: [], jobs: null, inboxCount: null });
   assert.equal(steps.find((s) => s.id === 'collect').state, 'unknown');
   assert.equal(steps.find((s) => s.id === 'h2').state, 'unknown');

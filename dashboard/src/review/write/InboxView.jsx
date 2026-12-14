@@ -6,6 +6,7 @@ import { EDITABLE, answer, applySummary, clearSent, dirtyCount, mergeAfterReload
 import { errorKey } from '../../lib/reviewErrors.js';
 import { Button, FilterChip, State } from '../../components/ui.jsx';
 import { useReview } from '../context.js';
+import PageHead from '../PageHead.jsx';
 import { ElapsedMeter } from '../StatusStrip.jsx';
 import Dialog from './Dialog.jsx';
 import ManualRecordDialog from './ManualRecordDialog.jsx';
@@ -124,10 +125,7 @@ export default function InboxView() {
 
   return (
     <div className="rm-full-pane flex flex-col">
-      <div className="rm-section-pad !max-w-none !pb-3">
-        <h1 className="text-h2 font-semibold"><span className="sr-only">{t('roomTitle')}: </span>{t('roomH2')}</h1>
-        <p className="text-meta text-ink-2">{t('inboxLead')}</p>
-      </div>
+      <PageHead eyebrow={t('roomEyebrowGate', { code: 'H2' })} title={t('roomH2').split(' · ').slice(1).join(' · ')} lead={t('inboxLead')} />
       <div className="rm-toolbar">
         <div className="rm-chips" role="group" aria-label={t('inboxFilter')}>
           {FILTERS.map((f) => <FilterChip key={f} pressed={filter === f} count={counts[f]} onClick={() => { setFilter(f); setActive(0); }}>{t(`inboxF_${f}`)}</FilterChip>)}

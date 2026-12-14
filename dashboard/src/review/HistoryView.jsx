@@ -5,6 +5,7 @@ import { itemHash } from '../lib/roomNav.js';
 import { buildHash, setQuery, useRoute } from '../lib/route.js';
 import { Button, FilterChip, State, Tag } from '../components/ui.jsx';
 import { taipeiDay, taipeiTime, titleForId } from './labels.jsx';
+import PageHead from './PageHead.jsx';
 
 const DECISIONS = ['approve', 'request_changes', 'reject', 'revised', 'apply-review'];
 const ICON = { approve: Check, reject: X, request_changes: MessageSquareWarning, revised: RefreshCw, 'apply-review': Check };
@@ -74,11 +75,8 @@ export default function HistoryView({ log, items }) {
 
   return (
     <div className="rm-full-pane">
+      <PageHead eyebrow={t('roomEyebrowRecord')} title={t('roomHistory')} lead={t('historyLead')} />
       <div className="rm-section-pad">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-h2 font-semibold"><span className="sr-only">{t('roomTitle')}: </span>{t('roomHistory')}</h1>
-          <p className="text-meta text-ink-2">{t('historyLead')}</p>
-        </div>
         {log.status === 'ready' && log.rows.length > 0 && (
           <div className="rm-chips" role="group" aria-label={t('historyFilter')}>
             <FilterChip pressed={!decision} onClick={() => setQuery({ decision: null })}>{t('all')}</FilterChip>

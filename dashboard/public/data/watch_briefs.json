@@ -287,8 +287,12 @@
       }
     ],
     "watch_next": [],
-    "status": "draft",
-    "approved_by": null,
-    "approvals": []
+    "status": "approved",
+    "approved_by": "Helena, Peter",
+    "approvals": [
+      "Helena",
+      "Peter"
+    ],
+    "approved_date": "2026-12-15"
   }
 ]

@@ -2,10 +2,10 @@
   "version": "2026.12.14-real",
   "run_date": "2026-12-14",
   "sample": false,
-  "headline_en": null,
-  "headline_zh": null,
-  "headline_status": "draft",
-  "headline_approved_by": null,
+  "headline_en": "Google added generative AI performance data and platform properties to the Search Console API (EV-20261209-004).",
+  "headline_zh": "Google在Search Console API新增生成式AI成效資料與平台資源（EV-20261209-004）。",
+  "headline_status": "approved",
+  "headline_approved_by": "Helena, Peter",
   "coverage": {
     "events_from": "2026-09-01",
     "events_to": "2026-12-05",
@@ -111,7 +111,7 @@
     {
       "name": "watch_briefs.json",
       "rows": 6,
-      "checksum": "682e78e2a32f40e7"
+      "checksum": "c228996bb6ddf9db"
     }
   ],
   "checked_by": "Peter"

@@ -13,7 +13,7 @@ import {
 } from '../lib/viz.js';
 import { approvedLabel, approversOf } from '../lib/approval.js';
 import {
-  Alert, Button, ChartCard, DraftTag, EvidenceId, Ids, LegendItem, LinkedText, MonitorTag, Rating, Segmented, SignalLabel, Tag, ToggleButton, VERDICT_ICON, VerdictBadge,
+  Alert, Button, ChartCard, DraftTag, EvidenceId, Ids, LegendItem, LinkedText, MonitorTag, Rating, Segmented, SignalLabel, ToggleButton, VERDICT_ICON, VerdictBadge,
 } from '../components/ui.jsx';
 import { ObjectLink } from '../components/ObjectLink.jsx';
 import { useWidth } from './common.js';
@@ -249,8 +249,6 @@ export function V2CompetitorMatrix() {
     <div className="card-tile flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2"><strong><Actor name={o.outlet} /></strong><DraftTag status={o.current.status} /></div>
       <span className="text-label text-muted">{t('market_commonality')}: {t(`r_${o.current.market_commonality}`)} · {t('resource_similarity')}: {t(`r_${o.current.resource_similarity}`)}</span>
-      <Rating label={t('likelyToRespond')} value={o.current.response_likelihood} />
-      {detail && <span className="text-label text-muted">{t('awareness')} {t(`r_${o.current.awareness}`)} · {t('motivation')} {t(`r_${o.current.motivation}`)} · {t('capability')} {t(`r_${o.current.capability}`)}</span>}
       {o.mismatch && <Alert>{t('integrityOutlet')}</Alert>}
     </div>
   );
@@ -521,7 +519,6 @@ export function V4AllianceMap() {
   const [ref, width] = useWidth();
   const cov = useMemo(() => readCoverage(manifest), [manifest]);
   const alliances = useMemo(() => allianceMoves(data.events), [data.events]);
-  const options = (data.recommendations ?? []).filter((r) => r.status === 'approved' && r.lever === 'players');
   const network = showNetwork(alliances);
   const end = manifest?.run_date ?? alliances.at(-1)?.event_date;
   const start = cov?.eventsTo ? (manifest.coverage.events_from ?? alliances[0]?.event_date) : alliances[0]?.event_date;
@@ -532,7 +529,7 @@ export function V4AllianceMap() {
   return (
     <ChartCard
       id="V4" title={t('V4')} question={t('V4q')} plot={false} roleDesc={t('roleList')} summary={summary}
-      source="events.json · recommendations.json" asOf={alliances.map((e) => e.event_date).sort().at(-1)}
+      source="events.json" asOf={alliances.map((e) => e.event_date).sort().at(-1)}
       ids={alliances.map((e) => e.event_id)}
       error={errors.events && 'events.json'} empty={!alliances.length} coverage={<CoverageNote cov={cov} />}
       legend={<>{['cooperation', 'competition', 'both', 'neutral'].map((s) => <SignalKey key={s} signal={s}>{t(`s_${s}`)}</SignalKey>)}</>}
@@ -588,20 +585,6 @@ export function V4AllianceMap() {
           </ol>
         </>
       )}
-      <div className="mt-4">
-        <h3 className="subhead">{t('possiblePartners')}</h3>
-        {options.length === 0 ? <p className="text-meta text-muted">{t('noneYet')}</p> : (
-          <ul className="list-none m-0 p-0 flex flex-col gap-2 text-meta">
-            {options.map((r) => (
-              <li key={r.rec_id} className="flex flex-wrap items-center gap-2">
-                <Tag variant="strong">{r.player === 'all' ? t('allPlayers') : <Actor name={r.player} />}</Tag>
-                <ObjectLink kind="card" id={r.rec_id}>{pick(r, 'action')}</ObjectLink>
-                {detail && <span className="mono text-muted">{r.rec_id}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
     </ChartCard>
   );
 }

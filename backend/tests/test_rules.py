@@ -1,7 +1,7 @@
 """The ported rules give the same answers as the site's JavaScript (src/lib/model.js, reviewRules.js)."""
 import pytest
 
-from app.model import card_issues, likelihood_for, monitoring_for, priority_for, verdict_for
+from app.model import card_issues, monitoring_for, priority_for, verdict_for
 from app.rules import ReviewError, apply_decision, headline_from_briefs, parse_approvals
 
 
@@ -13,14 +13,12 @@ def test_verdict_for():
     assert verdict_for("insufficient_evidence", "high") == "none"
 
 
-def test_monitoring_and_likelihood():
+def test_monitoring():
     assert monitoring_for("moderate", "high") == "priority"
     assert monitoring_for("high", "low") == "differentiation"
     assert monitoring_for("low", "moderate") == "potential"
     assert monitoring_for("low", "low") == "routine"
     assert monitoring_for(None, "low") is None
-    assert likelihood_for("high", "moderate", "high") == "moderate"
-    assert likelihood_for("high", None, "high") == "insufficient_evidence"
 
 
 def test_priority_and_cards():

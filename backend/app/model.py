@@ -18,7 +18,6 @@ ACTION_TYPES = [
 SIGNALS = ["cooperation", "competition", "both", "neutral"]
 RELEVANCE = ["high", "moderate", "low"]
 RESPONSES = ["monitor", "cooperate_adapt", "respond_fast", "respond_selectively"]
-LEVERS = ["players", "added_value", "rules", "tactics", "scope"]
 PRIORITIES = ["do_first", "strategic_bet", "quick_win", "deprioritise"]
 HORIZONS = ["now", "next", "later"]
 TRIGGERS = ["platform_move", "rival_move", "rules", "new_data"]
@@ -45,18 +44,6 @@ def monitoring_for(mc, rs):
     if hi(mc):
         return "priority" if hi(rs) else "differentiation"
     return "potential" if hi(rs) else "routine"
-
-
-def likelihood_for(awareness, motivation, capability):
-    """§4.1 AMC: a response is only as likely as the lowest of the three."""
-    xs = [awareness, motivation, capability]
-    if any(x not in LEVEL for x in xs):
-        return "insufficient_evidence"
-    lo = xs[0]
-    for x in xs[1:]:
-        if LEVEL[x] < LEVEL[lo]:
-            lo = x
-    return lo
 
 
 def priority_for(impact, feasibility):

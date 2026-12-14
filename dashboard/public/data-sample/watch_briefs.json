@@ -92,12 +92,6 @@
         "rating": "cooperation_value",
         "from": "moderate",
         "to": "low"
-      },
-      {
-        "player": "NOWnews",
-        "rating": "response_likelihood",
-        "from": "low",
-        "to": "moderate"
       }
     ],
     "triggers_fired": [

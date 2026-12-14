@@ -35,8 +35,8 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
         <dt><User size={12} aria-hidden /> {t('owner')}</dt><dd>{pick(r, 'owner_role')}{compact ? ` · ${t(r.horizon)}` : ''}</dd>
         {detail && (
           <>
-            <dt>{t('lever')}</dt>
-            <dd>{t(`lever_${r.lever}`)} · {t('impact')} {t(`r_${r.impact}`)} · {t('feasibility')} {t(`r_${r.feasibility}`)} · {t('revisit')}: {t(`trig_${r.revisit_trigger}`)}</dd>
+            <dt>{t('assessment')}</dt>
+            <dd>{t('impact')} {t(`r_${r.impact}`)} · {t('feasibility')} {t(`r_${r.feasibility}`)} · {t('revisit')}: {t(`trig_${r.revisit_trigger}`)}</dd>
           </>
         )}
       </dl>

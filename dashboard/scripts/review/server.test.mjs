@@ -100,7 +100,7 @@ test('request changes needs a note, keeps the draft, clears sign-offs and queues
 
   const v = await (await decide('Adam', 'verdict:Meta:2026-12-06', 'request_changes', 'Re-check cooperation')).json();
   assert.equal(v.job.agent, 'research-synthesist');
-  const o = await (await decide('Adam', 'outlet:TVBS:2026-12-06', 'request_changes', 'Re-check motivation')).json();
+  const o = await (await decide('Adam', 'outlet:TVBS:2026-12-06', 'request_changes', 'Re-check market commonality')).json();
   assert.equal(o.job.agent, 'research-synthesist');
 });
 

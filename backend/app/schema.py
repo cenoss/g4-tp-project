@@ -5,7 +5,7 @@ A record the site would reject never reaches the database: every write validates
 import math
 import re
 
-from .model import (ACTION_TYPES, ACTORS, HORIZONS, LEVERS, MONITORING, PLATFORMS, PRIORITIES, RATINGS,
+from .model import (ACTION_TYPES, ACTORS, HORIZONS, MONITORING, PLATFORMS, PRIORITIES, RATINGS,
                     RELEVANCE, RESPONSES, RIVALS, SIGNALS, TRIGGERS, VERDICTS)
 
 
@@ -108,8 +108,6 @@ VALIDATORS = {
         "outlet": one_of(["ETtoday", *RIVALS]),
         "market_commonality": rating_or_none, "resource_similarity": rating_or_none,
         "monitoring_priority": or_none(one_of(MONITORING)),
-        "awareness": rating_or_none, "motivation": rating_or_none, "capability": rating_or_none,
-        "response_likelihood": rating_or_none,
         "profile": lambda p: isinstance(p, dict) and all(profile_cell(p.get(d)) for d in PROFILE_DIMS),
         "evidence_ids": is_list(is_str),
         "rated_date": is_date,
@@ -120,7 +118,6 @@ VALIDATORS = {
         "rec_id": lambda v: is_str(v) and bool(re.match(r"^REC-\d{3}$", v)),
         "player": one_of([*PLATFORMS, *RIVALS, "all"]),
         "verdict": or_none(one_of(["partner", "rival", "both"])),
-        "lever": one_of(LEVERS),
         **{f: is_str for f in ["action_en", "action_zh", "rationale_en", "rationale_zh", "goal_en", "goal_zh",
                                "owner_role_en", "owner_role_zh"]},
         "evidence_ids": is_list(is_str),

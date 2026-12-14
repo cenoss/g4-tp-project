@@ -628,3 +628,22 @@
 
 /* Summary mode hides descriptions (page, section and card descriptions, the headline question); Detail mode shows them. */
 .shell[data-mode='summary'] .desc { display: none; }
+
+/* V0 Value Net: ETtoday at the centre, the four sides around it (one column on narrow screens). */
+.value-net { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 760px) {
+  .value-net { grid-template-columns: 1fr minmax(180px, 0.8fr) 1fr; grid-template-areas: ". cust ." "comp centre compl" ". supp ."; align-items: stretch; }
+  .vn-customers { grid-area: cust; } .vn-suppliers { grid-area: supp; } .vn-competitors { grid-area: comp; } .vn-complementors { grid-area: compl; }
+  .vn-centre { grid-area: centre; }
+}
+.vn-side { border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; background: var(--surface); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.vn-competitors { border-inline-start: 3px solid var(--rival); }
+.vn-complementors { border-inline-start: 3px solid var(--partner); }
+.vn-centre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; border-radius: 16px; border: 2px solid var(--rule-strong); align-self: center; background: var(--surface-2); text-align: center; }
+.vn-self { font-size: 1.05rem; }
+.vn-group { font-size: var(--text-label, .75rem); color: var(--ink-2, inherit); margin: 4px 0 0; font-weight: 600; }
+.vn-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.vn-chip { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; padding: 4px 6px; border-radius: 6px; background: transparent; border: 0; text-align: start; cursor: pointer; font: inherit; color: inherit; }
+.vn-chip:hover, .vn-chip:focus-visible { background: var(--surface-hover); }
+.vn-chip-meta { display: inline-flex; align-items: center; gap: 6px; }
+.vn-fact { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-meta, .875rem); }

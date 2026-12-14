@@ -2,7 +2,7 @@
 // outlet (ETtoday included), every action card, every weekly brief. Counts, groups, filters, the next item to act on,
 // the inspector's rule checks and the decisions history all come from here, so the room and the tests share one copy.
 import { FULL_REVIEW, approversOf } from './approval.js';
-import { cardIssues, likelihoodFor, monitoringFor, outletBoard, verdictBoard, verdictFor } from './model.js';
+import { cardIssues, monitoringFor, outletBoard, verdictBoard, verdictFor } from './model.js';
 
 export { FULL_REVIEW };
 export const KIND_ORDER = ['verdict', 'outlet', 'rec', 'brief'];
@@ -160,7 +160,6 @@ export function ruleChecks(item, data = {}) {
   }
   if (item.kind === 'outlet' && r.outlet !== 'ETtoday') {
     if (monitoringFor(r.market_commonality, r.resource_similarity) !== r.monitoring_priority) out.push('rule_monitoring_mismatch');
-    if (likelihoodFor(r.awareness, r.motivation, r.capability) !== r.response_likelihood) out.push('rule_likelihood_mismatch');
   }
   if (item.kind === 'rec') {
     for (const code of cardIssues(r, verdictBoard(data.verdicts ?? []))) out.push(`issue_${code}`);

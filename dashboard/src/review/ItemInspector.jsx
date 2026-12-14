@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, CircleCheck, Eye, Link2, MessageSquareWarning, RefreshCw, TriangleAlert, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
-import { likelihoodFor, monitoringFor, priorityFor, verdictFor } from '../lib/model.js';
+import { monitoringFor, priorityFor, verdictFor } from '../lib/model.js';
 import { evidenceOf, itemHistory, logGap, revisedFlag, ruleChecks } from '../lib/queue.js';
 import { useToast } from '../components/Toast.jsx';
 import { Button, EvidenceId, LinkedText, MonitorTag, PriorityChip, Rating, ResponseChip, State, Tag, VerdictBadge } from '../components/ui.jsx';
@@ -122,22 +122,12 @@ function Ratings({ item, codes }) {
         <dt>{t('market_commonality')}</dt><dd><Rating value={r.market_commonality} /></dd>
         <dt>{t('resource_similarity')}</dt><dd><Rating value={r.resource_similarity} /></dd>
         {r.outlet !== 'ETtoday' && <><dt>{t('monitoring_priority')}</dt><dd><MonitorTag value={r.monitoring_priority} /></dd></>}
-        <dt>{t('awareness')}</dt><dd><Rating value={r.awareness} /></dd>
-        <dt>{t('motivation')}</dt><dd><Rating value={r.motivation} /></dd>
-        <dt>{t('capability')}</dt><dd><Rating value={r.capability} /></dd>
-        <dt>{t('response_likelihood')}</dt><dd><Rating value={r.response_likelihood} /></dd>
       </>
     );
     if (r.outlet === 'ETtoday') rule = <p className="text-muted">{t('ruleOwnOutlet')}</p>;
     else {
       const m = monitoringFor(r.market_commonality, r.resource_similarity);
-      const l = likelihoodFor(r.awareness, r.motivation, r.capability);
-      rule = (
-        <>
-          <RuleLine ok={m === r.monitoring_priority} okText={t('ruleMatches', { value: t(`m_${m ?? 'null'}`) })} badText={t('rule_monitoring_mismatch')} />
-          <RuleLine ok={l === r.response_likelihood} okText={t('ruleMatches', { value: t(`r_${l}`) })} badText={t('rule_likelihood_mismatch')} />
-        </>
-      );
+      rule = <RuleLine ok={m === r.monitoring_priority} okText={t('ruleMatches', { value: t(`m_${m ?? 'null'}`) })} badText={t('rule_monitoring_mismatch')} />;
     }
   } else if (item.kind === 'rec') {
     const issues = codes.filter((c) => c.startsWith('issue_'));
@@ -147,7 +137,6 @@ function Ratings({ item, codes }) {
         <dt>{t('feasibility')}</dt><dd>{t(`r_${r.feasibility}`)}</dd>
         <dt>{t('priority')}</dt><dd><PriorityChip value={r.priority} /></dd>
         {r.horizon && <><dt>{t('fieldHorizon')}</dt><dd>{t(r.horizon)}</dd></>}
-        {r.lever && <><dt>{t('lever')}</dt><dd>{t(`lever_${r.lever}`)}</dd></>}
         <dt>{t('verdict')}</dt><dd>{r.verdict ? <VerdictBadge verdict={r.verdict} size="sm" /> : '—'}</dd>
       </>
     );

@@ -29,7 +29,7 @@ ETtoday ranks second in weekly online reach in Taiwan (Reuters Institute DNR 202
 
 ### 1.2 Question and Frameworks
 
-**Which platforms should ETtoday partner with, and which should it treat as rivals?** The answer is a verdict per platform, not one choice. Frameworks, used in order: Value Net and PARTS (Brandenburger and Nalebuff), competitor analysis and the AMC model (Chen 1996), spatial competition, strategic alliance.
+**Which platforms should ETtoday partner with, and which should it treat as rivals?** The answer is a verdict per platform, not one choice. Frameworks, used in order: Value Net (Brandenburger and Nalebuff), competitor analysis (Chen 1996), spatial competition, strategic alliance.
 
 ### 1.3 Users
 
@@ -84,7 +84,6 @@ Moderate counts as High (watch more closely rather than less).
 | Low | High | **Potential competition:** track signs of entry |
 | Low | Low | **Routine:** periodic check |
 
-**Response likelihood (AMC):** for a rival, awareness, motivation and capability are each rated; a response is only as likely as the lowest of the three.
 
 ### 2.3 Response Rules (For Each Incoming Move)
 
@@ -92,12 +91,12 @@ The first rule that fits sets ETtoday's response.
 
 | # | Rule | Response |
 |---|---|---|
-| 1 | Awareness or motivation is Low | **Monitor** |
-| 2 | Capability is Low, or the mover is a platform rated Partner or Both | **Cooperate or adapt** |
-| 3 | Motivation is High | **Respond fast** |
-| 4 | Motivation is Moderate | **Respond selectively** |
+| 1 | The move's relevance is Low | **Monitor** |
+| 2 | The mover is a platform rated Partner or Both | **Cooperate or adapt** |
+| 3 | The move's relevance is High | **Respond fast** |
+| 4 | The move's relevance is Moderate | **Respond selectively** |
 
-Where a platform has a verdict, the site's suggested response follows rule 2. A platform with no verdict yet gets no suggestion.
+The rules use only what is already recorded: the move's relevance tag (checked at H2) and the mover's verdict (approved at H3). A platform with no verdict yet gets no suggestion.
 
 ### 2.4 Action Priority
 
@@ -116,7 +115,7 @@ Horizons: **now** (0–3 months), **next** (3–12), **later** (over 12). No car
 |---|---|---|
 | platform_move | A platform makes a High or Moderate relevance move | Re-check its ratings at H3 |
 | rival_move | A rival makes a High relevance move, forms an alliance or answers ETtoday | Run response rules; re-check its ratings |
-| rules | A law or regulator decision changes | Reopen Rules-lever cards |
+| rules | A law or regulator decision changes | Reopen cards with the rules trigger |
 | new_data | A new annual report or dataset arrives | Update figures; re-check all ratings |
 
 ---
@@ -165,7 +164,7 @@ Open datasets first, official APIs second, readable pages third. A page is read 
 | figures.csv | Verified figures | C1–C3, rival profile |
 | verdicts.json | Platform ratings and verdicts (status draft, approved or rejected) | Transponder, V1 |
 | outlets.json | Rival ratings and profiles | V2 |
-| recommendations.json | Action cards REC-NNN (player, verdict, lever, action, rationale, evidence_ids, goal, impact, feasibility, priority, horizon, owner_role, revisit_trigger, status, approved_by) | Radio Satellite, briefs |
+| recommendations.json | Action cards REC-NNN (player, verdict, action, rationale, evidence_ids, goal, impact, feasibility, priority, horizon, owner_role, revisit_trigger, status, approved_by) | Radio Satellite, briefs |
 | watch_briefs.json | Weekly briefs (week, moves with responses, rating changes, triggers fired, watch next, headline, status, approved_by) | Weekly watch |
 | manifest.json | Release info and the Harbor headline (copied from the latest approved brief) | All pages |
 
@@ -268,6 +267,7 @@ Secrets (YouTube key, REVIEW_PIN, LINE tokens) live only in dashboard/.env, whic
 | Harbor | Transponder | Verdict card per platform: verdict, two ratings, reason, evidence IDs (Detail mode) | Friend or threat? |
 | Harbor | Radio Satellite | Approved action cards under Now, Next, Later; in review mode, an "Awaiting approval" list | What should we do; who owns it? |
 | Weekly watch | Brief | One brief per week (W45–W48 so far), its moves and cards | What should I remember? |
+| Analytics | V0 Value Net | ETtoday at the centre: customers (verified reader figures), suppliers, competitors (platforms by competition pressure, rival outlets), complementors (platforms by cooperation value) | Around ETtoday, who adds value and who takes it? |
 | Analytics | V1 Verdict board | Cooperation value × competition pressure grid | Partners, rivals or both? |
 | Analytics | V2 Rival outlets | Commonality × similarity matrix and rival profile | Which rivals to watch most? |
 | Analytics | V3 Moves and responses | Swim lanes per actor; answer links with days taken | Who answered whom, how soon? |

@@ -1,7 +1,7 @@
 // Schema checks for every data file (PRD v3 §2.6, §4.4, §5.5, §5.7). Pure, so the site and the Node scripts
 // (apply-review, load-inbox) share one copy: a record the site would reject never reaches public/data.
 import {
-  ACTION_TYPES, ACTORS, HORIZONS, LEVERS, MONITORING, PLATFORMS, PRIORITIES, RATINGS, RELEVANCE, RESPONSES,
+  ACTION_TYPES, ACTORS, HORIZONS, MONITORING, PLATFORMS, PRIORITIES, RATINGS, RELEVANCE, RESPONSES,
   RIVALS, SIGNALS, TRIGGERS, VERDICTS,
 } from './model.js';
 
@@ -86,7 +86,6 @@ export const VALIDATORS = {
     outlet: oneOf(['ETtoday', ...RIVALS]),
     market_commonality: ratingOrNull, resource_similarity: ratingOrNull,
     monitoring_priority: orNull(oneOf(MONITORING)),
-    awareness: ratingOrNull, motivation: ratingOrNull, capability: ratingOrNull, response_likelihood: ratingOrNull,
     profile: (p) => p && PROFILE_DIMS.every((d) => profileCell(p[d])),
     evidence_ids: (v) => isList(v, isStr),
     rated_date: isDate,
@@ -97,7 +96,6 @@ export const VALIDATORS = {
     rec_id: (v) => isStr(v) && /^REC-\d{3}$/.test(v),
     player: oneOf([...PLATFORMS, ...RIVALS, 'all']),
     verdict: orNull(oneOf(['partner', 'rival', 'both'])),
-    lever: oneOf(LEVERS),
     action_en: isStr, action_zh: isStr, rationale_en: isStr, rationale_zh: isStr, goal_en: isStr, goal_zh: isStr,
     owner_role_en: isStr, owner_role_zh: isStr,
     evidence_ids: (v) => isList(v, isStr),

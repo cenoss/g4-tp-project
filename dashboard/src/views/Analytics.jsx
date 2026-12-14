@@ -3,17 +3,18 @@ import { useI18n } from '../lib/i18n.jsx';
 import { setActiveSection, useActiveSection } from '../lib/spy.js';
 import { V1VerdictGrid, V1bRatingLedger, V2CompetitorMatrix, V3Timeline, V4AllianceMap } from '../charts/FrameworkViews.jsx';
 import { V2bScoreboard } from '../charts/Scoreboard.jsx';
+import { V0ValueNet } from '../charts/ValueNet.jsx';
 import { C1UseTrust, C2TrafficMix, C3YouTube, C4AppRatings, c2Rows } from '../charts/FigureCharts.jsx';
 import { useDash } from '../lib/dash.js';
 import { HowVerdict } from './harbor/Transponder.jsx';
 import { Disclaimer, Header, Tag } from '../components/ui.jsx';
 
-export const ANALYTICS_SECTIONS = [['verdicts', 'secVerdicts'], ['rivals', 'secRivals'], ['timeline', 'secTimeline'], ['alliances', 'secAlliances'], ['figures', 'secFigures']];
+export const ANALYTICS_SECTIONS = [['valuenet', 'secValueNet'], ['verdicts', 'secVerdicts'], ['rivals', 'secRivals'], ['timeline', 'secTimeline'], ['alliances', 'secAlliances'], ['figures', 'secFigures']];
 
 /**
  * Warehouse, PRD §4.5: four framework views and three charts, in the order the frameworks are used (§4.3): evaluate rivals,
- * position, act. Sections: #/analytics/verdicts | rivals | timeline | alliances | figures, and each visual is also
- * addressable by its ID (#/analytics/V1 … C3). The section in view marks its tab and its menu entry.
+ * position, act. Sections: #/analytics/valuenet | verdicts | rivals | timeline | alliances | figures, and each visual is also
+ * addressable by its ID (#/analytics/V0 … C3). The section in view marks its tab and its menu entry.
  */
 export default function Analytics() {
   const { t } = useI18n();
@@ -52,6 +53,7 @@ export default function Analytics() {
         </div>
       </nav>
 
+      {section('valuenet', 'secValueNet', <V0ValueNet />)}
       {section('verdicts', 'secVerdicts', <><V1VerdictGrid /><V1bRatingLedger /><HowVerdict /></>)}
       {section('rivals', 'secRivals', <><V2CompetitorMatrix /><V2bScoreboard /></>)}
       {section('timeline', 'secTimeline', <V3Timeline />)}

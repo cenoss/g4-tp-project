@@ -313,7 +313,6 @@ function ActorPanel({ id }) {
           <dl className="facts [grid-template-columns:150px_minmax(0,1fr)]">
             <dt>{t('market_commonality')}</dt><dd>{t(`r_${o.current.market_commonality}`)}</dd>
             <dt>{t('resource_similarity')}</dt><dd>{t(`r_${o.current.resource_similarity}`)}</dd>
-            <dt>{t('response_likelihood')}</dt><dd><Rating value={o.current.response_likelihood} /></dd>
           </dl>
           {rated(o.current)}
           <Button variant="ghost" size="sm" className="self-start" onClick={() => navigate(buildHash('analytics', 'timeline', { range: 'all', ev: id }))}><Waypoints size={14} aria-hidden /> {t('showEvidenceOnTimeline')}</Button>

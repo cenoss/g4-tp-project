@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cardIssues, likelihoodFor, monitoringFor, verdictBoard, verdictFor } from '../../src/lib/model.js';
+import { cardIssues, monitoringFor, verdictBoard, verdictFor } from '../../src/lib/model.js';
 import { VALIDATORS } from '../../src/lib/schema.js';
 import { DASHBOARD, HERMES_CWD, PATHS } from '../collect/config.mjs';
 import { readCsv } from '../collect/stage.mjs';
@@ -21,14 +21,14 @@ const TIMEOUT_MS = 20 * 60e3;
 // What an agent may change on each kind. Everything else (ids, dates, status, sign-offs) is the server's.
 const MUTABLE = {
   verdict: ['cooperation_value', 'competition_pressure', 'verdict', 'reason_en', 'reason_zh', 'evidence_ids'],
-  outlet: ['market_commonality', 'resource_similarity', 'monitoring_priority', 'awareness', 'motivation', 'capability', 'response_likelihood', 'profile', 'evidence_ids'],
-  rec: ['player', 'verdict', 'lever', 'action_en', 'action_zh', 'rationale_en', 'rationale_zh', 'evidence_ids', 'goal_en', 'goal_zh', 'impact', 'feasibility', 'priority', 'horizon', 'owner_role_en', 'owner_role_zh', 'revisit_trigger'],
+  outlet: ['market_commonality', 'resource_similarity', 'monitoring_priority', 'profile', 'evidence_ids'],
+  rec: ['player', 'verdict', 'action_en', 'action_zh', 'rationale_en', 'rationale_zh', 'evidence_ids', 'goal_en', 'goal_zh', 'impact', 'feasibility', 'priority', 'horizon', 'owner_role_en', 'owner_role_zh', 'revisit_trigger'],
   brief: ['headline_en', 'headline_zh', 'moves', 'watch_next'],
 };
 
 const RULES = {
-  rating: 'PRD §2.3: every rating is High, Moderate, Low or Insufficient evidence (fewer than two independent verified records). No numbers or formulas. Verdict: cooperation higher = partner; competition higher = rival; equal at High or Moderate = both; both Low = low_priority; either Insufficient evidence = none (no verdict yet). Rival outlets: market_commonality and resource_similarity give the monitoring priority (Moderate reads as High); response_likelihood is the lowest of awareness, motivation and capability.',
-  card: 'PRD §5.2-§5.5: an action card is one sentence starting with a verb; rationale up to 40 words including any likely rival response; evidence_ids are verified record ids; impact and feasibility are high or low and priority follows them (high+high do_first, high+low strategic_bet, low+high quick_win, low+low deprioritise); verdict equals the platform\'s current verdict in verdicts.json (null when the card is not about one platform); a platform with verdict none gets no verdict-based card. Posture: partner = deepen; both = co-opetition, keep presence, avoid exclusivity; rival = defend and reduce dependence. Responses (§5.3): rule 1 awareness or motivation Low = monitor; rule 2 capability Low or platform rated Partner or Both = cooperate_adapt; rule 3 motivation High = respond_fast; rule 4 motivation Moderate = respond_selectively.',
+  rating: 'PRD §2.3: every rating is High, Moderate, Low or Insufficient evidence (fewer than two independent verified records). No numbers or formulas. Verdict: cooperation higher = partner; competition higher = rival; equal at High or Moderate = both; both Low = low_priority; either Insufficient evidence = none (no verdict yet). Rival outlets: market_commonality and resource_similarity give the monitoring priority (Moderate reads as High).',
+  card: 'PRD §5.2-§5.5: an action card is one sentence starting with a verb; rationale up to 40 words including any likely rival response; evidence_ids are verified record ids; impact and feasibility are high or low and priority follows them (high+high do_first, high+low strategic_bet, low+high quick_win, low+low deprioritise); verdict equals the platform\'s current verdict in verdicts.json (null when the card is not about one platform); a platform with verdict none gets no verdict-based card. Posture: partner = deepen; both = co-opetition, keep presence, avoid exclusivity; rival = defend and reduce dependence. Responses (§2.3, from the move\'s relevance and the mover\'s verdict): rule 1 relevance Low = monitor; rule 2 a platform rated Partner or Both = cooperate_adapt; rule 3 relevance High = respond_fast; rule 4 relevance Moderate = respond_selectively.',
   brief: 'PRD §5.7: the headline is one sentence, the week\'s most important change, or "no change"; both languages; no filler. A move\'s response is one of monitor, cooperate_adapt, respond_fast, respond_selectively and follows the §5.3 rules; rec_ids name existing action cards. watch_next holds dated, scheduled items to follow.',
 };
 const RULE_FOR = { verdict: 'rating', outlet: 'rating', rec: 'card', brief: 'brief' };
@@ -119,7 +119,6 @@ export function checkRevised(kind, spec, rows, changedKeys) {
     if (kind === 'verdict' && verdictFor(r.cooperation_value, r.competition_pressure) !== r.verdict) throw new ReviewError(`${r.platform}: the verdict does not follow the two ratings (PRD §2.3)`);
     if (kind === 'outlet' && r.outlet !== 'ETtoday') {
       if (monitoringFor(r.market_commonality, r.resource_similarity) !== r.monitoring_priority) throw new ReviewError(`${r.outlet}: monitoring priority does not follow the two ratings`);
-      if (likelihoodFor(r.awareness, r.motivation, r.capability) !== r.response_likelihood) throw new ReviewError(`${r.outlet}: response likelihood does not follow awareness, motivation and capability`);
     }
     if (kind === 'rec') {
       const issues = cardIssues(r, verdictBoard(readJson('verdicts.json') ?? []));

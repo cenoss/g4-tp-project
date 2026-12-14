@@ -16,13 +16,13 @@ test('a platform rated Partner or Both is answered by cooperating, whatever the 
   }
 });
 
-test('a verdict rated after the move still applies to it; the relevance fallback is dropped', () => {
+test('a verdict rated after the move still applies to it; no verdict yet gives no suggestion', () => {
   assert.equal(suggestedResponse(move('Google', 'high', '2026-09-17'), [round('Google', 'both')]), 'cooperate_adapt');
   assert.equal(suggestedResponse(move('Meta', 'high'), [round('Meta', 'none')]), null);
-  assert.equal(suggestedResponse(move('Meta', 'moderate'), [round('Meta', 'rival')]), null);
+  assert.equal(suggestedResponse(move('Meta', 'moderate'), [round('Meta', 'rival')]), 'respond_selectively');
 });
 
-test('without a verdict, or for a rival outlet, relevance still stands in for motivation', () => {
+test('a Rival or unrated platform, and a rival outlet, are answered by the move relevance', () => {
   assert.equal(suggestedResponse(move('Google', 'high'), []), 'respond_fast');
   assert.equal(suggestedResponse(move('TVBS', 'moderate'), [round('Google', 'both')]), 'respond_selectively');
   assert.equal(suggestedResponse(move('SETN', 'low'), []), 'monitor');

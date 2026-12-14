@@ -4,10 +4,6 @@
     "market_commonality": null,
     "resource_similarity": null,
     "monitoring_priority": null,
-    "awareness": null,
-    "motivation": null,
-    "capability": null,
-    "response_likelihood": null,
     "profile": {
       "audience_brand": {
         "en": "2nd in weekly online reach; trust rising",
@@ -59,10 +55,6 @@
     "market_commonality": "high",
     "resource_similarity": "moderate",
     "monitoring_priority": "priority",
-    "awareness": "high",
-    "motivation": "high",
-    "capability": "low",
-    "response_likelihood": "low",
     "profile": {
       "audience_brand": {
         "en": "Smaller reach; trust close to ETtoday",
@@ -114,10 +106,6 @@
     "market_commonality": "high",
     "resource_similarity": "moderate",
     "monitoring_priority": "priority",
-    "awareness": "high",
-    "motivation": "high",
-    "capability": "low",
-    "response_likelihood": "low",
     "profile": {
       "audience_brand": {
         "en": "Smaller reach; trust close to ETtoday",
@@ -169,10 +157,6 @@
     "market_commonality": "high",
     "resource_similarity": "moderate",
     "monitoring_priority": "priority",
-    "awareness": "high",
-    "motivation": "high",
-    "capability": "moderate",
-    "response_likelihood": "moderate",
     "profile": {
       "audience_brand": {
         "en": "Smaller reach; trust close to ETtoday",
@@ -224,10 +208,6 @@
     "market_commonality": "moderate",
     "resource_similarity": "low",
     "monitoring_priority": "differentiation",
-    "awareness": "high",
-    "motivation": "moderate",
-    "capability": "high",
-    "response_likelihood": "moderate",
     "profile": {
       "audience_brand": {
         "en": "Strong TV brand; largest YouTube audience",
@@ -280,10 +260,6 @@
     "market_commonality": "moderate",
     "resource_similarity": "low",
     "monitoring_priority": "differentiation",
-    "awareness": "high",
-    "motivation": "moderate",
-    "capability": "high",
-    "response_likelihood": "moderate",
     "profile": {
       "audience_brand": {
         "en": "Strong TV brand; largest YouTube audience",
@@ -336,10 +312,6 @@
     "market_commonality": "moderate",
     "resource_similarity": "low",
     "monitoring_priority": "differentiation",
-    "awareness": "high",
-    "motivation": "moderate",
-    "capability": "high",
-    "response_likelihood": "moderate",
     "profile": {
       "audience_brand": {
         "en": "Reach close to TVBS; growing YouTube audience",
@@ -391,10 +363,6 @@
     "market_commonality": "high",
     "resource_similarity": "high",
     "monitoring_priority": "priority",
-    "awareness": "high",
-    "motivation": "high",
-    "capability": "high",
-    "response_likelihood": "high",
     "profile": {
       "audience_brand": {
         "en": "Reach close to TVBS; growing YouTube audience",

@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 // Weekly triggers, rating changes, EMI context and derived ratings come from the dashboard's own rules.
 import {
-  daysBetween, evaluateTriggers, firedTriggers, likelihoodFor, monitoringFor, priorityFor, ratingChanges, verdictFor,
+  daysBetween, evaluateTriggers, firedTriggers, monitoringFor, priorityFor, ratingChanges, verdictFor,
 } from '../src/lib/model.js';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data-sample');
@@ -209,70 +209,68 @@ const PROFILES = {
     finances_partners: cell('Large capital; LINE push partnership', '資本額大；與 LINE 推播合作', [findFig('SETN', 'capital_ntd_m', '2026-04'), ev('2026-11-05')]),
   },
 };
-const O = (outlet, rated_date, mc, rs, a, m, c, evidence_ids) => ({
+const O = (outlet, rated_date, mc, rs, evidence_ids) => ({
   outlet, market_commonality: mc, resource_similarity: rs,
   monitoring_priority: mc ? monitoringFor(mc, rs) : null,
-  awareness: a, motivation: m, capability: c,
-  response_likelihood: a ? likelihoodFor(a, m, c) : null,
   profile: PROFILES[outlet], evidence_ids, rated_by: 'Strategy pair', rated_date,
 });
 const outlets = [
-  O('ETtoday', '2026-09-30', null, null, null, null, null, []),
-  O('NOWnews', '2026-06-30', 'high', 'moderate', 'high', 'high', 'low', [ev('2025-10-21'), findFig('NOWnews', 'weekly_use_pct', 2026)]),
-  O('NOWnews', '2026-09-30', 'high', 'moderate', 'high', 'high', 'low', [ev('2026-09-08'), ev('2025-10-21')]),
-  O('NOWnews', '2026-11-14', 'high', 'moderate', 'high', 'high', 'moderate', [ev('2026-11-13'), ev('2026-09-08')]),
-  O('TVBS', '2026-06-30', 'moderate', 'low', 'high', 'moderate', 'high', [ev('2025-09-16'), findFig('TVBS', 'youtube_subscribers', '2026-06')]),
-  O('TVBS', '2026-09-30', 'moderate', 'low', 'high', 'moderate', 'high', [ev('2026-09-29'), ev('2025-09-16')]),
-  O('SETN', '2026-06-30', 'moderate', 'low', 'high', 'moderate', 'high', [ev('2026-02-24')]),
-  O('SETN', '2026-09-30', 'high', 'high', 'high', 'high', 'high', [ev('2026-02-24'), findFig('SETN', 'weekly_use_pct', 2026)]),
+  O('ETtoday', '2026-09-30', null, null, []),
+  O('NOWnews', '2026-06-30', 'high', 'moderate', [ev('2025-10-21'), findFig('NOWnews', 'weekly_use_pct', 2026)]),
+  O('NOWnews', '2026-09-30', 'high', 'moderate', [ev('2026-09-08'), ev('2025-10-21')]),
+  O('NOWnews', '2026-11-14', 'high', 'moderate', [ev('2026-11-13'), ev('2026-09-08')]),
+  O('TVBS', '2026-06-30', 'moderate', 'low', [ev('2025-09-16'), findFig('TVBS', 'youtube_subscribers', '2026-06')]),
+  O('TVBS', '2026-09-30', 'moderate', 'low', [ev('2026-09-29'), ev('2025-09-16')]),
+  O('SETN', '2026-06-30', 'moderate', 'low', [ev('2026-02-24')]),
+  O('SETN', '2026-09-30', 'high', 'high', [ev('2026-02-24'), findFig('SETN', 'weekly_use_pct', 2026)]),
 ];
 
 // ───────── recommendations.json: action cards (§5.5) ─────────
 // Bilingual text fields (action/rationale/goal/owner_role with _en/_zh) are a schema addition for the bilingual site.
-const R = (n, player, verdict, lever, impact, feasibility, horizon, revisit_trigger, status, evidence_ids, t) => ({
-  rec_id: `REC-${String(n).padStart(3, '0')}`, player, verdict, lever,
+const R = (n, player, verdict, impact, feasibility, horizon, revisit_trigger, status, evidence_ids, t) => ({
+  rec_id: `REC-${String(n).padStart(3, '0')}`, player, verdict,
   action_en: t[0], action_zh: t[1], rationale_en: t[2], rationale_zh: t[3], goal_en: t[4], goal_zh: t[5],
   evidence_ids, impact, feasibility, priority: priorityFor(impact, feasibility), horizon,
   owner_role_en: t[6], owner_role_zh: t[7], revisit_trigger, status, approved_by: status === 'approved' ? SECOND : null,
 });
 const recommendations = [
-  R(1, 'LINE', 'partner', 'players', 'high', 'high', 'now', 'platform_move', 'approved', [ev('2026-11-25'), ev('2025-07-08')], [
+  R(1, 'LINE', 'partner', 'high', 'high', 'now', 'platform_move', 'approved', [ev('2026-11-25'), ev('2025-07-08')], [
     'Join the LINE TODAY video revenue-share pilot with ETtoday Pets and 星光雲 clips.', '以 ETtoday 寵物雲與星光雲短片加入 LINE TODAY 影音分潤試辦。',
     'LINE is a clear partner and pays a share; rivals are already taking LINE slots.', 'LINE 為明確合作夥伴且有分潤；對手已在搶 LINE 版位。',
     'Platform revenue from LINE: up', 'LINE 平台收入：上升', 'Partnerships', '平台合作']),
-  R(2, 'Google', 'both', 'rules', 'high', 'low', 'next', 'platform_move', 'approved', [ev('2026-11-03'), ev('2026-01-20')], [
+  R(2, 'Google', 'both', 'high', 'low', 'next', 'platform_move', 'approved', [ev('2026-11-03'), ev('2026-01-20')], [
     'Negotiate AI-licensing terms under the revised news fund, keeping full stories off the licence.', '依新版新聞基金洽談 AI 授權條款，全文內容不納入授權。',
     'The fund now favours AI licensing; terms set now shape what AI Overviews can reuse.', '基金條款轉向 AI 授權，現在談定的條款決定 AI 摘要可再利用的範圍。',
     'Licensing revenue from Google: up', 'Google 授權收入：上升', 'Partnerships and legal', '平台合作與法務']),
-  R(3, 'Google', 'both', 'tactics', 'high', 'high', 'now', 'platform_move', 'approved', [ev('2026-11-24'), searchMix], [
+  R(3, 'Google', 'both', 'high', 'high', 'now', 'platform_move', 'approved', [ev('2026-11-24'), searchMix], [
     'Send headline summaries to Discover and keep explainers and video first on the app.', '將標題摘要提供給 Discover，深度解析與影音優先放在 APP。',
     'AI Overviews takes clicks on plain answers; depth and video still pull readers to owned channels.', 'AI 摘要搶走簡答點擊；深度與影音仍能把讀者帶回自有通路。',
     'Share of visits that are direct or via the app: up', '直接與 APP 造訪占比：上升', 'Audience growth', '讀者成長']),
-  R(4, 'all', null, 'rules', 'low', 'high', 'now', 'rules', 'approved', [ev('2026-11-06'), events[6].event_id], [
+  R(4, 'all', null, 'low', 'high', 'now', 'rules', 'approved', [ev('2026-11-06'), events[6].event_id], [
     'Join the publisher coalition backing the bargaining bill at committee stage.', '加入支持媒體議價法的出版者聯盟，參與委員會階段。',
     'The bill passed first reading; a coalition adds weight at low cost. Rivals are likely allies here.', '草案已初審通過；聯盟以低成本增加影響力，對手在此可能是盟友。',
     'Terms available to publishers under the bill: better', '議價法下出版者可得條件：改善', 'Corporate affairs', '公共事務']),
-  R(5, 'Meta', 'rival', 'scope', 'high', 'high', 'now', 'platform_move', 'approved', [ev('2026-11-10'), socialMix], [
+  R(5, 'Meta', 'rival', 'high', 'high', 'now', 'platform_move', 'approved', [ev('2026-11-10'), socialMix], [
     'Move Facebook audiences to the LINE official account and newsletters.', '將臉書受眾導向 LINE 官方帳號與電子報。',
     'Meta is now a rival: link reach was cut, so each follower moved to an owned channel is kept.', 'Meta 已轉為對手：連結觸及遭下修，每位導回自有通路的讀者都能留住。',
     'Share of visits from social platforms: down', '社群平台造訪占比：下降', 'Audience growth', '讀者成長']),
-  R(6, 'SETN', null, 'players', 'low', 'high', 'next', 'rival_move', 'approved', [ev('2026-11-05')], [
+  R(6, 'SETN', null, 'low', 'high', 'next', 'rival_move', 'approved', [ev('2026-11-05')], [
     'Secure LINE official-account push slots for ETtoday Pets and 星光雲.', '為寵物雲與星光雲爭取 LINE 官方帳號推播版位。',
     'SETN has signed a LINE push deal; matching it protects reach on the phone home screen.', '三立已與 LINE 簽訂推播合作；跟進可保住手機主畫面的觸及。',
     'Reach of LINE official accounts: up', 'LINE 官方帳號觸及：上升', 'Audience growth', '讀者成長']),
-  R(7, 'NOWnews', null, 'added_value', 'high', 'high', 'next', 'rival_move', 'approved', [ev('2026-11-13'), ev('2026-11-11')], [
+  R(7, 'NOWnews', null, 'high', 'high', 'next', 'rival_move', 'approved', [ev('2026-11-13'), ev('2026-11-11')], [
     'Add member-only newsletter features NOWnews cannot match, such as local alerts.', '為會員電子報加入 NOWnews 難以跟進的功能，例如地方快訊。',
     'NOWnews answered ETtoday’s bundle in two days, but its capability is limited, so a fast follow-up widens the gap.', 'NOWnews 兩天內跟進，但能力有限，快速加碼可拉開差距。',
     'Newsletter subscribers: up', '電子報訂閱數：上升', 'Product', '產品']),
-  R(8, 'TVBS', null, 'tactics', 'high', 'low', 'later', 'rival_move', 'draft', [ev('2026-11-27')], [
+  R(8, 'TVBS', null, 'high', 'low', 'later', 'rival_move', 'draft', [ev('2026-11-27')], [
     'Add editor-reviewed AI summaries to the app, competing on verified local reporting.', '在 APP 加入經編輯審核的 AI 摘要，以查證過的在地報導做出區隔。',
     'TVBS added AI summaries; likely response from SETN too. Review keeps trust as the difference.', 'TVBS 已推出 AI 摘要，三立可能跟進；以審核機制維持信任優勢。',
     'App rating: up', 'APP 評分：上升', 'Product', '產品']),
-  R(9, 'all', null, 'added_value', 'high', 'low', 'later', 'new_data', 'approved', [ev('2025-06-10')], [
+  R(9, 'all', null, 'high', 'low', 'later', 'new_data', 'approved', [ev('2025-06-10')], [
     'Bring property agencies and vets into ETtoday House and Pets for bookings and tools.', '將房仲與獸醫引入房產雲與寵物雲，提供預約與工具服務。',
     'Services add value an AI answer cannot copy, so readers come for more than articles.', '服務提供 AI 答案無法複製的價值，讀者不只為文章而來。',
     'Share of visits that are direct or via the app: up', '直接與 APP 造訪占比：上升', 'Business development', '事業發展']),
-  R(10, 'Meta', 'both', 'players', 'low', 'high', 'next', 'platform_move', 'draft', [ev('2026-04-14')], [
+  R(10, 'Meta', 'both', 'low', 'high', 'next', 'platform_move', 'draft', [ev('2026-04-14')], [
     'Keep a Facebook video presence without exclusive deals.', '維持臉書影音經營，但不簽獨家合作。',
     'Reopened after Meta’s verdict changed; to be rewritten for the Rival posture.', 'Meta 判定變更後重新開啟，需依對手態勢改寫。',
     'Video views on Facebook: steady', '臉書影音觀看數：持平', 'Audience growth', '讀者成長']),

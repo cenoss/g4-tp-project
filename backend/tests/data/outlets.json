@@ -4,10 +4,6 @@
     "market_commonality": null,
     "resource_similarity": null,
     "monitoring_priority": null,
-    "awareness": null,
-    "motivation": null,
-    "capability": null,
-    "response_likelihood": null,
     "profile": {
       "audience_brand": {
         "en": "Weekly online use 36% / 34% / 38% (2024-2026); trust 51% / 49% / 46%; YouTube 836,000 subscribers, 892 million views.",
@@ -90,10 +86,6 @@
     "market_commonality": "insufficient_evidence",
     "resource_similarity": "insufficient_evidence",
     "monitoring_priority": null,
-    "awareness": "insufficient_evidence",
-    "motivation": "insufficient_evidence",
-    "capability": "insufficient_evidence",
-    "response_likelihood": "insufficient_evidence",
     "profile": {
       "audience_brand": {
         "en": "Not in the Reuters Institute brand lists in the verified data. YouTube 888,000 subscribers, 1.11 billion views.",
@@ -161,10 +153,6 @@
     "market_commonality": "high",
     "resource_similarity": "moderate",
     "monitoring_priority": "priority",
-    "awareness": "high",
-    "motivation": "insufficient_evidence",
-    "capability": "high",
-    "response_likelihood": "insufficient_evidence",
     "profile": {
       "audience_brand": {
         "en": "Weekly online use 28% / 26% / 31% (2024-2026); trust 55% / 54% / 52%; YouTube 3.34 million subscribers, 9.54 billion views.",
@@ -252,10 +240,6 @@
     "market_commonality": "moderate",
     "resource_similarity": "moderate",
     "monitoring_priority": "priority",
-    "awareness": "moderate",
-    "motivation": "insufficient_evidence",
-    "capability": "high",
-    "response_likelihood": "insufficient_evidence",
     "profile": {
       "audience_brand": {
         "en": "Weekly online use 20% / 18% / 20% (2024-2026); trust 38% / 38% / 36%; YouTube 3.15 million subscribers, 7.43 billion views.",

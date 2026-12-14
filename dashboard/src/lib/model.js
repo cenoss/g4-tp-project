@@ -17,13 +17,12 @@ export const ACTION_TYPES = [
 export const SIGNALS = ['cooperation', 'competition', 'both', 'neutral'];
 export const RELEVANCE = ['high', 'moderate', 'low'];
 export const RESPONSES = ['monitor', 'cooperate_adapt', 'respond_fast', 'respond_selectively'];
-export const LEVERS = ['players', 'added_value', 'rules', 'tactics', 'scope'];
 export const PRIORITIES = ['do_first', 'strategic_bet', 'quick_win', 'deprioritise'];
 export const HORIZONS = ['now', 'next', 'later'];
 export const TRIGGERS = ['platform_move', 'rival_move', 'rules', 'new_data'];
 export const PLATFORM_RATINGS = ['cooperation_value', 'competition_pressure'];
-// Rival-outlet ratings tracked for changes: the two competitor-analysis ratings and response likelihood (§4.1).
-export const OUTLET_RATINGS = ['market_commonality', 'resource_similarity', 'response_likelihood'];
+// Rival-outlet ratings tracked for changes: the two competitor-analysis ratings (§2.2).
+export const OUTLET_RATINGS = ['market_commonality', 'resource_similarity'];
 
 const LEVEL = { low: 1, moderate: 2, high: 3 };
 
@@ -41,13 +40,6 @@ export function monitoringFor(mc, rs) {
   const hi = (r) => LEVEL[r] >= 2;
   if (hi(mc)) return hi(rs) ? 'priority' : 'differentiation';
   return hi(rs) ? 'potential' : 'routine';
-}
-
-/** §4.1 AMC reading: a response is only as likely as the lowest of awareness, motivation and capability. */
-export function likelihoodFor(awareness, motivation, capability) {
-  const xs = [awareness, motivation, capability];
-  if (xs.some((x) => !LEVEL[x])) return 'insufficient_evidence';
-  return xs.reduce((lo, x) => (LEVEL[x] < LEVEL[lo] ? x : lo));
 }
 
 /** §5.4 action priority from impact × feasibility (each high or low). */
@@ -85,7 +77,7 @@ export function verdictBoard(verdicts, asOf) {
   });
 }
 
-/** Current rival board: monitoring priority and response likelihood re-checked against the stored values. */
+/** Current rival board: monitoring priority re-checked against the stored value. */
 export function outletBoard(outlets, asOf) {
   const rs = rounds(outlets, 'outlet', asOf);
   return ['ETtoday', ...RIVALS].filter((o) => rs.has(o)).map((outlet) => {
@@ -94,11 +86,7 @@ export function outletBoard(outlets, asOf) {
     const previous = list.at(-2) ?? null;
     if (outlet === 'ETtoday') return { outlet, current, previous, history: list, self: true, mismatch: false };
     const monitoring = monitoringFor(current.market_commonality, current.resource_similarity);
-    const likelihood = likelihoodFor(current.awareness, current.motivation, current.capability);
-    return {
-      outlet, current, previous, history: list, monitoring, likelihood,
-      mismatch: monitoring !== current.monitoring_priority || likelihood !== current.response_likelihood,
-    };
+    return { outlet, current, previous, history: list, monitoring, mismatch: monitoring !== current.monitoring_priority };
   });
 }
 
@@ -163,7 +151,7 @@ export function evaluateTriggers(data, { from, to }) {
         e.relevance === 'high' || e.action_type === 'alliance_partnership' || byId.get(e.responds_to)?.actor === 'ETtoday')),
       (e) => e.actor, (e) => e.event_id,
     )));
-    // The government or a regulator changes a rule. Rules-lever cards reopen for all platforms.
+    // The government or a regulator changes a rule. Cards with the rules revisit trigger reopen for all platforms.
     out.push(result('rules', group(
       events.filter((e) => e.actor === 'Government' && e.action_type === 'rules_policy'),
       () => null, (e) => e.event_id,
@@ -239,32 +227,21 @@ export function breaksResponseRule(event, response, verdicts) {
 }
 
 /**
- * §5.3 suggested response to a platform or rival move, for moves no weekly brief has assessed yet.
- * The AMC reading on ETtoday is not stored per move, so the move's relevance stands in for awareness and
- * motivation (rules 1, 3, 4), and capability is taken as not Low. Rules run in PRD order; the first that fits sets the response.
- * A platform that has a verdict follows it: Partner or Both gives Cooperate or adapt (rule 2). Any other verdict
- * gives no suggestion, because rules 3 and 4 need ETtoday's motivation, which relevance cannot stand in for there.
- * Returns null for moves the rules do not cover (ETtoday's own, government, reference outlets, others).
+ * §2.3 suggested response to a platform or rival move, for moves no weekly brief has assessed yet. The rules run in
+ * order and the first that fits sets the response: 1 relevance Low = Monitor; 2 a platform rated Partner or Both =
+ * Cooperate or adapt; 3 relevance High = Respond fast; 4 relevance Moderate = Respond selectively. A platform with no
+ * verdict yet (Insufficient evidence) gets no suggestion. Returns null for moves the rules do not cover (ETtoday's
+ * own, government, reference outlets, others).
  */
 export function suggestedResponse(event, verdicts) {
   if (!event || !(PLATFORMS.includes(event.actor) || RIVALS.includes(event.actor))) return null;
   if (event.relevance === 'low') return 'monitor';
   if (PLATFORMS.includes(event.actor)) {
     const v = verdictOn(verdicts, event.actor, event.event_date);
-    if (v) return v === 'partner' || v === 'both' ? 'cooperate_adapt' : null;
+    if (v === 'partner' || v === 'both') return 'cooperate_adapt';
+    if (v === 'none') return null;
   }
   return event.relevance === 'high' ? 'respond_fast' : 'respond_selectively';
-}
-
-/**
- * §5.3 last rule: before ETtoday moves, the AMC reading is run on each rival. The rivals rated most likely
- * to respond (as of the move's date) are its most likely responders; Insufficient evidence never counts.
- */
-export function likelyResponders(outlets, asOf) {
-  const rivals = outletBoard(outlets ?? [], asOf).filter((o) => !o.self && LEVEL[o.current.response_likelihood]);
-  const top = Math.max(0, ...rivals.map((o) => LEVEL[o.current.response_likelihood]));
-  return rivals.filter((o) => LEVEL[o.current.response_likelihood] === top)
-    .map((o) => ({ outlet: o.outlet, likelihood: o.current.response_likelihood }));
 }
 
 /**

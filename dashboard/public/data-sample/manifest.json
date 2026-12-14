@@ -23,17 +23,17 @@
     {
       "name": "outlets.json",
       "rows": 8,
-      "checksum": "70da05a50e486544"
+      "checksum": "ca7368ff6da65efc"
     },
     {
       "name": "recommendations.json",
       "rows": 10,
-      "checksum": "edae46f591a29ff3"
+      "checksum": "c48bcf9d936228eb"
     },
     {
       "name": "watch_briefs.json",
       "rows": 4,
-      "checksum": "51eafd4ca22b1859"
+      "checksum": "695f96ec9b8908db"
     }
   ],
   "checked_by": null

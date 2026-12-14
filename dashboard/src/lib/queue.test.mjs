@@ -10,7 +10,7 @@ import {
 const D = '2026-12-06';
 const signed = { status: 'approved', approvals: ['Peter'], approved_by: 'Peter', approved_date: D };
 const verdict = (platform, extra = {}) => ({ platform, rated_date: D, cooperation_value: 'moderate', competition_pressure: 'moderate', verdict: 'both', reason_en: 'x', reason_zh: 'x', evidence_ids: [], ...signed, ...extra });
-const outlet = (name, extra = {}) => ({ outlet: name, rated_date: D, market_commonality: 'moderate', resource_similarity: 'moderate', monitoring_priority: 'priority', awareness: 'moderate', motivation: 'moderate', capability: 'high', response_likelihood: 'moderate', profile: {}, evidence_ids: [], ...signed, ...extra });
+const outlet = (name, extra = {}) => ({ outlet: name, rated_date: D, market_commonality: 'moderate', resource_similarity: 'moderate', monitoring_priority: 'priority', profile: {}, evidence_ids: [], ...signed, ...extra });
 const rec = (id, draft) => ({ rec_id: id, player: 'all', verdict: null, impact: 'high', feasibility: 'high', priority: 'do_first', action_en: `Do ${id}`, action_zh: `做 ${id}`, rationale_en: 'r', rationale_zh: 'r', goal_en: 'g', goal_zh: 'g', evidence_ids: [], ...(draft ? { status: 'draft', approved_by: null } : signed) });
 const brief = (week, extra = {}) => ({ week, moves: [], status: 'draft', approved_by: null, headline_en: null, headline_zh: null, ...extra });
 

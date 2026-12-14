@@ -3,10 +3,11 @@ import { X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 
 /**
- * The floating "AI-made" notice, bottom right on every page of the main site and the control room.
- * Collapsed it is a small chip; opened it says how the site was made. Esc or a click outside closes it.
+ * The AI Use Disclosure. On the main site it floats bottom right; in the control room (`inline`) it sits at the end of
+ * the room's footer row, so it never covers the decision dock. Collapsed it is a small chip; opened it says how the site
+ * was made. Esc or a click outside closes it.
  */
-export function AiDisclosure({ frame }) {
+export function AiDisclosure({ inline = false }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -22,7 +23,7 @@ export function AiDisclosure({ frame }) {
   }, [open]);
 
   return (
-    <aside ref={ref} className="ai-note no-print" data-frame={frame} data-open={open || undefined} aria-label={t('aiNoteLabel')}>
+    <aside ref={ref} className={inline ? 'ai-note ai-note-inline no-print' : 'ai-note no-print'} data-open={open || undefined} aria-label={t('aiNoteLabel')}>
       {open && (
         <div className="ai-note-panel" id="ai-note-body">
           <p>{t('aiNoteBody')}</p>

@@ -198,7 +198,8 @@ test('the Harbor headline in manifest.json is the latest brief\'s, once that bri
   const manifest = () => JSON.parse(readFileSync(join(dir, 'verified/manifest.json'), 'utf8'));
   // The sample's newest brief moves to the week that is due today, so its approval publishes the headline.
   const due = headlineWeekDue();
-  const all = JSON.parse(readFileSync(join(dir, 'verified/watch_briefs.json'), 'utf8'));
+  // The copy is the real published data, which may already hold a brief for that week: drop it so there is one.
+  const all = JSON.parse(readFileSync(join(dir, 'verified/watch_briefs.json'), 'utf8')).filter((b) => b.week === '2026-W48' || b.week < '2026-W48');
   const week = all.find((b) => b.week === '2026-W48');
   week.week = due;
   writeFileSync(join(dir, 'verified/watch_briefs.json'), `${JSON.stringify(all, null, 2)}\n`);

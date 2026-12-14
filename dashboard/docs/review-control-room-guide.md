@@ -3,6 +3,8 @@
 The control room (`#/review`) is where analysts review what the agents produce before management sees it as approved.
 The management pages (Harbor, Watch, Analytics) only read the result.
 
+Inside the room, **How to use** (top of the room menu, `#/review/guide`) has the same steps for reviewers, in English and Chinese.
+
 ## 1. Enter the room
 
 1. Open `…/#/review` (locally `http://localhost:5173/#/review`, or the published site).

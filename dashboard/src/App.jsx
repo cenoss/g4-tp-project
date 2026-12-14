@@ -283,7 +283,7 @@ function Shell() {
                 )}
                 <NavSheet open={sheet} setOpen={setSheet} route={{ ...route, view }} theme={theme} setTheme={setTheme} />
                 <PanelHost />
-                <AiDisclosure frame={inRoom ? 'room' : 'main'} />
+                {!inRoom && <AiDisclosure />}
                 <CommandPalette open={palette} setOpen={setPalette} />
                 <ShortcutSheet open={keys} setOpen={setKeys} singleKey={singleKey} setSingleKey={setSingleKey} extraSections={inRoom ? roomShortcuts(t) : undefined} />
               </PanelProvider>

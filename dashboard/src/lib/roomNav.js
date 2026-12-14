@@ -21,7 +21,7 @@ export const ROOM_TABS = [
 ];
 
 /** Sections with a page but no tab: every sign-off in one list, and every job (scripts included). */
-export const EXTRA_SECTIONS = ['queue', 'runs'];
+export const EXTRA_SECTIONS = ['queue', 'runs', 'guide'];
 export const ROOM_SECTIONS = new Set([...ROOM_TABS.map((s) => s.id).filter(Boolean), ...EXTRA_SECTIONS]);
 
 /** The review gates for the queue's item kinds: H3 checks ratings, H4 what is published. */
@@ -34,7 +34,7 @@ export const gateOfKind = (kind) => Object.keys(GATE_KINDS).find((g) => GATE_KIN
  */
 export const STAGES = ['week', 'agent', 'h2', 'h3', 'h4', 'record'];
 export function stageOf(section) {
-  if (!section) return 'week';
+  if (!section || section === 'guide') return 'week';
   if (AGENT_IDS.includes(section) || section === 'runs') return 'agent';
   if (section === 'h2' || section === 'h3' || section === 'h4') return section;
   return 'record';

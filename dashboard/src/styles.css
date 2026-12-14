@@ -548,15 +548,16 @@
   /* 3.34 AI-made notice: fixed bottom right on every page (App.jsx mounts it once for both frames). z-40 sits under
      toasts (50) and the skip link (60); modal dialogs are in the top layer above it. In the room it clears the decision dock. */
   .ai-note { position: fixed; z-index: 40; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-  :root:has(.rm-dock) .ai-note[data-frame='room'] { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px); }
   .ai-note-pill { @apply inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md border border-rule-strong bg-surface shadow-pop font-mono text-micro text-ink-2 cursor-pointer hover:bg-surface-hover; }
   .ai-note-dot { @apply size-1.5 rounded-full; background: var(--lamp); box-shadow: 0 0 0 1px var(--brand-tile); }
   .ai-note-panel { @apply relative rounded-lg border border-rule bg-surface shadow-pop py-3 pl-3.5 pr-9 text-meta text-ink-2; width: min(320px, calc(100vw - 32px)); animation: toast-in var(--dur-base) var(--ease-out); }
   .ai-note-panel p { margin: 0; }
+  /* In the control room the chip sits in the footer row (SiteFooter room) and its panel opens upward from there. */
+  .ai-note.ai-note-inline { position: relative; inset: auto; z-index: auto; flex-direction: row; margin-inline-start: auto; }
+  .ai-note-inline .ai-note-panel { position: absolute; z-index: 40; right: 0; bottom: calc(100% + 8px); }
   .ai-note-close { @apply absolute top-2 right-2 inline-flex items-center justify-center size-6 rounded-md text-muted hover:bg-surface-hover hover:text-ink cursor-pointer; }
   @media (max-width: 639px) {
     .ai-note { right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); }
-    :root:has(.rm-dock) .ai-note[data-frame='room'] { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px); }
     .content { padding-bottom: 72px; } /* the last control on a page never sits under the chip */
   }
   @media (prefers-reduced-motion: reduce) { .ai-note-panel { animation: none; } }
@@ -584,7 +585,7 @@
   .site-footer { @apply flex items-center justify-center gap-2 px-4 py-5 border-t border-rule text-meta text-muted; }
   .site-footer svg { @apply shrink-0; }
   .site-footer-label { @apply font-semibold text-ink-2; }
-  .site-footer-room { @apply flex-none py-2 text-label bg-surface; }
+  .site-footer-room { @apply justify-start py-1.5 px-3 text-label bg-surface; grid-column: 1 / -1; }
 
   /* 3.37 Priority (Radio Satellite): red Urgent (Now), yellow Prioritize (Next), green Continuous (Later); dot + word. */
   .urgency { @apply inline-flex items-center gap-1.5 h-6 px-2 rounded-sm border text-label font-semibold; }

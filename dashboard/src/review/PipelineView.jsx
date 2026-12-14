@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, CircleCheck, CircleDashed, CircleDot, Globe, LoaderCircle, MinusCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, CircleCheck, CircleDashed, CircleDot, Globe, LoaderCircle, MinusCircle } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { buildHash } from '../lib/route.js';
 import { pipelineSteps } from '../lib/pipeline.js';
@@ -49,6 +49,9 @@ export default function PipelineView({ items, log, errors, data }) {
     <div className="rm-page rm-scroll">
       <PageHead eyebrow={t('roomEyebrowWeek')} title={t('roomOverview')} lead={t('pipelineLead')} />
       <div className="rm-week">
+        <a className="rm-guide-callout" href={buildHash('review', 'guide')}>
+          <BookOpen size={18} aria-hidden /><span className="flex-1">{t('guideCallout')}</span><span className="rm-guide-callout-go">{t('roomGuide')}<ArrowRight size={14} aria-hidden /></span>
+        </a>
         {now && (
           <a className={`rm-next${now.state === 'running' ? ' is-running' : ''}`} href={STEP[now.id].href}>
             <span className="rm-next-n tnum" aria-hidden>{steps.indexOf(now) + 1}</span>

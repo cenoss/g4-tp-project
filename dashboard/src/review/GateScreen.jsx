@@ -112,7 +112,7 @@ export default function GateScreen({ display, onUnlocked }) {
         </form>
         <a className="btn btn-link text-meta" href={returnHash()}><ArrowLeft size={14} aria-hidden />{t('gateBackMain')}</a>
       </main>
-      <SiteFooter />
+      <SiteFooter room />
     </div>
   );
 }

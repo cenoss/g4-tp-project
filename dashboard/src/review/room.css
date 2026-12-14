@@ -18,7 +18,7 @@
 @media (max-width: 1023.98px) { .rm-scope { --room-queue: 288px; } }
 
 /* Frame: band, nav, then panes that each scroll on their own. */
-.rm-room { display: grid; grid-template-rows: var(--room-band) auto minmax(0, 1fr); height: 100dvh; overflow: hidden; background: var(--page); color: var(--ink); }
+.rm-room { display: grid; grid-template-rows: var(--room-band) auto minmax(0, 1fr) auto; height: 100dvh; overflow: hidden; background: var(--page); color: var(--ink); }
 .rm-main { min-height: 0; display: flex; flex-direction: column; }
 .rm-main:focus, .rm-main:focus-visible { outline: none; }
 
@@ -66,7 +66,7 @@
    tile is an agent. A gate's count is work for a person (warn tint); an agent shows its state (running, queued). */
 .rm-scope { --room-rail: 252px; }
 @media (min-width: 1024px) {
-  .rm-room { grid-template-columns: var(--room-rail) minmax(0, 1fr); grid-template-rows: var(--room-band) minmax(0, 1fr); }
+  .rm-room { grid-template-columns: var(--room-rail) minmax(0, 1fr); grid-template-rows: var(--room-band) minmax(0, 1fr) auto; }
   .rm-console { grid-column: 1 / -1; }
 }
 .rm-rail { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 12px 8px; overflow-y: auto; background: var(--surface-2); border-right: 1px solid var(--rule); }
@@ -346,7 +346,7 @@
 
 /* Under 768 px the panes stack in normal page scroll; the band stays on top and the dock sticks to the bottom. */
 @media (max-width: 767.98px) {
-  .rm-room { height: auto; min-height: 100dvh; overflow: visible; grid-template-rows: auto auto auto; }
+  .rm-room { height: auto; min-height: 100dvh; overflow: visible; grid-template-rows: auto auto 1fr auto; }
   .rm-console { position: sticky; top: 0; z-index: 5; height: auto; min-height: var(--room-band); flex-wrap: wrap; }
   .rm-panes { display: flex; flex-direction: column; }
   .rm-pane { border-right: 0; border-bottom: 1px solid var(--rule); }
@@ -425,3 +425,34 @@
 .rm-btn-changes:hover:not(:disabled) { background: color-mix(in srgb, var(--warn-ink) 14%, var(--warn-soft)); }
 .rm-btn-danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger-ink) 55%, transparent); }
 .rm-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger-ink) 14%, var(--danger-soft)); }
+
+/* How to use (#/review/guide): a pinned link at the top of the rail, a callout on This week, and the guide page itself.
+   The colour key reuses the room's own marks (.rm-gmark, .rm-kind, .rm-state, the dock buttons) so it always matches. */
+.rm-guide-link { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+.rm-guide-link:hover { background: var(--surface-2); }
+.rm-guide-link[aria-current='page'] { background: var(--ink); color: var(--on-ink); }
+.rm-guide-callout { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--rule); border-left: 4px solid var(--ink); background: var(--surface-2); color: var(--ink); font-size: 0.875rem; text-decoration: none; }
+.rm-guide-callout:hover { background: var(--surface); }
+.rm-guide-callout-go { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; }
+.rm-guide { display: flex; flex-direction: column; gap: 16px; padding: 16px; max-width: 960px; }
+.rm-guide-card { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; line-height: 1.55; color: var(--ink-2); }
+.rm-guide-card h2 { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 0; }
+.rm-guide-card p { margin: 0; }
+.rm-guide-steps { list-style: decimal; margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; }
+.rm-guide-key { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.rm-guide-key li { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+.rm-guide-mark { border-color: var(--stg); color: var(--stg); background: var(--stg-soft); font-size: 0.5625rem; }
+.rm-guide-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rm-guide-flow > li { border: 1px solid var(--rule); border-left: 4px solid var(--stg); border-radius: 10px; padding: 10px 14px; background: linear-gradient(90deg, var(--stg-soft), transparent 60%); }
+.rm-guide-flow > li ul { list-style: disc; margin: 6px 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+.rm-guide-flow-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rm-guide-flow-head h3 { margin: 0; font-size: 0.9375rem; font-weight: 700; color: var(--ink); flex: 1 1 auto; }
+.rm-guide-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--stg); color: var(--surface); font-size: 0.75rem; font-weight: 700; flex: none; }
+.rm-guide-go { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8125rem; font-weight: 600; color: var(--stg); text-decoration: none; }
+.rm-guide-go:hover { text-decoration: underline; }
+.rm-guide-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.rm-guide-keys, .rm-guide-trouble { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.rm-guide-keys > div { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: baseline; }
+.rm-guide-trouble > div { display: flex; flex-direction: column; gap: 2px; }
+.rm-guide-keys dd, .rm-guide-trouble dd { margin: 0; }
+.rm-guide-trouble dt { font-weight: 600; color: var(--ink); }

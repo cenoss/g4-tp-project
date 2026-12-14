@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CalendarRange, CircleOff, Clock, Copy, History as HistoryIcon, Info, Keyboard, LoaderCircle, Lock, RadioTower, RotateCw, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, CalendarRange, CircleOff, Clock, Copy, History as HistoryIcon, Info, Keyboard, LoaderCircle, Lock, RadioTower, RotateCw, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { buildHash, setQuery } from '../lib/route.js';
 import { useToast } from '../components/Toast.jsx';
@@ -93,6 +93,9 @@ export default function RoomFrame({ section, counts, gateCounts, titleOf, displa
       </header>
 
       <nav className="rm-rail" aria-label={t('roomSections')} ref={railRef}>
+        <a className="rm-guide-link" href={buildHash('review', 'guide')} aria-current={section === 'guide' ? 'page' : undefined}>
+          <BookOpen size={16} aria-hidden /><span>{t('roomGuide')}</span>
+        </a>
         <ol className="rm-rail-list">
           {ROOM_TABS.map((s) => {
             const current = section === s.id ? 'page' : undefined;
@@ -138,8 +141,8 @@ export default function RoomFrame({ section, counts, gateCounts, titleOf, displa
           </div>
         )}
         {children}
-        <SiteFooter room />
       </main>
+      <SiteFooter room />
       <div id="room-live" className="sr-only" aria-live="polite" aria-atomic="true">{message}</div>
     </div>
   );

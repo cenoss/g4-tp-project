@@ -11,6 +11,7 @@ import GateScreen from './GateScreen.jsx';
 import RoomFrame from './RoomFrame.jsx';
 import QueueView from './QueueView.jsx';
 import HistoryView from './HistoryView.jsx';
+import GuideView from './GuideView.jsx';
 import PipelineView from './PipelineView.jsx';
 import AgentView from './AgentView.jsx';
 import { InboxPanel, RoomProvider, RunsPanel } from './slots.jsx';
@@ -57,6 +58,7 @@ function Room({ display, onOpenSheet }) {
     h3Open={gates.h3.counts.open} data={allData ?? {}} log={log} loading={loading} errors={errors} />;
   if (legacy) view = null;
   else if (section === 'history') view = <HistoryView log={log} items={items} />;
+  else if (section === 'guide') view = <GuideView />;
   else if (section === 'runs') view = <RunsPanel items={items} titleOf={titleOf} />;
   else if (section === 'h2') view = <InboxPanel />;
   else if (section === 'h3' || section === 'h4') view = queue(section);

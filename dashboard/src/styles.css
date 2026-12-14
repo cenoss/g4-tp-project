@@ -560,6 +560,39 @@
     .content { padding-bottom: 72px; } /* the last control on a page never sits under the chip */
   }
   @media (prefers-reduced-motion: reduce) { .ai-note-panel { animation: none; } }
+
+  /* 3.35 Modal: a centred native <dialog> (components/Modal.jsx) that grows in and fades out, like the drawer's
+     @starting-style pattern, so closing animates too. */
+  dialog.modal { @apply m-auto p-0 bg-surface text-ink border border-rule rounded-lg shadow-overlay; width: min(640px, calc(100vw - 32px)); max-height: min(85dvh, 760px);
+    opacity: 0; transform: translateY(12px) scale(.96);
+    transition: opacity var(--dur-exit) var(--ease-in), transform var(--dur-exit) var(--ease-in), overlay var(--dur-exit) allow-discrete, display var(--dur-exit) allow-discrete; }
+  dialog.modal[open] { opacity: 1; transform: none; transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out), overlay var(--dur-slow) allow-discrete, display var(--dur-slow) allow-discrete; }
+  @starting-style { dialog.modal[open] { opacity: 0; transform: translateY(12px) scale(.96); } }
+  dialog.modal::backdrop { background: transparent; transition: background-color var(--dur-exit) var(--ease-in), overlay var(--dur-exit) allow-discrete, display var(--dur-exit) allow-discrete; }
+  dialog.modal[open]::backdrop { background: var(--scrim); transition-duration: var(--dur-slow); }
+  @starting-style { dialog.modal[open]::backdrop { background: transparent; } }
+  .modal-body { @apply flex flex-col gap-4 p-5 overflow-y-auto; max-height: inherit; }
+  .modal-head { @apply flex items-start gap-3 pb-3 border-b border-rule; }
+  @media (prefers-reduced-motion: reduce) { dialog.modal, dialog.modal[open] { transform: none; } }
+
+  /* Transponder cards open the modal from anywhere on the card. */
+  .vc-open { cursor: pointer; transition: box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+  .vc-open:hover { box-shadow: var(--elev-pop); transform: translateY(-1px); }
+  @media (prefers-reduced-motion: reduce) { .vc-open:hover { transform: none; } }
+
+  /* 3.36 Site footer: the course's professors, on the main site and in the control room. */
+  .site-footer { @apply flex items-center justify-center gap-2 px-4 py-5 border-t border-rule text-meta text-muted; }
+  .site-footer svg { @apply shrink-0; }
+  .site-footer-label { @apply font-semibold text-ink-2; }
+  .site-footer-room { @apply flex-none py-2 text-label bg-surface; }
+
+  /* 3.37 Priority (Radio Satellite): red Urgent (Now), yellow Prioritize (Next), green Continuous (Later); dot + word. */
+  .urgency { @apply inline-flex items-center gap-1.5 h-6 px-2 rounded-sm border text-label font-semibold; }
+  .urgency-dot { @apply size-2 rounded-full; background: var(--u-dot); }
+  .urgency[data-level='now'] { --u-dot: #dc2626; color: var(--danger-ink); background: var(--danger-soft); border-color: color-mix(in srgb, #dc2626 45%, transparent); }
+  .urgency[data-level='next'] { --u-dot: #eab308; color: var(--warn-ink); background: var(--warn-soft); border-color: var(--warn-rule); }
+  .urgency[data-level='later'] { --u-dot: #16a34a; color: var(--good-ink); background: var(--good-soft); border-color: color-mix(in srgb, #16a34a 45%, transparent); }
+  .tab .urgency { @apply h-auto p-0 border-0 bg-transparent align-middle; }
   .kbd { @apply inline-flex items-center h-5 min-w-5 px-1.5 rounded-sm border border-rule-strong bg-surface-2 font-mono text-micro text-ink-2; }
   .surface-ink .kbd { @apply border-on-ink/30 bg-transparent text-on-ink/80; }
 

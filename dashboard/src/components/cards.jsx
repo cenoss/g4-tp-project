@@ -1,4 +1,4 @@
-import { Check, CheckCheck, CircleCheck, CircleCheckBig, CornerDownRight, Target, User } from 'lucide-react';
+import { Check, CheckCheck, CircleCheck, CircleCheckBig, CornerDownRight, User } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { cx } from '../lib/cx.js';
 import { useTracking } from '../lib/tracking.jsx';
@@ -7,17 +7,19 @@ import { ObjectLink } from './ObjectLink.jsx';
 import { Actor } from './PlatformLogo.jsx';
 
 /**
- * §5.5 action card: player, posture, action, owner role, horizon, goal; impact and feasibility in Detail.
+ * §5.5 action card: player, posture, action, owner role, horizon; impact and feasibility in Detail.
  * The action sentence is the link that opens the card in the drawer (`linked={false}` inside that panel). The card itself
  * is never a click target. `highlight` marks a card reached by a link; `children` adds page-specific controls at the foot.
+ * `urgency` shows the colour-coded priority of its horizon (Radio Satellite): Now urgent, Next prioritize, Later continuous.
  */
-export function ActionCard({ r, issues = [], compact = false, id, highlight = false, linked = true, children }) {
+export function ActionCard({ r, issues = [], compact = false, id, highlight = false, linked = true, urgency = false, children }) {
   const { t, pick, detail } = useI18n();
   const tracking = useTracking();
   const fresh = tracking?.isNewCard(r);
   return (
     <Card as="article" variant="inset" accent={r.verdict ?? 'none'} className={cx('flex flex-col gap-2', compact && 'p-3', highlight && 'feed-flash')} id={id}>
       <div className="flex flex-wrap items-center gap-1.5">
+        {urgency && <UrgencyTag horizon={r.horizon} />}
         <Tag variant="strong">{r.player === 'all' ? t('allPlayers') : <Actor name={r.player} />}</Tag>
         {r.verdict && <VerdictBadge verdict={r.verdict} size="sm" />}
         <DraftTag status={r.status} />
@@ -30,7 +32,6 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
       </p>
       {!compact && <p className="text-meta text-ink-2"><LinkedText text={pick(r, 'rationale')} /></p>}
       <dl className="facts">
-        <dt><Target size={12} aria-hidden /> {t('goal')}</dt><dd><LinkedText text={pick(r, 'goal')} /></dd>
         <dt><User size={12} aria-hidden /> {t('owner')}</dt><dd>{pick(r, 'owner_role')}{compact ? ` · ${t(r.horizon)}` : ''}</dd>
         {detail && (
           <>
@@ -43,6 +44,17 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
       {issues.map((code) => <Alert key={code}>{t(`issue_${code}`)}</Alert>)}
       {children}
     </Card>
+  );
+}
+
+/** The colour-coded priority of a horizon: red Urgent (Now), yellow Prioritize (Next), green Continuous (Later). */
+export function UrgencyTag({ horizon, short = false }) {
+  const { t } = useI18n();
+  if (!['now', 'next', 'later'].includes(horizon)) return null;
+  return (
+    <span className="urgency" data-level={horizon} title={`${t('urgLabel')}: ${t(`urg_${horizon}`)}`}>
+      <span className="urgency-dot" aria-hidden />{short ? <span className="sr-only">{t(`urg_${horizon}`)}</span> : t(`urg_${horizon}`)}
+    </span>
   );
 }
 

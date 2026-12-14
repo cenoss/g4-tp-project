@@ -380,7 +380,7 @@ function CardPanel({ id }) {
     `ET Lighthouse · ${t('panelKindCard')} ${r.rec_id}`,
     `${r.player === 'all' ? t('allPlayers') : actor(r.player)} · ${t(`p_${r.priority}`)} · ${t(r.horizon)}`,
     pick(r, 'action'), pick(r, 'rationale'),
-    `${t('goal')}: ${pick(r, 'goal')}`, `${t('owner')}: ${pick(r, 'owner_role')}`,
+    `${t('owner')}: ${pick(r, 'owner_role')}`,
     `${t('evidenceIds')}: ${r.evidence_ids.join(', ')}`,
     r.status === 'draft' ? t('draftTag') : '',
     t('outsideView'), hereUrl(),

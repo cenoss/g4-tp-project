@@ -11,7 +11,8 @@ import { SignIn } from './slots.jsx';
 import { START_COMMAND } from './LocalOnly.jsx';
 import { REVIEW_API } from './gateConfig.js';
 import { clockTime } from './labels.jsx';
-import { ROOM_TABS } from '../lib/roomNav.js';
+import { SiteFooter } from '../components/SiteFooter.jsx';
+import { ROOM_TABS, stageOf } from '../lib/roomNav.js';
 import { AGENT_ICON } from './labels.jsx';
 
 
@@ -75,7 +76,7 @@ export default function RoomFrame({ section, counts, gateCounts, titleOf, displa
   const goQueue = (bucket) => (e) => { e.preventDefault(); if (section !== 'queue') window.location.hash = buildHash('review', 'queue', bucket ? { bucket } : undefined); else setQuery({ bucket, who: null }); };
 
   return (
-    <div className="rm-room">
+    <div className="rm-room" data-stage={stageOf(section)}>
       <header className="rm-console" aria-label={t('roomStatusLabel')}>
         <div className="rm-seg"><span className="rm-mark" aria-hidden><RadioTower size={16} /></span><span className="rm-roomname rm-hide-lg">{t('roomTitle')}</span></div>
         <div className="rm-seg"><ConnState /></div>
@@ -100,7 +101,7 @@ export default function RoomFrame({ section, counts, gateCounts, titleOf, displa
             if (s.kind === 'gate') mark = <span className={`rm-gmark${gateNeeds(s.id) ? ' is-todo' : ''}`} aria-hidden>{name.split(' · ')[0]}</span>;
             else { const Icon = s.kind === 'agent' ? AGENT_ICON[s.id] : s.kind === 'home' ? CalendarRange : HistoryIcon; mark = <span className={s.kind === 'agent' ? 'rm-persona-sm' : 'rm-rail-ico'} aria-hidden><Icon size={15} /></span>; }
             return (
-              <li key={s.key} className={`rm-rail-item rm-kind-${s.kind}`}>
+              <li key={s.key} className={`rm-rail-item rm-kind-${s.kind}`} data-stage={stageOf(s.id)}>
                 <a className="rm-rail-link" href={buildHash('review', s.id)} aria-current={current} title={s.does ? `${s.step}. ${t(s.does)} · ${name}` : name}>
                   {s.step ? <span className="rm-rail-step tnum" aria-hidden>{s.step}</span> : <span className="rm-rail-step" aria-hidden />}
                   {mark}
@@ -137,6 +138,7 @@ export default function RoomFrame({ section, counts, gateCounts, titleOf, displa
           </div>
         )}
         {children}
+        <SiteFooter room />
       </main>
       <div id="room-live" className="sr-only" aria-live="polite" aria-atomic="true">{message}</div>
     </div>

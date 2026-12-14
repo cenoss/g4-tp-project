@@ -325,7 +325,7 @@
 .rm-radios input { accent-color: var(--ink); }
 
 /* Gate. */
-.rm-gate-page { min-height: 100dvh; display: grid; grid-template-rows: var(--room-band) minmax(0, 1fr); background: var(--page); }
+.rm-gate-page { min-height: 100dvh; display: grid; grid-template-rows: var(--room-band) minmax(0, 1fr) auto; background: var(--page); }
 .rm-gate-wrap { display: flex; flex-direction: column; align-items: center; padding: 10vh 16px 32px; gap: 16px; }
 .rm-gate { width: min(400px, calc(100vw - 32px)); border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--elev-pop); }
 .rm-gate h1 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; display: flex; align-items: center; gap: 8px; color: var(--ink); }
@@ -360,3 +360,68 @@
 
 /* The room's own spinners (checking, running) use the app's spin keyframes; the global reduced-motion rule stops them. */
 .rm-spin { animation: spin 0.8s linear infinite; }
+
+/* ── Colour coding (stage · kind · state) ──
+   Stage: every page, rail entry, pipeline step and item names its workflow stage with data-stage (lib/roomNav.js);
+   one --stg / --stg-soft pair follows from it. Stage hues avoid the state hues (green/amber/red) and the verdict hues.
+   Kind: an item takes its gate's stage colour, plus its own icon and name (labels.jsx KindTag), so no extra hues.
+   State: one fixed colour per state, always with an icon and a word (data-state). */
+.rm-scope {
+  --stg-week: #14171f;   --stg-week-soft: #eef0f3;
+  --stg-agent: #3d4350;  --stg-agent-soft: #e9ecf1;
+  --stg-h2: #0e7490;     --stg-h2-soft: #e6f4f7;
+  --stg-h3: #a3236f;     --stg-h3-soft: #fbeaf3;
+  --stg-h4: #4f46e5;     --stg-h4-soft: #eeedfd;
+  --stg-record: #6f5a43; --stg-record-soft: #f4efe8;
+}
+[data-theme='dark'] .rm-scope {
+  --stg-week: #f3f4f6;   --stg-week-soft: #1a2233;
+  --stg-agent: #c8ced9;  --stg-agent-soft: #1c2230;
+  --stg-h2: #5ec4dc;     --stg-h2-soft: #0f2930;
+  --stg-h3: #f08cc6;     --stg-h3-soft: #331427;
+  --stg-h4: #a5a8f5;     --stg-h4-soft: #1e1d45;
+  --stg-record: #cdb497; --stg-record-soft: #2a2219;
+}
+.rm-scope [data-stage='week'] { --stg: var(--stg-week); --stg-soft: var(--stg-week-soft); }
+.rm-scope [data-stage='agent'] { --stg: var(--stg-agent); --stg-soft: var(--stg-agent-soft); }
+.rm-scope [data-stage='h2'] { --stg: var(--stg-h2); --stg-soft: var(--stg-h2-soft); }
+.rm-scope [data-stage='h3'] { --stg: var(--stg-h3); --stg-soft: var(--stg-h3-soft); }
+.rm-scope [data-stage='h4'] { --stg: var(--stg-h4); --stg-soft: var(--stg-h4-soft); }
+.rm-scope [data-stage='record'] { --stg: var(--stg-record); --stg-soft: var(--stg-record-soft); }
+
+/* Rail: each entry carries its stage; the current one is tinted with a stage edge. */
+.rm-rail-item .rm-gmark { border-color: var(--stg); color: var(--stg); }
+.rm-rail-item .rm-persona-sm, .rm-rail-item .rm-rail-ico { color: var(--stg); }
+.rm-rail-item .rm-persona-sm { border-color: color-mix(in srgb, var(--stg) 45%, var(--rule)); }
+.rm-rail-link[aria-current='page'] { background: color-mix(in srgb, var(--stg-soft) 70%, var(--surface)); box-shadow: inset 3px 0 0 var(--stg), 0 0 0 1px var(--rule); }
+[aria-current='page'] .rm-gmark { background: var(--stg); border-color: var(--stg); color: var(--surface); }
+@media (max-width: 1023.98px) { .rm-rail-link[aria-current='page'] { box-shadow: inset 0 -3px 0 var(--stg), 0 0 0 1px var(--rule); } }
+
+/* Page header: a stage band on top and a tinted ground, so each page announces where in the week it is. */
+.rm-phead { background: linear-gradient(var(--stg-soft, var(--surface)), var(--surface)); box-shadow: inset 0 4px 0 var(--stg, var(--rule)); }
+.rm-eyebrow { color: var(--stg, var(--muted)); font-weight: 600; }
+
+/* Pipeline: the stage on the left edge; the step's own state keeps the top edge. */
+.rm-step-link { border-left: 4px solid var(--stg); }
+.rm-step-link[aria-current='step'] { border-color: var(--stg); box-shadow: 0 0 0 1px var(--stg); }
+
+/* Items: a stage edge on each queue row and the inspector head, and the kind chip. */
+.rm-qrow { box-shadow: inset 3px 0 0 var(--stg); }
+.rm-qrow[aria-selected='true'] { background: color-mix(in srgb, var(--stg-soft) 75%, var(--surface)); box-shadow: inset 5px 0 0 var(--stg); }
+.rm-insp-head { box-shadow: inset 0 3px 0 var(--stg); }
+.rm-kind { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 20px; padding: 0 7px; border-radius: var(--radius-sm); background: var(--stg-soft); color: var(--stg); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; }
+
+/* States: one colour each, always with an icon and a word. */
+.rm-state { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 999px; font-size: 0.6875rem; font-weight: 600; line-height: 18px; }
+.rm-state[data-state='running'] { background: var(--stg-agent-soft); color: var(--stg-agent); }
+.rm-state[data-state='changes'] { background: var(--warn-soft); color: var(--warn-ink); }
+.rm-state[data-state='rejected'] { background: var(--danger-soft); color: var(--danger-ink); }
+.rm-state[data-state='approved'] { background: var(--good-soft); color: var(--good-ink); }
+
+/* Decision dock: approve green, request changes amber, reject red; tints with an edge, not solid fills. */
+.rm-btn-approve { background: var(--good-soft); color: var(--good-ink); border: 1px solid var(--good-ink); font-weight: 600; }
+.rm-btn-approve:hover:not(:disabled) { background: color-mix(in srgb, var(--good-ink) 16%, var(--good-soft)); }
+.rm-btn-changes { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn-rule); }
+.rm-btn-changes:hover:not(:disabled) { background: color-mix(in srgb, var(--warn-ink) 14%, var(--warn-soft)); }
+.rm-btn-danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger-ink) 55%, transparent); }
+.rm-btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger-ink) 14%, var(--danger-soft)); }

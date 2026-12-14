@@ -3,7 +3,7 @@ import { ArrowRight, CircleCheck, CircleDashed, CircleDot, Globe, LoaderCircle, 
 import { useI18n } from '../lib/i18n.jsx';
 import { buildHash } from '../lib/route.js';
 import { pipelineSteps } from '../lib/pipeline.js';
-import { AGENT_NAME_KEY } from '../lib/roomNav.js';
+import { AGENT_NAME_KEY, STEP_STAGE } from '../lib/roomNav.js';
 import { useReview } from './context.js';
 import { AGENT_ICON } from './labels.jsx';
 import PageHead from './PageHead.jsx';
@@ -64,7 +64,7 @@ export default function PipelineView({ items, log, errors, data }) {
           {steps.map((s, i) => {
             const Icon = ICON[s.state];
             return (
-              <li key={s.id} className={`rm-step rm-step-${s.state}`}>
+              <li key={s.id} className={`rm-step rm-step-${s.state}`} data-stage={STEP_STAGE[s.id]}>
                 <a href={STEP[s.id].href} className="rm-step-link" aria-current={s.id === current ? 'step' : undefined}>
                   <span className="rm-step-head">
                     <span className="rm-step-n tnum">{i + 1}</span>

@@ -118,7 +118,7 @@ VALIDATORS = {
         "rec_id": lambda v: is_str(v) and bool(re.match(r"^REC-\d{3}$", v)),
         "player": one_of([*PLATFORMS, *RIVALS, "all"]),
         "verdict": or_none(one_of(["partner", "rival", "both"])),
-        **{f: is_str for f in ["action_en", "action_zh", "rationale_en", "rationale_zh", "goal_en", "goal_zh",
+        **{f: is_str for f in ["action_en", "action_zh", "rationale_en", "rationale_zh",
                                "owner_role_en", "owner_role_zh"]},
         "evidence_ids": is_list(is_str),
         "impact": one_of(["high", "low"]), "feasibility": one_of(["high", "low"]), "priority": one_of(PRIORITIES),

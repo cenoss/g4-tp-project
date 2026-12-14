@@ -8,7 +8,8 @@ import { useToast } from '../components/Toast.jsx';
 import { Button, EvidenceId, LinkedText, MonitorTag, PriorityChip, Rating, ResponseChip, State, Tag, VerdictBadge } from '../components/ui.jsx';
 import { useReview } from './context.js';
 import { DecisionPanel, ItemJobs } from './slots.jsx';
-import { ItemTitle, Pips, shortTitle, signedText, taipeiTime } from './labels.jsx';
+import { ItemTitle, KindTag, Pips, shortTitle, signedText, taipeiTime } from './labels.jsx';
+import { stageOfKind } from '../lib/roomNav.js';
 
 const PROFILE = ['audience_brand', 'content', 'channels', 'technology', 'finances_partners'];
 const EV_SHOWN = 5;
@@ -55,7 +56,7 @@ function Claim({ item, changed }) {
   const { t } = useI18n();
   const r = item.record;
   if (item.kind === 'verdict') return <Bilingual record={r} fields={[['reason', 'fieldReason']]} changed={changed} />;
-  if (item.kind === 'rec') return <Bilingual record={r} fields={[['action', 'fieldAction'], ['rationale', 'fieldRationale'], ['goal', 'fieldGoal'], ['owner_role', 'fieldOwner']]} changed={changed} />;
+  if (item.kind === 'rec') return <Bilingual record={r} fields={[['action', 'fieldAction'], ['rationale', 'fieldRationale'], ['owner_role', 'fieldOwner']]} changed={changed} />;
   if (item.kind === 'brief') {
     return (
       <>
@@ -252,11 +253,11 @@ export default function ItemInspector({ item, data, log, apiRef, onDecided, getO
   const fKey = footerKey(r, isSample);
 
   return (
-    <div className="rm-insp">
+    <div className="rm-insp" data-stage={stageOfKind(item.kind)}>
       <div className="rm-pane-body">
         <div className="rm-insp-head">
           <div className="rm-crumb">
-            <span>{t(`kind_${item.kind}`)} · {item.key}</span>
+            <KindTag kind={item.kind} label={t(`kind_${item.kind}`)} /><span>{item.key}</span>
             {item.kind === 'outlet' && rec.outlet === 'ETtoday' && <Tag sm>{t('ownOutlet')}</Tag>}
             <span className="flex-1" />
             <Tag variant="id" sm>{item.id}</Tag>

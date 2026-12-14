@@ -163,7 +163,7 @@ export function ruleChecks(item, data = {}) {
   }
   if (item.kind === 'rec') {
     for (const code of cardIssues(r, verdictBoard(data.verdicts ?? []))) out.push(`issue_${code}`);
-    if (['action', 'rationale', 'goal'].some((b) => oneMissing(r, b))) out.push('rule_missing_language');
+    if (['action', 'rationale'].some((b) => oneMissing(r, b))) out.push('rule_missing_language');
   }
   if (item.kind === 'brief') {
     const events = data.events ? new Set(data.events.map((e) => e.event_id)) : null;

@@ -13,6 +13,7 @@ import WatchBrief from './views/WatchBrief.jsx';
 import VideoOverview from './views/VideoOverview.jsx';
 import Team from './views/Team.jsx';
 import { AiDisclosure } from './components/AiDisclosure.jsx';
+import { SiteFooter } from './components/SiteFooter.jsx';
 import { TrackingProvider } from './lib/tracking.jsx';
 import { WatchProvider } from './lib/watchContext.jsx';
 import { PanelProvider } from './panels/PanelProvider.jsx';
@@ -276,6 +277,7 @@ function Shell() {
                       {isSample && status === 'ready' && <Notice>{t('sampleBanner')}</Notice>}
                       {status === 'loading' ? <State kind="loading">{t('loading')}</State> : <View />}
                     </main>
+                    <SiteFooter />
                   </div>
                 </div>
                 )}

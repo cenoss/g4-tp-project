@@ -13,8 +13,6 @@
       "EV-20260924-001",
       "EV-20261201-002"
     ],
-    "goal_en": "ETtoday traffic by channel (figures.csv, chart C2): from no verified figure to a measured monthly share per channel, so all four platform ratings can be re-checked at H3.",
-    "goal_zh": "ETtoday各管道流量（figures.csv，圖C2）：從沒有已驗證數據，到每月量測各管道占比，以便在H3重新檢視四個平台的評級。",
     "impact": "high",
     "feasibility": "high",
     "priority": "do_first",
@@ -43,8 +41,6 @@
       "EV-20261016-002",
       "EV-20261113-001"
     ],
-    "goal_en": "Payments from Google to ETtoday (no verified record today): a verified agreement or fund term, raising Google's cooperation value.",
-    "goal_zh": "Google支付ETtoday的款項（目前無已驗證紀錄）：取得已驗證的協議或基金條件，提升Google的合作價值。",
     "impact": "high",
     "feasibility": "low",
     "priority": "strategic_bet",
@@ -68,8 +64,6 @@
       "EV-20261016-001",
       "EV-20261104-002"
     ],
-    "goal_en": "ETtoday technology profile (outlets.json): from no verified AI adoption record to at least one verified AI use in the newsroom.",
-    "goal_zh": "ETtoday技術面向（outlets.json）：從沒有已驗證AI導入紀錄，到至少一筆編輯部AI應用的已驗證紀錄。",
     "impact": "low",
     "feasibility": "high",
     "priority": "quick_win",
@@ -93,8 +87,6 @@
       "EV-20261113-003",
       "EV-20261128-001"
     ],
-    "goal_en": "ETtoday's LINE TODAY carriage and referrals: from no verified record to a measured figure, so LINE's cooperation value can be re-checked.",
-    "goal_zh": "ETtoday在LINE TODAY的上架與導流：從沒有已驗證紀錄到有量測數據，以便重新檢視LINE的合作價值。",
     "impact": "high",
     "feasibility": "high",
     "priority": "do_first",
@@ -117,8 +109,6 @@
       "EV-20261013-005",
       "EV-20261113-002"
     ],
-    "goal_en": "Readers reached through an ETtoday LINE Official Account (no verified figure today): a measured follower and click-through figure after launch.",
-    "goal_zh": "透過ETtoday LINE官方帳號觸及的讀者（目前無已驗證數據）：上線後取得好友數與點擊率的量測數據。",
     "impact": "high",
     "feasibility": "low",
     "priority": "strategic_bet",
@@ -148,8 +138,6 @@
       "FIG-0003",
       "FIG-0007"
     ],
-    "goal_en": "Revenue from YouTube memberships (no verified figure today): a measured monthly figure, informing YouTube's cooperation value.",
-    "goal_zh": "YouTube頻道會員收益（目前無已驗證數據）：取得每月量測數據，作為YouTube合作價值的依據。",
     "impact": "low",
     "feasibility": "high",
     "priority": "quick_win",
@@ -176,8 +164,6 @@
       "FIG-0007",
       "FIG-0008"
     ],
-    "goal_en": "ETtoday's YouTube subscribers (FIG-0001, 836,000) against TVBS (FIG-0021, 3.34 million): the gap narrows, and live views on the next major event are recorded.",
-    "goal_zh": "ETtoday YouTube訂閱數（FIG-0001，83.6萬）對比TVBS（FIG-0021，334萬）：差距縮小，並記錄下一場重大事件的直播觀看數。",
     "impact": "high",
     "feasibility": "high",
     "priority": "do_first",
@@ -205,8 +191,6 @@
       "EV-20261109-004",
       "EV-20261006-002"
     ],
-    "goal_en": "Technology gap with SETN in the rival profile (outlets.json): ETtoday gains a verified AI capability comparable to SETN's, without licensing its content away.",
-    "goal_zh": "對手概況中與三立的技術落差（outlets.json）：ETtoday取得與三立相當的已驗證AI能力，且不對外授權內容。",
     "impact": "low",
     "feasibility": "low",
     "priority": "deprioritise",
@@ -238,8 +222,6 @@
       "FIG-0046",
       "EV-20261113-001"
     ],
-    "goal_en": "ETtoday app ratings (FIG-0041, FIG-0042): up toward TVBS's level (FIG-0044, FIG-0045).",
-    "goal_zh": "ETtoday App評分（FIG-0041、FIG-0042）：向TVBS水準（FIG-0044、FIG-0045）提升。",
     "impact": "high",
     "feasibility": "high",
     "priority": "do_first",

@@ -96,7 +96,7 @@ export const VALIDATORS = {
     rec_id: (v) => isStr(v) && /^REC-\d{3}$/.test(v),
     player: oneOf([...PLATFORMS, ...RIVALS, 'all']),
     verdict: orNull(oneOf(['partner', 'rival', 'both'])),
-    action_en: isStr, action_zh: isStr, rationale_en: isStr, rationale_zh: isStr, goal_en: isStr, goal_zh: isStr,
+    action_en: isStr, action_zh: isStr, rationale_en: isStr, rationale_zh: isStr,
     owner_role_en: isStr, owner_role_zh: isStr,
     evidence_ids: (v) => isList(v, isStr),
     impact: oneOf(['high', 'low']), feasibility: oneOf(['high', 'low']), priority: oneOf(PRIORITIES),

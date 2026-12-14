@@ -168,7 +168,7 @@ The database (Cloudflare D1) holds the working copy. About a minute after any ch
 | figures.csv | Verified figures | Figures charts, Value Net customers, rival profiles |
 | verdicts.json | Platform ratings and verdicts (draft, approved or rejected) | Transponder, Verdict board, Value Net |
 | outlets.json | Rival ratings and profiles | Rival outlets, Value Net |
-| recommendations.json | Action cards REC-NNN (player, verdict, action, rationale, evidence_ids, goal, impact, feasibility, priority, horizon, owner_role, revisit_trigger, status, approvals) | Radio Satellite, Port |
+| recommendations.json | Action cards REC-NNN (player, verdict, action, rationale, evidence_ids, impact, feasibility, priority, horizon, owner_role, revisit_trigger, status, approvals) | Radio Satellite, Port |
 | watch_briefs.json | Weekly briefs (week, moves with responses, rating changes, triggers fired, watch next, headline, status, approvals) | Port, Harbor headline |
 | manifest.json | Release version, run date, coverage, and the Harbor headline | Every page |
 | decisions.json | Every review decision without its private note (time, reviewer, item, decision) | Control room History |
@@ -350,7 +350,7 @@ Read-only; no sign-in. The left menu groups the pages: **On watch** (Harbor, Por
 | Harbor | Moves by week | 13 weeks of verified moves by signal, with brief markers and collection coverage; click a week to filter | When did things happen? |
 | Harbor | Transponder | A verdict card per platform: verdict, cooperation value, competition pressure, reason with evidence IDs; link to the Verdict board | Friend or threat? |
 | Harbor | Watch Tower | Newest verified moves with signal and relevance tags and ETtoday's likely response (§2.3); filters; source links | Who moved; does it help or hurt? |
-| Harbor | Radio Satellite | Approved action cards under Now (0–3 months), Next (3–6), Later (6–12+), with goal, owner and evidence | What should we do; who owns it? |
+| Harbor | Radio Satellite | Approved action cards under Now (0–3 months, red Urgent), Next (3–6, yellow Prioritize), Later (6–12+, green Continuous), with owner and evidence | What should we do; who owns it? |
 | Port | Weekly brief | One brief per week (pick the week): headline, day-by-day moves, Ships (each move, its response and linked cards), triggers fired, verdict status; copy link and print | What should I remember from the week? |
 | Warehouse | Value Net | ETtoday at the centre: customers (verified reader figures), suppliers, competitors (platforms by competition pressure, rival outlets) and complementors (platforms by cooperation value) | Around ETtoday, who adds value and who takes it? |
 | Warehouse | Verdict board | Cooperation value × competition pressure grid, and how a verdict is reached | Partners, rivals or both? |

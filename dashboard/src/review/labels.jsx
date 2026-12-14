@@ -1,4 +1,5 @@
-import { Compass, Scale, ScanSearch } from 'lucide-react';
+import { BarChart3, Building2, ClipboardList, Compass, FileText, Newspaper, Scale, ScanSearch } from 'lucide-react';
+import { stageOfKind } from '../lib/roomNav.js';
 import { PlatformLogo, hasLogo } from '../components/PlatformLogo.jsx';
 import { FULL_REVIEW } from '../lib/queue.js';
 
@@ -6,6 +7,15 @@ import { FULL_REVIEW } from '../lib/queue.js';
 
 /** One icon per agent persona, the same in the room's menu, its pages and This week. */
 export const AGENT_ICON = { 'evidence-analyst': ScanSearch, 'research-synthesist': Scale, 'business-strategist': Compass };
+
+/** One icon per item kind, so kinds that share a gate's colour still read apart. */
+const KIND_ICON = { move: Newspaper, event: Newspaper, figure: BarChart3, verdict: Scale, outlet: Building2, rec: ClipboardList, brief: FileText };
+
+/** The kind chip: the item's gate colour (room.css .rm-kind), its kind icon and its name. */
+export function KindTag({ kind, label }) {
+  const Icon = KIND_ICON[kind] ?? FileText;
+  return <span className="rm-kind" data-stage={stageOfKind(kind)}><Icon size={12} aria-hidden />{label}</span>;
+}
 
 /** Plain-text title of an item in the UI language (also used in accessible names and announcements). */
 export function itemTitle(item, { t, pick, actor }) {

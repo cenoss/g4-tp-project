@@ -10,6 +10,7 @@ import { REVIEW_GATE } from './gateConfig.js';
 import { codeRotated, lastAnalyst, returnHash, unlock } from './gateStore.js';
 import { REVIEWERS } from '../lib/reviewers.js';
 import { itemTitle } from './labels.jsx';
+import { SiteFooter } from '../components/SiteFooter.jsx';
 
 const WRONG_DELAY_MS = 600; // UX pacing on a wrong code only; it is not a protection
 
@@ -111,6 +112,7 @@ export default function GateScreen({ display, onUnlocked }) {
         </form>
         <a className="btn btn-link text-meta" href={returnHash()}><ArrowLeft size={14} aria-hidden />{t('gateBackMain')}</a>
       </main>
+      <SiteFooter />
     </div>
   );
 }

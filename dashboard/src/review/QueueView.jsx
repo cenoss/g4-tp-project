@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, LoaderCircle, Search, UserCheck } from 'lucide-react';
+import { AlertTriangle, Check, LoaderCircle, RotateCcw, Search, UserCheck, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { setQuery, useRoute } from '../lib/route.js';
 import { ACTION_GROUPS, GROUP_ORDER, forReviewer, isActionable, matchesText, nextActionable, pendingRevision } from '../lib/queue.js';
@@ -9,8 +9,8 @@ import { Button, FilterChip, State, Tag, ToggleButton } from '../components/ui.j
 import { useLive, useReview } from './context.js';
 import { useAnalyst } from './gateStore.js';
 import ItemInspector, { EmptyInspector } from './ItemInspector.jsx';
-import { ItemTitle, Pips, itemTitle, shortTitle, signedText } from './labels.jsx';
-import { GATE_KINDS } from '../lib/roomNav.js';
+import { ItemTitle, KindTag, Pips, itemTitle, shortTitle, signedText } from './labels.jsx';
+import { GATE_KINDS, stageOfKind } from '../lib/roomNav.js';
 import PageHead from './PageHead.jsx';
 import { buildHash } from '../lib/route.js';
 
@@ -25,11 +25,11 @@ function RowState({ item, me }) {
   const job = pendingRevision(item.id, r.jobs);
   if (item.group === 'revised') return <Tag variant="new" sm>{t('rowRevised')}</Tag>;
   if (job) return job.status === 'running'
-    ? <span className="inline-flex items-center gap-1"><LoaderCircle size={11} className="rm-spin" aria-hidden />{t('rowAgentRunning')}</span>
-    : <span>{t('rowQueuedFor', { agent: r.agentName?.(job.agent) ?? job.agent })}</span>;
-  if (item.bucket === 'changes') return <span>{t('rowChanges', { who: rec.change_request?.by ?? '—' })}</span>;
-  if (item.bucket === 'rejected') return <Tag variant="danger" sm>{t('rowRejected', { who: rec.rejected_by ?? '—' })}</Tag>;
-  if (item.bucket === 'done') return <span>{t('statusFull')}</span>;
+    ? <span className="rm-state" data-state="running"><LoaderCircle size={11} className="rm-spin" aria-hidden />{t('rowAgentRunning')}</span>
+    : <span className="rm-state" data-state="running">{t('rowQueuedFor', { agent: r.agentName?.(job.agent) ?? job.agent })}</span>;
+  if (item.bucket === 'changes') return <span className="rm-state" data-state="changes"><RotateCcw size={11} aria-hidden />{t('rowChanges', { who: rec.change_request?.by ?? '—' })}</span>;
+  if (item.bucket === 'rejected') return <span className="rm-state" data-state="rejected"><X size={11} aria-hidden />{t('rowRejected', { who: rec.rejected_by ?? '—' })}</span>;
+  if (item.bucket === 'done') return <span className="rm-state" data-state="approved"><Check size={11} aria-hidden />{t('statusFull')}</span>;
   if (item.inconsistent) return <Tag variant="warn" sm>{t('statusInconsistent')}</Tag>;
   if (item.bucket === 'second') {
     return <>{me && item.approvals.includes(me) ? <Tag variant="good" sm>{t('rowYouSigned')}</Tag> : <span>{t('rowSigned', { who: item.approvals[0] })}</span>}{item.status === 'approved' && <span>· {t('rowSecondPending')}</span>}</>;
@@ -194,12 +194,12 @@ export default function QueueView({ ordered, counts, data, log, loading, errors,
                   {list.map((i) => (
                     <div
                       key={i.id} id={optId(i.id)} role="option" aria-selected={i.id === active}
-                      className={`rm-qrow${i.id === active ? ' rm-active' : ''}${i.bucket === 'rejected' ? ' rm-rejected' : ''}`}
+                      className={`rm-qrow${i.id === active ? ' rm-active' : ''}${i.bucket === 'rejected' ? ' rm-rejected' : ''}`} data-stage={stageOfKind(i.kind)}
                       aria-label={`${t(`kind_${i.kind}`)} ${itemTitle(i, i18n)}, ${signedText(i, t)}, ${groupLabel(i.group)}`}
                       onClick={() => choose(i.id)}
                     >
                       <span className="rm-l1">
-                        <Tag sm>{t(`kind_${i.kind}`)}</Tag>
+                        <KindTag kind={i.kind} label={t(`kind_${i.kind}`)} />
                         <span className="rm-t"><ItemTitle item={i} i18n={i18n} /></span>
                         {i.kind === 'outlet' && i.record.outlet === 'ETtoday' && <Tag sm>{t('ownOutlet')}</Tag>}
                       </span>

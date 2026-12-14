@@ -3,7 +3,7 @@ import { useI18n } from '../../lib/i18n.jsx';
 import { useDash } from '../../lib/dash.js';
 import { HORIZONS, cardIssues, topActionsByHorizon } from '../../lib/model.js';
 import { Card, FileError, Header, State, Tag } from '../../components/ui.jsx';
-import { ActionCard, FollowToggle } from '../../components/cards.jsx';
+import { ActionCard, FollowToggle, UrgencyTag } from '../../components/cards.jsx';
 
 /**
  * Radio Satellite: the top actions, one tab per horizon (arrow keys move between tabs), narrowed to the focused
@@ -46,14 +46,14 @@ export function RadioSatellite({ board, player }) {
                 key={h} id={`htab-${h}`} type="button" role="tab" className="tab" aria-selected={tab === h} aria-controls={`hpanel-${h}`}
                 tabIndex={tab === h ? 0 : -1} onClick={() => setTab(h)}
               >
-                {t(h)} <span className="tab-sub">{t(`${h}Sub`)}</span> <span className="tab-sub tnum">· {recs.length ? byHorizon[h].length : '—'}</span>
+                <UrgencyTag horizon={h} short /> {t(h)} <span className="tab-sub">{t(`${h}Sub`)}</span> <span className="tab-sub tnum">· {recs.length ? byHorizon[h].length : '—'}</span>
               </button>
             ))}
           </div>
           <div id={`hpanel-${tab}`} role="tabpanel" aria-labelledby={`htab-${tab}`} className="flex flex-col gap-3">
             {byHorizon[tab].length === 0 && <State kind="empty" size="sm">{!recs.length ? t('noData') : player ? t('noActionsFor', { who: actor(player) }) : t('noActions')}</State>}
             {byHorizon[tab].map((r) => (
-              <ActionCard key={r.rec_id} r={r} id={`card-${r.rec_id}`} issues={cardIssues(r, board)} compact>
+              <ActionCard key={r.rec_id} r={r} id={`card-${r.rec_id}`} issues={cardIssues(r, board)} compact urgency>
                 <div className="flex justify-end"><FollowToggle recId={r.rec_id} /></div>
               </ActionCard>
             ))}

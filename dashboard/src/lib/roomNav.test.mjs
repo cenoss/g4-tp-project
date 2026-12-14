@@ -27,3 +27,13 @@ test('older room links still lead to the right place', () => {
   assert.equal(legacyRoomHash('runs', 'job=J1'), null);
   assert.equal(legacyRoomHash('h3', 'item=verdict:Google'), null);
 });
+
+test('every room page, pipeline step and item kind has a colour stage that room.css paints', async () => {
+  const { STAGES, stageOf, STEP_STAGE, stageOfKind, ROOM_TABS, EXTRA_SECTIONS } = await import('./roomNav.js');
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../review/room.css', import.meta.url), 'utf8');
+  for (const s of STAGES) assert.ok(css.includes(`[data-stage='${s}']`), `room.css paints ${s}`);
+  for (const id of [...ROOM_TABS.map((s) => s.id), ...EXTRA_SECTIONS]) assert.ok(STAGES.includes(stageOf(id)), String(id));
+  for (const st of Object.values(STEP_STAGE)) assert.ok(STAGES.includes(st), st);
+  assert.deepEqual(['move', 'figure', 'verdict', 'outlet', 'rec', 'brief'].map(stageOfKind), ['h2', 'h2', 'h3', 'h3', 'h4', 'h4']);
+});

@@ -28,6 +28,22 @@ export const ROOM_SECTIONS = new Set([...ROOM_TABS.map((s) => s.id).filter(Boole
 export const GATE_KINDS = { h3: ['verdict', 'outlet'], h4: ['rec', 'brief'] };
 export const gateOfKind = (kind) => Object.keys(GATE_KINDS).find((g) => GATE_KINDS[g].includes(kind)) ?? 'queue';
 
+/**
+ * Colour stages (room.css paints them): the week overview, the agents, each human gate, and the record (history and
+ * the all-sign-offs list). Every page, rail entry, pipeline step and item names its stage with data-stage.
+ */
+export const STAGES = ['week', 'agent', 'h2', 'h3', 'h4', 'record'];
+export function stageOf(section) {
+  if (!section) return 'week';
+  if (AGENT_IDS.includes(section) || section === 'runs') return 'agent';
+  if (section === 'h2' || section === 'h3' || section === 'h4') return section;
+  return 'record';
+}
+/** The pipeline's steps (lib/pipeline.js ids) by stage. */
+export const STEP_STAGE = { collect: 'agent', h2: 'h2', rate: 'agent', h3: 'h3', advise: 'agent', h4: 'h4', published: 'week' };
+/** An item's stage is its gate's: verdicts and outlets H3, cards and briefs H4, inbox moves and figures H2. */
+export const stageOfKind = (kind) => Object.keys(GATE_KINDS).find((g) => GATE_KINDS[g].includes(kind)) ?? 'h2';
+
 /** The link to one review item, inside its gate. */
 export const itemHash = (id) => buildHash('review', gateOfKind(String(id).split(':')[0]), { item: id });
 

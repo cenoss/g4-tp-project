@@ -34,7 +34,7 @@ MUTABLE = {
     "verdict": ["cooperation_value", "competition_pressure", "verdict", "reason_en", "reason_zh", "evidence_ids"],
     "outlet": ["market_commonality", "resource_similarity", "monitoring_priority", "profile", "evidence_ids"],
     "rec": ["player", "verdict", "action_en", "action_zh", "rationale_en", "rationale_zh", "evidence_ids",
-            "goal_en", "goal_zh", "impact", "feasibility", "priority", "horizon", "owner_role_en", "owner_role_zh",
+            "impact", "feasibility", "priority", "horizon", "owner_role_en", "owner_role_zh",
             "revisit_trigger"],
     "brief": ["headline_en", "headline_zh", "moves", "watch_next"],
 }

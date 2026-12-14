@@ -131,12 +131,12 @@ export default function DecisionPanel({ item, apiRef, onDecided, getOrder }) {
         <>
           <div className="rm-dock-row" ref={row}>
             {dock.approve !== 'hidden' && (
-              <Button variant="primary" size="sm" onClick={approve} busy={busy} disabled={dock.approve !== 'on' || !r.canWrite} aria-describedby="rm-dock-line" aria-keyshortcuts="a">
+              <Button size="sm" className="rm-btn-approve" onClick={approve} busy={busy} disabled={dock.approve !== 'on' || !r.canWrite} aria-describedby="rm-dock-line" aria-keyshortcuts="a">
                 {!busy && <Check size={14} aria-hidden />}{busy ? t('sending') : t('approve')}<kbd className="kbd rm-kbd" aria-hidden>a</kbd>
               </Button>
             )}
             {dock.changes !== 'hidden' && (
-              <Button size="sm" onClick={() => setForm('request_changes')} disabled={dock.changes !== 'on' || !r.canWrite || busy} aria-describedby="rm-dock-line" aria-keyshortcuts="c">
+              <Button size="sm" className="rm-btn-changes" onClick={() => setForm('request_changes')} disabled={dock.changes !== 'on' || !r.canWrite || busy} aria-describedby="rm-dock-line" aria-keyshortcuts="c">
                 <MessageSquareWarning size={14} aria-hidden />{t('requestChanges')}<kbd className="kbd rm-kbd" aria-hidden>c</kbd>
               </Button>
             )}

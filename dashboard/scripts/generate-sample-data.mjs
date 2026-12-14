@@ -226,10 +226,10 @@ const outlets = [
 ];
 
 // ───────── recommendations.json: action cards (§5.5) ─────────
-// Bilingual text fields (action/rationale/goal/owner_role with _en/_zh) are a schema addition for the bilingual site.
+// Bilingual text fields (action/rationale/owner_role with _en/_zh; t[4], t[5] are a retired goal line, unused) are a schema addition for the bilingual site.
 const R = (n, player, verdict, impact, feasibility, horizon, revisit_trigger, status, evidence_ids, t) => ({
   rec_id: `REC-${String(n).padStart(3, '0')}`, player, verdict,
-  action_en: t[0], action_zh: t[1], rationale_en: t[2], rationale_zh: t[3], goal_en: t[4], goal_zh: t[5],
+  action_en: t[0], action_zh: t[1], rationale_en: t[2], rationale_zh: t[3],
   evidence_ids, impact, feasibility, priority: priorityFor(impact, feasibility), horizon,
   owner_role_en: t[6], owner_role_zh: t[7], revisit_trigger, status, approved_by: status === 'approved' ? SECOND : null,
 });

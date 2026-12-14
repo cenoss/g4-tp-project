@@ -150,7 +150,7 @@ def test_request_changes_then_agent_revision(client):
     assert blocked.status_code == 409 and blocked.json()["code"] == "agent_pending"
     assert client.post(f"/api/jobs/{job['id']}/run", headers=peter).status_code == 200
     done = wait_job(client, job["id"])
-    assert done["status"] == "done", done
+    assert done["status"] == "done", (done.get("message"), done.get("log", "")[-600:])
     assert done["changed"] == ["rec:REC-002"] and done["fields"]["rec:REC-002"] == ["rationale_en"]
     rec = next(x for x in client.get("/api/data/recommendations.json").json() if x["rec_id"] == "REC-002")
     assert rec["rationale_en"] == "Revised by the stand-in agent." and "change_request" not in rec and rec["status"] == "draft"
@@ -165,7 +165,7 @@ def test_revision_with_spelled_out_codes_is_accepted(client):
     job = client.post("/api/decide", json={"id": item, "action": "request_changes", "note": "SIMULATE-SPACED-CODES"}, headers=helena).json()["job"]
     client.post(f"/api/jobs/{job['id']}/run", headers=helena)
     done = wait_job(client, job["id"])
-    assert done["status"] == "done", done
+    assert done["status"] == "done", (done.get("message"), done.get("log", "")[-600:])
     yt = next(v for v in client.get("/api/data/verdicts.json").json() if v["platform"] == "YouTube")
     assert (yt["cooperation_value"], yt["competition_pressure"], yt["verdict"]) == ("insufficient_evidence", "insufficient_evidence", "none")
 
@@ -176,7 +176,7 @@ def test_fresh_runs_and_inbox(client):
     # The Evidence Analyst's run: the collector stages one new event, then both untagged events are tagged.
     run = client.post("/api/runs", json={"agent": "evidence-analyst"}, headers=peter).json()["job"]
     done = wait_job(client, run["id"])
-    assert done["status"] == "done", done
+    assert done["status"] == "done", (done.get("message"), done.get("log", "")[-600:])
     assert done["message"].startswith("Collected 1 new events and 0 new figures. Tagging finished: 2 tagged"), done["message"]
     assert "step 1: collecting" in done["log"] and "step 2: tagging" in done["log"]
     rows = client.get("/api/inbox").json()["rows"]

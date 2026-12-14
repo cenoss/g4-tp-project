@@ -133,7 +133,7 @@ Open datasets first, official APIs second, readable pages third. A page is read 
 | TVBS, SETN sites | Rival moves | Collector (sitemaps reach back about one week); manual records for older moves | Weekly |
 | NOWnews | Rival moves | Refuses the collector (403): manual records only | Weekly |
 | ETtoday day lists | ETtoday's own moves; platform news reported in Taiwan | Collector | Weekly |
-| YouTube Data API v3 | Subscribers; uploads per month (all and Shorts) per outlet | API (key in dashboard/.env) | Weekly |
+| YouTube Data API v3 | Subscribers and total views per outlet (monthly upload counts were collected until December 2026; they stay only as cited evidence) | API (key in dashboard/.env) | Weekly |
 | Google Play, App Store | App ratings | Collector | Weekly |
 | Reuters Institute DNR, Taiwan 2024–2026 | Weekly online use and trust by brand | Figures file (data_inbox/reuters_dnr) | Yearly (June) |
 | MOPS (EMI 2614; Gamania 6180 for NOWnews) | Traffic by channel; disclosures | Downloaded by a member | Yearly; monthly |
@@ -160,7 +160,7 @@ Open datasets first, official APIs second, readable pages third. A page is read 
 
 | File | Holds | Feeds |
 |---|---|---|
-| events.json | Verified moves | Watch Tower, V3, V4, briefs |
+| events.json | Verified moves | Watch Tower, briefs |
 | figures.csv | Verified figures | C1–C3, rival profile |
 | verdicts.json | Platform ratings and verdicts (status draft, approved or rejected) | Transponder, V1 |
 | outlets.json | Rival ratings and profiles | V2 |
@@ -270,8 +270,6 @@ Secrets (YouTube key, REVIEW_PIN, LINE tokens) live only in dashboard/.env, whic
 | Analytics | V0 Value Net | ETtoday at the centre: customers (verified reader figures), suppliers, competitors (platforms by competition pressure, rival outlets), complementors (platforms by cooperation value) | Around ETtoday, who adds value and who takes it? |
 | Analytics | V1 Verdict board | Cooperation value × competition pressure grid | Partners, rivals or both? |
 | Analytics | V2 Rival outlets | Commonality × similarity matrix and rival profile | Which rivals to watch most? |
-| Analytics | V3 Moves and responses | Swim lanes per actor; answer links with days taken | Who answered whom, how soon? |
-| Analytics | V4 Alliances | Who partners with whom | Where could ETtoday partner? |
 | Analytics | C1 / C2 / C3 | Use and trust by brand / ETtoday traffic mix / YouTube by outlet | How does ETtoday stand? |
 | Runs (review mode) | | Queue, Run now, status, duration, log tail, items changed | What are the agents doing? |
 | Inbox (review mode) | | review.csv rows with Keep, Drop, fix fields; Apply (Peter only) | H2 in the browser |
@@ -348,7 +346,7 @@ Every decision is logged in data_staging/decisions_log.csv (time, reviewer, item
 - Rival moves before late November rest on team-added records.
 - NOWnews has no events in the window.
 - C2 needs EMI's traffic-by-channel figures from MOPS.
-- C3 has monthly uploads and one subscriber snapshot.
+- C3 has one subscriber and view snapshot per outlet; the series grows weekly.
 - The 2025 backfill is not done.
 
 **Next:**

@@ -25,7 +25,7 @@ Set each with `npx wrangler secret put <NAME>` in your own terminal window (it a
 | `OPENROUTER_API_KEY` | Pays for the agent runs | openrouter.ai → Keys. Set a credit limit on the key (for example $5). |
 | `GITHUB_TOKEN` | Lets the API commit the data snapshot | GitHub → Settings → Developer settings → Fine-grained tokens. Repository access: only `cenoss/g4-tp-project`. Permissions: **Contents: Read and write**. Expiry: 30 days. |
 | `SESSION_SECRET` | Signs reviewers' sign-in tokens, and the cron's call | `openssl rand -hex 32` |
-| `YOUTUBE_API_KEY` (optional) | YouTube figures in the collector's step (subscribers, uploads) | The key in your local `dashboard/.env`. Without it the run skips YouTube figures and logs it. |
+| `YOUTUBE_API_KEY` (optional) | YouTube figures in the collector's step (subscribers, views) | The key in your local `dashboard/.env`. Without it the run skips YouTube figures and logs it. |
 
 Reviewers' passwords are not Worker secrets: each one is hashed on your computer (step 5), and D1 keeps only the scrypt hash.
 

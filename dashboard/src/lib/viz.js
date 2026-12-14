@@ -1,7 +1,5 @@
 // Pure data derivations for the charts: ISO weeks, coverage, ticks, figure series and the sentences computed from them.
 // Everything here reads loaded records only. No estimate, forecast or smoothing lives in this file. Tested in viz.test.mjs.
-import { scaleUtc } from 'd3-scale';
-import { utcMonth, utcMonday } from 'd3-time';
 import { ACTORS, PLATFORMS, RIVALS } from './model.js';
 
 export const DAY = 864e5;
@@ -118,76 +116,6 @@ export function windowQualifier(cov, windowStart) {
   return [['platforms', cov.platformFrom], ['rivals', cov.rivalFrom]].filter(([, from]) => from && from > windowStart).map(([group, from]) => ({ group, from }));
 }
 
-// ── Time axis: UTC month ticks from d3-time, quarterly when the range is long ──
-const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export const monthLabel = (iso, lang) => (lang === 'zh' ? `${Number(iso.slice(5, 7))}月` : MONTHS_EN[Number(iso.slice(5, 7)) - 1]);
-
-/**
- * Axis for a date range. `x` maps an ISO date to a pixel; `ticks` are month starts (every month up to 16 months, then every
- * quarter); `weeks` are Monday marks, only when the range is under 130 days. Ticks carry `year` on January and on the first tick.
- */
-export function timeAxis(start, end, x0, x1) {
-  const scale = scaleUtc().domain([utc(start), utc(end)]).range([x0, x1]);
-  const months = (utc(end).getUTCFullYear() - utc(start).getUTCFullYear()) * 12 + utc(end).getUTCMonth() - utc(start).getUTCMonth();
-  const step = months > 16 ? 3 : 1;
-  const interval = step === 1 ? utcMonth : utcMonth.every(step);
-  const dates = interval.range(utc(start), new Date(utc(end).getTime() + 1)).map(isoOf).filter((d) => d >= start && d <= end);
-  const ticks = dates.map((d, i) => ({ date: d, x: scale(utc(d)), year: i === 0 || d.slice(5, 7) === '01' ? d.slice(0, 4) : null }));
-  const weeks = dayDiff(start, end) < 130 ? utcMonday.range(utc(start), new Date(utc(end).getTime() + 1)).map(isoOf).filter((d) => d >= start && d <= end).map((d) => ({ date: d, x: scale(utc(d)) })) : [];
-  return { x: (iso) => scale(utc(iso)), ticks, weeks };
-}
-
-// ── Response chains (V3) ──
-/** For one move: the move it answers and the moves that answer it, with the lag in days. */
-export function chainOf(id, events) {
-  const byId = new Map(events.map((e) => [e.event_id, e]));
-  const e = byId.get(id);
-  if (!e) return { answers: null, answeredBy: [], ids: new Set() };
-  const answers = e.responds_to && byId.has(e.responds_to) ? byId.get(e.responds_to) : null;
-  const answeredBy = events.filter((x) => x.responds_to === id).sort(byDateThenId);
-  return { answers, answeredBy, ids: new Set([id, ...(answers ? [answers.event_id] : []), ...answeredBy.map((x) => x.event_id)]) };
-}
-export const chained = (events) => {
-  const ids = new Set();
-  const present = new Set(events.map((e) => e.event_id));
-  for (const e of events) if (e.responds_to && present.has(e.responds_to)) { ids.add(e.event_id); ids.add(e.responds_to); }
-  return ids;
-};
-
-/**
- * Same-lane arc heights: shorter lags sit lower and later answers to one source nest above, so two arcs never overlap.
- * `cap` is the tallest an arc may be (a fraction of the lane height).
- */
-export function arcHeights(links, cap) {
-  const order = new Map();
-  const out = new Map();
-  for (const l of [...links].sort((a, b) => a.lag - b.lag)) {
-    const i = order.get(l.source) ?? 0;
-    order.set(l.source, i + 1);
-    out.set(l.id, Math.min(cap, 8 + 2.4 * Math.log(Math.max(2, l.lag)) + i * 6));
-  }
-  return out;
-}
-
-/** Keeps a label only when no earlier (shorter-lag) label sits within `dx` × `dy` pixels. Returns the ids to print. */
-export function placeLabels(labels, dx = 28, dy = 12) {
-  const kept = [];
-  for (const l of [...labels].sort((a, b) => a.priority - b.priority)) {
-    if (!kept.some((k) => Math.abs(k.x - l.x) < dx && Math.abs(k.y - l.y) < dy)) kept.push(l);
-  }
-  return new Set(kept.map((l) => l.id));
-}
-
-// ── Preset range counts (D17) ──
-export function rangeBounds(range, end) {
-  if (range === 'all') return { start: '2025-01-01', end };
-  return { start: addDays(end, -(range === 'r90' ? 90 : 365)), end };
-}
-export const countInRange = (events, range, end) => {
-  const { start } = rangeBounds(range, end);
-  return events.filter((e) => e.checked_by && e.event_date >= start && e.event_date <= end).length;
-};
-
 // ── Figures ──
 const per = (v) => String(v);
 export const figuresOf = (figures, metric, subject) => (figures ?? []).filter((f) => f.metric === metric && (!subject || f.subject === subject));
@@ -236,29 +164,6 @@ export function c1Sentence(model, year) {
   };
 }
 
-/** YouTube uploads per month and Shorts share, per outlet. The run month is partial and is flagged, never joined or compared. */
-export function uploadsModel(figures, runDate) {
-  const rows = figuresOf(figures, 'youtube_videos');
-  const months = [...new Set(rows.map((f) => per(f.period)))].sort();
-  const runMonth = runDate ? runDate.slice(0, 7) : null;
-  const outlets = [...new Set(rows.map((f) => f.subject))];
-  const series = outlets.map((outlet) => ({
-    outlet,
-    months: months.map((m) => {
-      const all = rows.find((f) => f.subject === outlet && per(f.period) === m && f.detail === 'all');
-      const shorts = rows.find((f) => f.subject === outlet && per(f.period) === m && f.detail === 'shorts');
-      const partial = m === runMonth;
-      const to = partial ? (all?.source_name?.match(/to (\d{4}-\d{2}-\d{2})/)?.[1] ?? runDate) : null;
-      return {
-        month: m, all: all?.value ?? null, shorts: shorts?.value ?? null, partial, to,
-        share: all && shorts && all.value > 0 ? Math.round((shorts.value / all.value) * 1000) / 10 : null,
-        allId: all?.figure_id ?? null, shortsId: shorts?.figure_id ?? null,
-      };
-    }),
-  }));
-  return { months, series, max: Math.max(0, ...series.flatMap((s) => s.months.map((m) => m.all ?? 0))) };
-}
-
 export const compactCount = (v) => {
   if (v == null) return '—';
   if (v >= 1e9) return `${(v / 1e9).toFixed(2)}B`;
@@ -294,19 +199,6 @@ export function appRatings(figures) {
   };
 }
 export const ratingText = (v) => (v == null ? '—' : sig1(v));
-
-// ── Alliances (V4) ──
-export const allianceMoves = (events) => (events ?? []).filter((e) => e.checked_by && e.action_type === 'alliance_partnership').sort(byDateThenId);
-/** Records with a named partner on both ends: not the market and not "Other partners". The network view needs five of these. */
-export const namedPairs = (alliances) => alliances.filter((e) => e.target && e.target !== 'market' && e.target !== 'Other' && ACTORS.includes(e.target) && e.target !== e.actor);
-export const showNetwork = (alliances) => namedPairs(alliances).length >= 5;
-/** The first clause of a summary, clipped at a word boundary, for a partner label until the data carries a partner name. */
-export function firstClause(text, max = 64) {
-  const s = String(text ?? '').split(/[,;:，；：、]/)[0].trim();
-  if (s.length <= max) return s;
-  const cut = s.slice(0, max);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 24)).trim()}…`;
-}
 
 // ── Week ribbon (H1) and week strip ──
 /** The 13 ISO weeks ending with the week of `end`, each with its moves in signal order (stacks read as composition). */

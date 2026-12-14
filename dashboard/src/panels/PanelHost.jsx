@@ -16,7 +16,7 @@ import { MoveResponse } from '../components/MoveResponse.jsx';
 import { ObjectLink } from '../components/ObjectLink.jsx';
 import { Actor, PlatformName } from '../components/PlatformLogo.jsx';
 import { useCopy } from '../components/Toast.jsx';
-import { History, Waypoints } from 'lucide-react';
+import { History } from 'lucide-react';
 import { Check, CheckCheck } from 'lucide-react';
 import { usePanels } from './context.js';
 
@@ -286,7 +286,6 @@ function ActorPanel({ id }) {
           {rated(p.current)}
           <p className="text-meta text-ink-2"><LinkedText text={pick(p.current, 'reason')} /></p>
           <Ids ids={p.current.evidence_ids} />
-          <Button variant="ghost" size="sm" className="self-start" onClick={() => navigate(buildHash('analytics', 'timeline', { range: 'all', ev: id }))}><Waypoints size={14} aria-hidden /> {t('showEvidenceOnTimeline')}</Button>
           {p.history.length === 1 && <p className="text-label text-muted">{t('oneRound', { date: p.current.rated_date })}</p>}
           {p.previous && p.previous.verdict !== p.current.verdict && (
             <Callout icon={History}>{t('changedFromOn', { v: t(`v_${p.previous.verdict}`), date: p.current.rated_date })}</Callout>
@@ -315,7 +314,6 @@ function ActorPanel({ id }) {
             <dt>{t('resource_similarity')}</dt><dd>{t(`r_${o.current.resource_similarity}`)}</dd>
           </dl>
           {rated(o.current)}
-          <Button variant="ghost" size="sm" className="self-start" onClick={() => navigate(buildHash('analytics', 'timeline', { range: 'all', ev: id }))}><Waypoints size={14} aria-hidden /> {t('showEvidenceOnTimeline')}</Button>
           <div>
             <h3 className="subhead">{t('profileTitle')}</h3>
             <dl className="facts [grid-template-columns:120px_minmax(0,1fr)]">

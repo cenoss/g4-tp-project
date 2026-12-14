@@ -2,9 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
-  appRatings, arcHeights, c1Model, c1Sentence, chainOf, chained, compactCount, countInRange, coverageItems, firstClause, headlineMove,
-  isoWeekOf, nextDir, parseSort, placeLabels, readCoverage, ribbonWeeks, showNetwork, signedPts, sortRows, timeAxis, uncoveredSpans,
-  uploadsModel, weekStart, weeksBetween, windowQualifier, youtubeSnapshot, RATING_RANK,
+  appRatings, c1Model, c1Sentence, compactCount, coverageItems, headlineMove, isoWeekOf, nextDir, parseSort, readCoverage, ribbonWeeks, signedPts, sortRows, uncoveredSpans, weekStart, weeksBetween, windowQualifier, youtubeSnapshot, RATING_RANK,
 } from './viz.js';
 
 const manifest = {
@@ -61,43 +59,7 @@ test('coverage: per-actor windows, never-reached sources and the pending span', 
   assert.deepEqual(windowQualifier(null, '2026-08-01'), []);
 });
 
-test('time axis: monthly ticks over 90 days (not one), quarterly over 23 months, years on January and the first tick', () => {
-  const a = timeAxis('2026-09-07', '2026-12-06', 100, 900);
-  assert.deepEqual(a.ticks.map((t) => t.date), ['2026-10-01', '2026-11-01', '2026-12-01']);
-  assert.equal(a.ticks[0].year, '2026');
-  assert.equal(a.ticks[1].year, null);
-  assert.ok(a.weeks.length >= 12, 'Monday marks at 90 days');
-  assert.ok(a.x('2026-12-06') > a.x('2026-09-07'));
-  assert.equal(Math.round(a.x('2026-09-07')), 100);
-  const b = timeAxis('2025-01-01', '2026-12-06', 100, 900);
-  assert.deepEqual(b.ticks.map((t) => t.date), ['2025-01-01', '2025-04-01', '2025-07-01', '2025-10-01', '2026-01-01', '2026-04-01', '2026-07-01', '2026-10-01']);
-  assert.equal(b.ticks.find((t) => t.date === '2026-01-01').year, '2026');
-  assert.equal(b.weeks.length, 0);
-});
-
 const ev = (id, date, actor, extra = {}) => ({ event_id: id, event_date: date, actor, signal: 'neutral', relevance: 'low', responds_to: null, checked_by: 'x', ...extra });
-
-test('response chains, arcs and label collisions', () => {
-  const events = [ev('A', '2026-09-24', 'Google'), ev('B', '2026-11-16', 'Google', { responds_to: 'A', lag_days: 53 }), ev('C', '2026-12-01', 'Google', { responds_to: 'A', lag_days: 68 }), ev('D', '2026-10-01', 'Meta')];
-  const c = chainOf('A', events);
-  assert.deepEqual([...c.ids].sort(), ['A', 'B', 'C']);
-  assert.equal(chainOf('B', events).answers.event_id, 'A');
-  assert.equal(chainOf('D', events).answeredBy.length, 0);
-  assert.deepEqual([...chained(events)].sort(), ['A', 'B', 'C']);
-  const h = arcHeights([{ id: 'B', source: 'A', lag: 53 }, { id: 'C', source: 'A', lag: 68 }], 30);
-  assert.ok(h.get('C') > h.get('B'), 'later answers to one source nest above the earlier one');
-  assert.ok(h.get('B') < 30);
-  const kept = placeLabels([{ id: 'x', x: 100, y: 10, priority: 53 }, { id: 'y', x: 110, y: 12, priority: 68 }, { id: 'z', x: 300, y: 10, priority: 27 }]);
-  assert.deepEqual([...kept].sort(), ['x', 'z'], 'the shorter lag keeps its label when two sit within 28 px');
-});
-
-test('range counts show why two presets can match', () => {
-  const events = [ev('A', '2026-09-02', 'CNA'), ev('B', '2026-11-16', 'Google'), ev('C', '2026-12-01', 'Google', { checked_by: null })];
-  assert.equal(countInRange(events, 'r90', '2026-12-06'), 1);
-  assert.equal(countInRange(events, 'r12', '2026-12-06'), 2);
-  assert.equal(countInRange(events, 'all', '2026-12-06'), 2);
-});
-
 const fig = (id, subject, metric, period, value, extra = {}) => ({ figure_id: id, subject, metric, detail: null, period, value, unit: 'pct', source_name: 's', ...extra });
 const figs = [
   fig('F1', 'ETtoday', 'weekly_use_pct', 2024, 36), fig('F2', 'ETtoday', 'weekly_use_pct', 2025, 34), fig('F3', 'ETtoday', 'weekly_use_pct', 2026, 38),
@@ -121,22 +83,6 @@ test('C1: stable order by latest-year use, missing trust stays null, and the com
   assert.equal(c1Sentence(c1Model(figs.filter((f) => f.subject !== 'ETtoday')), '2026'), null);
 });
 
-test('uploads: Shorts share is shorts ÷ all, and the run month is partial and labelled', () => {
-  const rows = [
-    fig('U1', 'TVBS', 'youtube_videos', '2026-11', 5382, { detail: 'all', unit: 'count' }), fig('U2', 'TVBS', 'youtube_videos', '2026-11', 3435, { detail: 'shorts', unit: 'count' }),
-    fig('U3', 'TVBS', 'youtube_videos', '2026-12', 849, { detail: 'all', unit: 'count', source_name: 'YouTube Data API v3, uploads playlist, 2026-12-01 to 2026-12-05' }),
-    fig('U4', 'TVBS', 'youtube_videos', '2026-12', 534, { detail: 'shorts', unit: 'count' }),
-  ];
-  const m = uploadsModel(rows, '2026-12-06');
-  const [nov, dec] = m.series[0].months;
-  assert.equal(nov.share, 63.8);
-  assert.equal(nov.partial, false);
-  assert.equal(dec.partial, true);
-  assert.equal(dec.to, '2026-12-05');
-  assert.equal(m.max, 5382);
-  assert.equal(uploadsModel([], '2026-12-06').max, 0);
-});
-
 test('C3 snapshot, compact counts and app ratings as reported', () => {
   const rows = [
     fig('S1', 'ETtoday', 'youtube_subscribers', '2026-12-05', 836000, { unit: 'count' }), fig('V1', 'ETtoday', 'youtube_views', '2026-12-05', 892402320, { unit: 'count' }),
@@ -152,14 +98,6 @@ test('C3 snapshot, compact counts and app ratings as reported', () => {
   ]);
   assert.equal(apps.rows[1].google_play, null, 'a store with no figure is null, not 0');
   assert.equal(apps.date, '2026-12-05');
-});
-
-test('alliances: the network needs five named pairs; partner labels come from the summary until a name exists', () => {
-  const al = (id, target) => ev(id, '2026-10-01', 'Google', { action_type: 'alliance_partnership', target });
-  assert.equal(showNetwork([al('1', 'market'), al('2', 'Other'), al('3', 'LINE')]), false);
-  assert.equal(showNetwork(['LINE', 'Meta', 'TVBS', 'SETN', 'YouTube'].map((t, i) => al(String(i), t))), true);
-  assert.equal(firstClause('Google and AI Foundation open a Taiwan media AI lab, with 12 partners'), 'Google and AI Foundation open a Taiwan media AI lab');
-  assert.ok(firstClause('x'.repeat(10) + ' ' + 'word '.repeat(30)).endsWith('…'));
 });
 
 test('ribbon weeks and the headline move', () => {

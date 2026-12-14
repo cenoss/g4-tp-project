@@ -432,7 +432,6 @@
   /* Chart system: legend keys, readout, marks, toolbar, coverage */
   .key-hatch { width: 14px; height: 10px; border-radius: 2px; border: 1px solid var(--axis); background: repeating-linear-gradient(135deg, var(--axis) 0 1.5px, transparent 1.5px 5px); }
   .key-hollow { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink-2); }
-  .key-solid { width: 14px; height: 10px; border-radius: 2px; background: var(--ink-2); }
   .key-ring-ink { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); }
   .key-brief { width: 14px; height: 0; border-top: 2px solid var(--ink); }
   .key-tick { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid var(--ink); }
@@ -493,7 +492,6 @@
   .v2-quad.priority { background: color-mix(in srgb, var(--rival-soft) 60%, var(--surface)); }
   .v2-xlabel { @apply flex justify-between text-label text-muted; grid-column: 2; }
   .v3-detail { @apply rounded-md border border-rule bg-surface-2 p-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-meta; min-height: 44px; }
-  .v3-banner { @apply flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-rule-strong bg-surface-2 px-3 py-2 text-meta mb-3; box-shadow: inset 3px 0 0 var(--ink); }
   .v3-scroll { @apply overflow-x-auto; }
 
   /* 3.25 App shell */

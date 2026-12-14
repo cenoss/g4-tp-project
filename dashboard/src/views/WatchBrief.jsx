@@ -110,7 +110,7 @@ function Moves({ brief }) {
 
   return (
     <Card as="section" aria-labelledby="sec-moves">
-      <Header level={2} id="sec-moves" title={t('movesTitle')} sub={t('moveShortPortSub')} desc={t('movesSub')} meta={<a className="text-link text-meta" href={buildHash('analytics', 'timeline', { wk: brief.week, range: 'all' })}>{t('seeWeekOnTimeline')}</a>} />
+      <Header level={2} id="sec-moves" title={t('movesTitle')} sub={t('moveShortPortSub')} desc={t('movesSub')} />
       {errors.events && <FileError file="events.json" />}
       {brief.moves.length === 0 ? (
         <State kind="quiet" size="sm">{t('quietWeek')}</State>

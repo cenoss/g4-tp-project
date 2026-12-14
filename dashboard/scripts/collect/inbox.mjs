@@ -22,7 +22,7 @@ export const FOLDERS = {
   company_registration: { files: ['figures.csv'], note: 'Registered capital of NOWnews, TVBS and SETN (fields still to be confirmed)' },
 };
 const GOVERNMENT = new Set(['legislative_yuan', 'ncc_decisions', 'fair_trade_commission']);
-const FIGURE_METRICS = ['weekly_use_pct', 'trust_pct', 'news_use_pct', 'traffic_share_pct', 'youtube_subscribers', 'youtube_views', 'youtube_videos', 'app_rating', 'revenue_ntd_m', 'capital_ntd_m'];
+const FIGURE_METRICS = ['weekly_use_pct', 'trust_pct', 'news_use_pct', 'traffic_share_pct', 'youtube_subscribers', 'youtube_views', 'app_rating', 'revenue_ntd_m', 'capital_ntd_m'];
 const FIGURE_UNITS = ['pct', 'count', 'rating', 'ntd_m'];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const URL_OK = /^https?:\/\/\S+$/;

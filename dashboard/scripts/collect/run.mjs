@@ -111,7 +111,7 @@ if (!dryRun) {
 }
 if (youtube.report.channels.length) {
   console.log(`YouTube channels (quota ${youtube.report.quota_units} of ${youtube.QUOTA_STOP} units${youtube.report.quota_stopped ? ', STOPPED at the limit' : ''}):`);
-  for (const c of youtube.report.channels) console.log(`  ${c.subject.padEnd(8)} ${c.handle.padEnd(13)} ${c.channel_id ?? '—'}  "${c.title ?? '—'}"  subs ${c.subscribers ?? '—'}  uploads read ${c.uploads_read}  ${c.status}`);
+  for (const c of youtube.report.channels) console.log(`  ${c.subject.padEnd(8)} ${c.handle.padEnd(13)} ${c.channel_id ?? '—'}  "${c.title ?? '—'}"  subs ${c.subscribers ?? '—'}  ${c.status}`);
 }
 const skipped = summary.robots.filter((r) => r.skipped_paths.length || r.robots !== 'read');
 console.log(`Staged ${staging.stats.added} new rows (${staging.stats.duplicates} duplicates, ${staging.stats.capped} over the weekly cap).`);

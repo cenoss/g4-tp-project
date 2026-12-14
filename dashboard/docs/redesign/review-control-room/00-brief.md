@@ -39,7 +39,7 @@ Management reads a finished, calm newsroom ledger. Analysts work a queue: triage
   components where they fit; no second design system.
 - `dashboard/src/lib/i18n.jsx` — every string in zh and en.
 - `dashboard/docs/redesign/*` — earlier redesign and dataviz specs.
-- `G4_PRD_v4.md` — §3.4 (review, approvals H4) and the review-mode lines.
+- `G4_PRD.md` — §3.4 (review, approvals H4) and the review-mode lines.
 
 ## Constraints
 - The working tree has **uncommitted user changes** across `dashboard/`. Never revert, reformat or overwrite them.

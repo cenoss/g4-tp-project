@@ -19,7 +19,7 @@ Rendering order after a change: `snapshot` → `voice` → `render` → `srt`.
 
 ## Data
 
-Every number on screen is read from `src/data/snapshot.json`, which `npm run snapshot` builds from `dashboard/public/data` (and `G4_PRD_v4.md` for text). No scene hardcodes a figure. Items show as approved only if their status in the data is "approved"; otherwise "Draft". Claims the data does not verify are tagged "Unverified". Figures show their source ("Reuters Institute DNR 2026").
+Every number on screen is read from `src/data/snapshot.json`, which `npm run snapshot` builds from `dashboard/public/data` (and `G4_PRD.md` for text). No scene hardcodes a figure. Items show as approved only if their status in the data is "approved"; otherwise "Draft". Claims the data does not verify are tagged "Unverified". Figures show their source ("Reuters Institute DNR 2026").
 
 ## Voice
 

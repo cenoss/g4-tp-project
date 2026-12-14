@@ -102,15 +102,42 @@
 .tm-role { margin: 4px 0 10px; max-width: 26ch; font-size: var(--text-label); font-weight: 600; line-height: var(--lh-label); color: color-mix(in srgb, var(--accent) 62%, #fff); text-wrap: balance; }
 .tm-blurb { margin: 0; max-width: 32ch; font-size: var(--text-body); line-height: var(--lh-body); color: rgb(255 255 255 / .8); text-wrap: pretty; }
 
-.tm-foot {
-  position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 18px;
-  margin-bottom: 36px;
-  font-size: var(--text-meta); color: rgb(255 255 255 / .7);
+.tm-count { font-family: var(--font-mono); font-size: var(--text-label); color: rgb(255 255 255 / .75); }
+.tm-again { min-height: 44px; margin-left: auto; padding: 0 4px; border: 0; background: none; font-size: var(--text-meta); color: var(--lamp); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* How to play: a lamp-edged panel at the top of the stage, above the fold, that ticks off each step. */
+.tm-how {
+  position: relative; z-index: 2; display: flex; gap: 14px; align-items: flex-start;
+  width: min(640px, 100%); margin: 0 auto 40px; padding: 16px 20px;
+  border: 1.5px solid var(--lamp); border-radius: var(--radius-lg);
+  background: rgb(20 23 31 / .88); box-shadow: 0 0 0 6px rgb(242 182 50 / .10), 0 0 40px -6px rgb(242 182 50 / .35);
+  text-align: left; color: #fff;
 }
-.tm-hint { color: #fff; font-weight: 500; }
-.tm-stage[data-all] .tm-hint { color: var(--lamp); }
-.tm-count { font-family: var(--font-mono); font-size: var(--text-label); }
-.tm-again { min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; color: var(--lamp); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tm-how-icon { flex: none; margin-top: 2px; color: var(--lamp); }
+.tm-how-body { min-width: 0; flex: 1; }
+.tm-how-title { margin: 0 0 8px; font-family: var(--font-serif); font-size: 1.125rem; font-weight: 600; line-height: var(--lh-card); color: var(--lamp); }
+.tm-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: var(--text-body); line-height: var(--lh-body); }
+.tm-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.tm-step-n {
+  flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-top: 1px; border-radius: 50%;
+  border: 1.5px solid var(--lamp); font-family: var(--font-mono); font-size: var(--text-label); font-weight: 700; color: var(--lamp);
+  transition: background var(--dur-base), color var(--dur-base);
+}
+.tm-steps li[data-done] .tm-step-n { background: var(--lamp); color: var(--night); }
+.tm-steps li[data-done] > span:last-child { color: rgb(255 255 255 / .62); }
+.tm-keys { display: block; font-size: var(--text-label); color: rgb(255 255 255 / .62); }
+.tm-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; padding-top: 6px; border-top: 1px solid rgb(255 255 255 / .12); }
+.tm-pips { display: inline-flex; gap: 6px; }
+.tm-pips span { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--accent); transition: background var(--dur-base); }
+.tm-pips span[data-lit] { background: var(--accent); }
+
+/* Nudge: after the arrival sweep, if nobody has been signalled, every photo pings twice in lamp light. */
+.tm-photo::before {
+  content: ''; position: absolute; z-index: 4; inset: -8px; border-radius: 50%; border: 2px solid var(--lamp);
+  opacity: 0; pointer-events: none;
+}
+.tm-shore[data-nudge] .tm-member:not([data-lit]) .tm-photo::before { animation: tm-ping 1100ms var(--ease-out) calc(var(--i) * 90ms) 2; }
+@keyframes tm-ping { 0% { opacity: .9; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.22); } }
 
 /* ── Reactions: accent strokes drawn round the photo; each plays once, holds, then fades. ── */
 .tm-react {
@@ -203,6 +230,7 @@
   .tm-photo:focus-visible { outline-offset: 14px; }
   .tm-name { font-size: 1.25rem; }
   .tm-blurb { max-width: 36ch; }
+  .tm-how { padding: 14px 16px; margin-bottom: 36px; }
   .tm-beam[data-mode='aim'] { opacity: .45; }
 }
 
@@ -214,7 +242,7 @@
 }
 
 @media print {
-  .tm-lamp, .tm-beam, .tm-react, .tm-badge, .tm-foot { display: none !important; }
+  .tm-lamp, .tm-beam, .tm-react, .tm-badge, .tm-how { display: none !important; }
   .tm-stage { margin: 0; padding: 0; background: none; color: inherit; border: 0; }
   .tm-member { break-inside: avoid; margin-top: 0 !important; }
   .tm-name, .tm-blurb { color: #000; }

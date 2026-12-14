@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BadgeCheck, ChartColumn, Code, Languages, Workflow } from 'lucide-react';
+import { BadgeCheck, ChartColumn, Check, Code, Languages, MousePointerClick, Workflow } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { Header } from '../components/ui.jsx';
 import { MEMBERS } from './team/members.js';
@@ -30,6 +30,7 @@ export default function Team() {
   const [plays, setPlays] = useState({}); // id → replay counter, the key that restarts that member's reaction
   const [signaled, setSignaled] = useState(() => new Set());
   const [said, setSaid] = useState('');
+  const [nudge, setNudge] = useState(false);
 
   const startSweep = () => {
     if (reducedMotion()) { setMode('aim'); return; }
@@ -50,7 +51,8 @@ export default function Team() {
 
   useEffect(() => {
     if (mode !== 'sweep') return undefined;
-    const id = setTimeout(() => setMode('aim'), SWEEP_MS);
+    // When the sweep ends and nobody has been signalled yet, the photos pulse twice to show they can be pressed.
+    const id = setTimeout(() => { setMode('aim'); if (lit.current.size === 0) setNudge(true); }, SWEEP_MS);
     return () => clearTimeout(id);
   }, [mode, sweepKey]);
 
@@ -67,6 +69,7 @@ export default function Team() {
       setAngle((-Math.atan2(dx, dy) * 180) / Math.PI);
     }
     setMode('aim');
+    setNudge(false);
     setPlays((p) => ({ ...p, [m.id]: (p[m.id] ?? 0) + 1 }));
     const wasAll = lit.current.size === MEMBERS.length;
     lit.current.add(m.id);
@@ -88,13 +91,32 @@ export default function Team() {
         <span className="tm-lamp" aria-hidden />
         <span key={sweepKey} className="tm-beam" data-mode={mode} style={{ '--beam': `${angle}deg` }} aria-hidden />
 
-        <div className="tm-foot">
-          <span className="tm-hint">{all ? t('teamHintDone') : t('teamHint')}</span>
-          <span className="tm-count tnum">{t('teamCount', { n: signaled.size, total: MEMBERS.length })}</span>
-          <button type="button" className="tm-again" onClick={startSweep}>{t('teamSweep')}</button>
+        {/* How to play: numbered steps that tick off as the visitor goes, with progress and a replay. */}
+        <div className="tm-how" aria-labelledby="tm-how-title">
+          <MousePointerClick className="tm-how-icon" size={22} aria-hidden />
+          <div className="tm-how-body">
+            <h2 className="tm-how-title" id="tm-how-title">{all ? t('teamHintDone') : t('teamHowTitle')}</h2>
+            <ol className="tm-steps">
+              {[
+                [signaled.size > 0, <>{t('teamStep1')} <span className="tm-keys">{t('teamStep1Keys')}</span></>],
+                [signaled.size > 0, t('teamStep2')],
+                [all, t('teamStep3')],
+              ].map(([done, text], i) => (
+                <li key={i} data-done={done || undefined}>
+                  <span className="tm-step-n" aria-hidden>{done ? <Check size={13} strokeWidth={3} /> : i + 1}</span>
+                  <span>{text}{done && <span className="sr-only"> ({t('teamStepDone')})</span>}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="tm-progress">
+              <span className="tm-count tnum">{t('teamCount', { n: signaled.size, total: MEMBERS.length })}</span>
+              <span className="tm-pips" aria-hidden>{MEMBERS.map((m) => <span key={m.id} style={{ '--accent': m.accent }} data-lit={signaled.has(m.id) || undefined} />)}</span>
+              <button type="button" className="tm-again" onClick={startSweep}>{t('teamSweep')}</button>
+            </div>
+          </div>
         </div>
 
-        <ul className="tm-shore" data-sweep={mode === 'sweep' || undefined} key={`s${sweepKey}`}>
+        <ul className="tm-shore" data-sweep={mode === 'sweep' || undefined} data-nudge={nudge || undefined} key={`s${sweepKey}`}>
           {MEMBERS.map((m, i) => {
             const role = t(`team_${m.id}_role`);
             const Badge = BADGE[m.id];

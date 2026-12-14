@@ -206,7 +206,7 @@ Personas come from Agency Agents (MIT licence, commit 8ae6164), unchanged, with 
 | On demand | Runs page → Run now (queued job) or a fresh run per agent; or Claude Code on request | Live |
 | After Request changes | The note becomes a queued job for the right agent; it starts only when someone clicks Run now | Live |
 | Scheduled | The Evidence Analyst's weekly run (collect, then tag): Mondays 09:00 Taipei, a Cloudflare Cron Trigger | Live |
-| Scheduled | Friday drafting, 09:00 Taipei: the Research Synthesist's check of draft ratings, then the Business Strategist, which adds the draft brief for the last full week (moves, responses, rating changes and triggers by rule) and writes its headline and watch list | Live |
+| Scheduled | Monday drafting from 09:00 Taipei: after collection and the H2 check, the Research Synthesist's check of draft ratings, then the Business Strategist, which drafts the brief for the last full week and any missing week (moves, responses, rating changes and triggers by rule) and writes its headline and watch list | Live |
 
 Only the scheduled runs start on their own; every other run is started by a person. Collect in the review room starts the same run. A run that hits the Claude Pro limit stops, reports and is not retried; the model is never switched without Peter's say.
 
@@ -218,12 +218,12 @@ Only the scheduled runs start on their own; every other run is started by a pers
 |---|---|---|---|
 | ① Collect | Weekly (Monday 09:00 Taipei) or Run now | Evidence Analyst run, step 1 (the collector) | Gather permitted sources; inbox files are uploaded in the review room (Upload a file) |
 | ② Tag | Same run, step 2 | Evidence Analyst | Tag each candidate row or reject it with a reason |
-| ③ H2 Data check | Thursday | Strategy team (Peter applies) | Keep, drop or fix each row in review.csv or the Inbox page; apply-review writes approved rows to public/data |
-| ④ Rate | Friday | Research Synthesist | Draft platform verdicts and rival ratings |
-| ⑤ H3 Ratings check | Friday | Two members | Approve, reject or request changes on each verdict and rating |
-| ⑥ Advise | Friday | Business Strategist | Draft action cards, the weekly brief and its headline |
-| ⑦ H4 Publication check | Friday | Two members | Approve cards, briefs and headline; publish the read-only site |
-| ⑧ Read | Monday | Senior management | Read the six screens (Section 7) |
+| ③ H2 Data check | Monday, after collection | Strategy team (Peter applies) | Keep, drop or fix each row in review.csv or the Inbox page; apply-review writes approved rows to public/data |
+| ④ Rate | Monday, once H2 is cleared | Research Synthesist | Draft platform verdicts and rival ratings |
+| ⑤ H3 Ratings check | Monday–Tuesday | Two members | Approve, reject or request changes on each verdict and rating |
+| ⑥ Advise | Monday, after Rate | Business Strategist | Draft action cards, the weekly brief and its headline |
+| ⑦ H4 Publication check | Monday–Tuesday | Two members | Approve cards, briefs and headline; publish the read-only site |
+| ⑧ Read | Any day; the headline is last week's once approved | Senior management | Read the six screens (Section 7) |
 | ⑨ Decide and act | Monday on | Management, owners | Approve or question cards; owners act |
 | ⑩ Watch | Ongoing | Agents, team | Revisit triggers reopen cards; the cycle repeats |
 

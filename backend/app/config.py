@@ -42,8 +42,9 @@ HALT_COOLDOWN_S = 15 * 60  # after a model limit, runs pause this long
 # Each runs once a week, in this order (one job at a time). WEEKLY_RUN=off disables them (tests, local runs).
 WEEKLY_RUN = _env("WEEKLY_RUN", "on") != "off"
 WEEKLY_HOUR = 9
-SCHEDULE = [  # (meta key, weekday with Monday 0, agent)
-    ("weekly", 0, "evidence-analyst"),
-    ("friday-rate", 4, "research-synthesist"),
-    ("friday-advise", 4, "business-strategist"),
+SCHEDULE = [  # (meta key, weekday with Monday 0, agent, waits for H2): Monday, collection first; the ratings and the
+    # brief for last week follow once the collected rows are checked (H2 empty), so the brief sees last week's moves.
+    ("weekly", 0, "evidence-analyst", False),
+    ("rate", 0, "research-synthesist", True),
+    ("advise", 0, "business-strategist", True),
 ]

@@ -101,12 +101,15 @@ def test_health_status_and_cors(client):
     assert client.post("/internal/weekly").status_code == 404
     assert client.post("/internal/weekly", headers={"x-cron-key": "wrong"}).status_code == 404
     schedule = config.SCHEDULE
-    tomorrow = (datetime.now(timezone(timedelta(hours=8))).weekday() + 1) % 7
-    config.SCHEDULE = [(k, tomorrow, a) for k, _, a in schedule]  # not today: nothing starts
+    config.SCHEDULE = [(k, 7, a, h2) for k, _, a, h2 in schedule]  # a day that never comes: nothing starts
     try:
         assert client.post("/internal/weekly", headers={"x-cron-key": "test-secret-not-real"}).json() == {"ok": True, "weekly": "not due", "pending": False}
     finally:
         config.SCHEDULE = schedule
+    from app.main import weekly_if_due
+    tpe = timezone(timedelta(hours=8))
+    early = datetime(2026, 12, 14, 8, 0, tzinfo=tpe)  # Monday before 09:00
+    assert client.portal.call(weekly_if_due, early) == "not due"
     s = client.get("/api/status").json()
     assert s["ok"] and s["required"] == 2 and "ShihminLo" in s["reviewers"]
     pre = client.options("/api/decide", headers={"Origin": ORIGIN, "Access-Control-Request-Method": "POST",
@@ -288,17 +291,28 @@ def test_inbox_upload_from_the_room(client):
     assert e["events"] == 1, e
 
 
-def test_friday_drafting_adds_the_week_brief(client):
-    """Friday: the Business Strategist's run first adds a draft brief for the last full week, rules filled in."""
-    from app import jobs
-    week = client.portal.call(jobs.add_week_brief, "2026-12-07")  # a Monday: the week before is 2026-W49
-    assert week == "2026-W49"
-    assert client.portal.call(jobs.add_week_brief, "2026-12-11") is None  # once a week
+def test_monday_drafting_adds_and_backfills_week_briefs(client):
+    """Monday: the Business Strategist's run first adds a draft brief for every week after the newest brief, up to the
+    last full week, rules filled in; once a week; a later run refreshes an unapproved brief whose moves changed."""
+    from app import jobs, store
+    newest = max(b["week"] for b in client.get("/api/data/watch_briefs.json").json())
+    weeks = client.portal.call(jobs.add_week_brief, "2026-12-07")  # a Monday: the last full week is 2026-W49
+    assert weeks and weeks[-1] == "2026-W49" and all(w > newest for w in weeks) and weeks == sorted(weeks)
+    assert client.portal.call(jobs.add_week_brief, "2026-12-11") == []  # once a week, nothing changed
     brief = next(b for b in client.get("/api/data/watch_briefs.json").json() if b["week"] == "2026-W49")
     assert (brief["period_start"], brief["period_end"], brief["status"], brief["headline_en"]) == ("2026-11-30", "2026-12-06", "draft", None)
     google = next(m for m in brief["moves"] if m["event_id"] == "EV-20261201-901")  # verified earlier, tagged high
     assert google["response"] in ("cooperate_adapt", "respond_fast") and google["rec_ids"] == []
     assert any(t["trigger"] == "platform_move" and t["player"] == "Google" for t in brief["triggers_fired"])
+
+    async def written_then_new_move():
+        async with store.WRITE_LOCK:
+            b = next(x for x in await store.read_file("watch_briefs.json") if x["week"] == "2026-W49")
+            await store.replace_record("watch_briefs.json", "2026-W49", {**b, "headline_en": "old", "headline_zh": "舊", "moves": b["moves"][1:]})
+            return await jobs.add_week_brief("2026-12-10")
+    assert client.portal.call(written_then_new_move) == ["2026-W49"]  # moves differ from the rules: rebuilt, headline cleared
+    brief = next(b for b in client.get("/api/data/watch_briefs.json").json() if b["week"] == "2026-W49")
+    assert brief["headline_en"] is None and any(m["event_id"] == "EV-20261201-901" for m in brief["moves"])
     m = client.get("/api/data/manifest.json").json()
     assert m["headline_en"] is None and m["headline_status"] == "draft"  # the Harbor waits for H4 approval
     peter = login(client, "Peter", "peter-test-password")

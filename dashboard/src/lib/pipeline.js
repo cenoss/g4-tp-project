@@ -4,7 +4,7 @@ import { GATE_KINDS } from './roomNav.js';
 import { queueCounts } from './queue.js';
 
 /** The scheduled runs (backend config.SCHEDULE): weekday (Monday 0) and hour, Taipei time. */
-export const SCHEDULE = { 'evidence-analyst': { day: 0, hour: 9 }, 'research-synthesist': { day: 4, hour: 9 }, 'business-strategist': { day: 4, hour: 9 } };
+export const SCHEDULE = { 'evidence-analyst': { day: 0, hour: 9 }, 'research-synthesist': { day: 0, hour: 9 }, 'business-strategist': { day: 0, hour: 9 } };
 
 /** The next scheduled run of an agent, as a Taipei date (YYYY-MM-DD) and hour, from `now` (a Date). */
 export function nextRun(agent, now = new Date()) {

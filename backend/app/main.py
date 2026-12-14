@@ -61,21 +61,26 @@ publisher = Publisher()
 runner = jobs.Runner(on_change=publisher.mark_dirty)
 
 
-async def weekly_if_due():
-    """The scheduled runs (config.SCHEDULE): the first of today's that has not run this week starts, once the one before
-    it has ended. Recorded in meta, so each runs once a week. Returns what happened. Called every minute while the API
-    is up, and by the Worker's cron (which wakes it and keeps calling while a run is going)."""
-    now = datetime.now(timezone(timedelta(hours=8)))
-    today = [(key, agent) for key, day, agent in config.SCHEDULE if day == now.weekday()]
-    if not today or now.hour < config.WEEKLY_HOUR:
-        return "not due"
+async def weekly_if_due(now=None):
+    """The scheduled runs (config.SCHEDULE), in order: the first that is due this week and has not run starts, once the
+    one before it has ended. A run whose day has passed still starts later in the same week (a missed Monday catches up
+    when the API is next awake). A run marked "waits for H2" starts only when no collected row is waiting for a person.
+    Recorded in meta, so each runs once a week. Returns what happened. Called every minute while the API is up, and by
+    the Worker's cron (which wakes it and keeps calling while a run is going)."""
+    now = now or datetime.now(timezone(timedelta(hours=8)))
+    passed = lambda day: day < now.weekday() or (day == now.weekday() and now.hour >= config.WEEKLY_HOUR)  # noqa: E731
     week = now.strftime("%G-W%V")
-    due = [(key, agent) for key, agent in today if ((await store.get_meta(key)) or {}).get("week") != week]
+    sched = [(key, agent, h2) for key, day, agent, h2 in config.SCHEDULE if passed(day)]
+    if not sched:
+        return "not due"
+    due = [(key, agent, h2) for key, agent, h2 in sched if ((await store.get_meta(key)) or {}).get("week") != week]
     if not due:
         return "already ran this week"
     if runner.running or runner.halted:
         return "busy"  # the minute loop tries again
-    key, agent = due[0]
+    key, agent, h2 = due[0]
+    if h2 and await jobs.inbox_rows():
+        return "waiting for H2"  # starts once Peter has applied the checked rows
     try:
         job = await runner.start_or_drop(await runner.add_fresh(agent, "schedule"))
     except ReviewError as e:
@@ -142,7 +147,7 @@ async def health():
 
 @app.post("/internal/weekly")
 async def weekly_cron(x_cron_key: Optional[str] = Header(default=None)):
-    """The Worker's cron (Monday and Friday). The Worker never forwards /internal/ from outside; the key is checked
+    """The Worker's cron (Monday 09:00, 09:20, 09:40 Taipei). The Worker never forwards /internal/ from outside; the key is checked
     anyway. `pending` tells the cron to keep calling: a run is going, or one is still due today."""
     if not x_cron_key or not hmac.compare_digest(x_cron_key, config.SESSION_SECRET):
         raise ReviewError("Not found", 404, "not_found")

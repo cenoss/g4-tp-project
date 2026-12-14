@@ -104,10 +104,11 @@ export default {
     }
   },
 
-  // The scheduled runs: Monday the Evidence Analyst (collect, then tag); Friday the Research Synthesist, then the
-  // Business Strategist. Nobody has the room open then, so the cron calls again every minute while a run is going or
-  // one is still due (the container starts the next when the last ends), for at most 14 minutes: that keeps the
-  // container awake for these runs only. A run still going after that ends within the container's idle limit.
+  // The scheduled runs, Monday 09:00, 09:20 and 09:40 Taipei: the Evidence Analyst (collect, then tag), then, once
+  // the collected rows are checked at H2, the Research Synthesist and the Business Strategist (the brief for last
+  // week). Nobody has the room open then, so each cron calls again every minute while a run is going or one is still
+  // due, for at most 14 minutes; the next cron picks up where it ended. Runs waiting for H2 start when Peter applies
+  // the rows (the room keeps the API awake then). A run still going ends within the container's idle limit.
   async scheduled(_event, env, ctx) {
     ctx.waitUntil((async () => {
       const call = () => main(env).fetch('http://do/internal/weekly', { method: 'POST', headers: { 'x-cron-key': env.SESSION_SECRET } })

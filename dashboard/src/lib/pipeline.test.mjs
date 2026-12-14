@@ -8,9 +8,9 @@ test('the next scheduled run, in Taipei time', () => {
   // Monday 14 Dec 2026, 00:30 UTC = 08:30 Taipei: the Monday run is still ahead today.
   assert.deepEqual(nextRun('evidence-analyst', new Date('2026-12-14T00:30:00Z')), { date: '2026-12-14', hour: 9 });
   assert.deepEqual(nextRun('evidence-analyst', new Date('2026-12-14T01:30:00Z')), { date: '2026-12-21', hour: 9 });
-  assert.deepEqual(nextRun('business-strategist', new Date('2026-12-14T01:30:00Z')), { date: '2026-12-18', hour: 9 });
+  assert.deepEqual(nextRun('business-strategist', new Date('2026-12-14T01:30:00Z')), { date: '2026-12-21', hour: 9 });
   // Sunday 23:30 UTC is already Monday in Taipei.
-  assert.deepEqual(nextRun('research-synthesist', new Date('2026-12-17T23:30:00Z')), { date: '2026-12-18', hour: 9 });
+  assert.deepEqual(nextRun('research-synthesist', new Date('2026-12-17T23:30:00Z')), { date: '2026-12-21', hour: 9 });
 });
 
 test('the steps show where the week stands', () => {

@@ -19,7 +19,7 @@ from . import config, store
 from .model import (ACTION_TYPES, ACTORS, HORIZONS, MONITORING, PRIORITIES, RATINGS, RELEVANCE, SIGNALS,
                     TRIGGERS, VERDICTS, card_issues, fired_triggers, monitoring_for, rating_changes, suggested_response,
                     verdict_for)
-from .rules import KINDS, ReviewError, clear_approvals, find_record, item_id, parse_id, taipei_today
+from .rules import KINDS, ReviewError, clear_approvals, find_record, item_id, parse_id, review_state, taipei_today
 from .schema import VALIDATORS, SchemaError
 
 AGENTS = ["evidence-analyst", "research-synthesist", "business-strategist"]
@@ -114,7 +114,7 @@ Verified records: {await _records()}
 Reply with ONLY one JSON object: the revised item with the same field names (you may leave fields you do not change as they are). No other text."""
 
 
-NEW_BRIEF = ("A brief whose headline_en is null is this week's new brief: its moves and responses were filled by the rules. "
+NEW_BRIEF = ("A brief whose headline_en is null is a new or refreshed brief: its moves and responses were filled by the rules. "
              "Return it with headline_en and headline_zh (one sentence each: the week's most important change, or "
              "\"No change this week.\" / \"本週無變化。\"), watch_next (dated items from the records, or []) and, for each "
              "move, rec_ids naming existing action cards that answer it (or []).\n")
@@ -227,31 +227,59 @@ async def apply_revision(item, revised, protect_approved=False):
     return changed
 
 
-async def add_week_brief(today=None):
-    """Friday drafting (PRD §5 step ⑥): a draft brief for the last full week (Monday to Sunday), made once, at the start
-    of a Business Strategist run. Code fills the rule-based parts: the verified platform and rival moves with their §2.3
-    responses, rating changes and fired triggers. The agent then writes the headline, watch_next and the moves' rec_ids
-    in the same run, and two members approve it at H4. Returns the week added, or None. Caller holds WRITE_LOCK."""
-    day = date.fromisoformat(today or taipei_today())
-    start = day - timedelta(days=day.weekday() + 7)
+BACKFILL_WEEKS = 8  # how far back a missing brief is still drafted
+
+
+async def _week_parts(start):
+    """The rule-based parts of the brief for the week starting `start` (a Monday): verified moves with their §2.3
+    responses, rating changes and fired triggers."""
     frm, to = start.isoformat(), (start + timedelta(days=6)).isoformat()
-    week = start.strftime("%G-W%V")
-    briefs = await store.read_file("watch_briefs.json")
-    if any(b["week"] == week for b in briefs):
-        return None
     events, verdicts = await store.read_file("events.json"), await store.read_file("verdicts.json")
     moves = []
     for e in sorted(events, key=lambda e: (e["event_date"], e["event_id"])):
         if e.get("checked_by") and frm <= e["event_date"] <= to and (resp := suggested_response(e, verdicts)):
             moves.append({"event_id": e["event_id"], "response": resp, "rec_ids": []})
-    brief = {"week": week, "period_start": frm, "period_end": to, "run_date": day.isoformat(),
-             "headline_en": None, "headline_zh": None, "moves": moves,
-             "rating_changes": rating_changes(verdicts, await store.read_file("outlets.json"), frm, to),
-             "triggers_fired": fired_triggers(events, await store.read_file("figures.csv"), frm, to),
-             "watch_next": [], "status": "draft", "approved_by": None}
-    VALIDATORS["watch_briefs.json"]([*briefs, brief])
-    await store.append_records("watch_briefs.json", [brief])
-    return week
+    return {"period_start": frm, "period_end": to, "moves": moves,
+            "rating_changes": rating_changes(verdicts, await store.read_file("outlets.json"), frm, to),
+            "triggers_fired": fired_triggers(events, await store.read_file("figures.csv"), frm, to)}
+
+
+async def add_week_brief(today=None):
+    """Monday drafting (PRD §5 step ⑥), at the start of a Business Strategist run. Code fills the rule-based parts of
+    the brief for the last full week (Monday to Sunday); the agent then writes the headline, watch_next and the moves'
+    rec_ids in the same run, and two members approve it at H4.
+    - Backfill: every week after the newest brief, up to the last full week (at most BACKFILL_WEEKS back), gets a draft.
+    - Refresh: when the last full week's brief is still a draft nobody has approved and its moves changed (rows checked
+      at H2 after it was drafted), its rule-based parts are rebuilt and its headline cleared, so the agent writes it again.
+    Returns the weeks added or refreshed, oldest first ([] if none). Caller holds WRITE_LOCK."""
+    day = date.fromisoformat(today or taipei_today())
+    last = day - timedelta(days=day.weekday() + 7)
+    briefs = await store.read_file("watch_briefs.json")
+    newest = max((b["week"] for b in briefs), default="")
+    starts = [last - timedelta(weeks=n) for n in range(BACKFILL_WEEKS)]
+    starts = sorted(s for s in starts if s.strftime("%G-W%V") > newest)
+    added = []
+    for start in starts:
+        parts = await _week_parts(start)
+        added.append({"week": start.strftime("%G-W%V"), "run_date": day.isoformat(), "headline_en": None,
+                      "headline_zh": None, **parts, "watch_next": [], "status": "draft", "approved_by": None})
+    done = [b["week"] for b in added]
+    if added:
+        VALIDATORS["watch_briefs.json"]([*briefs, *added])
+        await store.append_records("watch_briefs.json", added)
+    week = last.strftime("%G-W%V")
+    current = next((b for b in briefs if b["week"] == week), None)
+    if current and review_state(current) == ("draft", []):
+        parts = await _week_parts(last)
+        if [m["event_id"] for m in parts["moves"]] != [m["event_id"] for m in current.get("moves", [])]:
+            keep = {m["event_id"]: m.get("rec_ids", []) for m in current.get("moves", [])}
+            for m in parts["moves"]:
+                m["rec_ids"] = keep.get(m["event_id"], [])
+            record = {**current, **parts, "run_date": day.isoformat(), "headline_en": None, "headline_zh": None}
+            VALIDATORS["watch_briefs.json"]([record if b is current else b for b in briefs])
+            await store.replace_record("watch_briefs.json", week, record)
+            done.append(week)
+    return done
 
 
 # ---- Inbox (H2): staged rows, the reviewer's columns, and Peter's apply ---------------------------------------
@@ -738,9 +766,9 @@ class Runner:
         else:
             if job["agent"] == "business-strategist":
                 async with store.WRITE_LOCK:
-                    week = await add_week_brief()
-                if week:
-                    await self._log(job["id"], f"added the draft brief for {week}; the agent writes its headline")
+                    weeks = await add_week_brief()
+                if weeks:
+                    await self._log(job["id"], f"added the draft brief for {', '.join(weeks)}; the agent writes the headline")
                     self.on_change()
             prompt = await fresh_prompt(job["agent"], await draft_items(job["agent"]))
         code, out = await self.hermes(job, job["agent"], prompt)

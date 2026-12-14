@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14T03:19:58.750Z",
+  "generated": "2026-12-14T10:25:06.773Z",
   "complete": false,
   "rows": [
     {
@@ -111,6 +111,13 @@
       "time": "2026-12-13T19:44:38.282Z",
       "reviewer": "Helena",
       "item": "brief:2026-W47",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T10:24:05.748Z",
+      "reviewer": "Peter",
+      "item": "outlet:ETtoday:2026-12-06",
       "decision": "approve",
       "job": null
     }

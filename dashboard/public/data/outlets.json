@@ -83,11 +83,13 @@
     ],
     "rated_by": "Research Synthesist (draft)",
     "rated_date": "2026-12-06",
-    "status": "draft",
+    "status": "approved",
     "approvals": [
-      "Helena"
+      "Helena",
+      "Peter"
     ],
-    "approved_by": null
+    "approved_by": "Helena, Peter",
+    "approved_date": "2026-12-14"
   },
   {
     "outlet": "NOWnews",

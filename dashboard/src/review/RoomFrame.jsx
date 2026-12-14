@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, CalendarRange, CircleOff, Clock, Copy, History as HistoryIcon, Info, Keyboard, LoaderCircle, Lock, RadioTower, RotateCw, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, CircleOff, Clock, Copy, History as HistoryIcon, Info, Keyboard, LoaderCircle, Lock, RadioTower, RotateCw, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { buildHash, setQuery } from '../lib/route.js';
 import { useToast } from '../components/Toast.jsx';
@@ -93,16 +93,13 @@ export default function RoomFrame({ section, counts, gateCounts, titleOf, displa
       </header>
 
       <nav className="rm-rail" aria-label={t('roomSections')} ref={railRef}>
-        <a className="rm-guide-link" href={buildHash('review', 'guide')} aria-current={section === 'guide' ? 'page' : undefined}>
-          <BookOpen size={16} aria-hidden /><span>{t('roomGuide')}</span>
-        </a>
         <ol className="rm-rail-list">
           {ROOM_TABS.map((s) => {
             const current = section === s.id ? 'page' : undefined;
             const name = t(s.key);
             let mark;
             if (s.kind === 'gate') mark = <span className={`rm-gmark${gateNeeds(s.id) ? ' is-todo' : ''}`} aria-hidden>{name.split(' · ')[0]}</span>;
-            else { const Icon = s.kind === 'agent' ? AGENT_ICON[s.id] : s.kind === 'home' ? CalendarRange : HistoryIcon; mark = <span className={s.kind === 'agent' ? 'rm-persona-sm' : 'rm-rail-ico'} aria-hidden><Icon size={15} /></span>; }
+            else { const Icon = s.kind === 'agent' ? AGENT_ICON[s.id] : s.kind === 'home' ? BookOpen : HistoryIcon; mark = <span className={s.kind === 'agent' ? 'rm-persona-sm' : 'rm-rail-ico'} aria-hidden><Icon size={15} /></span>; }
             return (
               <li key={s.key} className={`rm-rail-item rm-kind-${s.kind}`} data-stage={stageOf(s.id)}>
                 <a className="rm-rail-link" href={buildHash('review', s.id)} aria-current={current} title={s.does ? `${s.step}. ${t(s.does)} · ${name}` : name}>

@@ -205,7 +205,7 @@ flowchart LR
 
   subgraph Pages["GitHub Pages: one React app"]
     MS["Main site<br/>Harbor, Port, Warehouse, Video"]
-    CR["Control room #/review<br/>This week, H2-H4, agents, History"]
+    CR["Control room #/review<br/>How to use, H2-H4, agents, History"]
   end
 
   S1 --> COL
@@ -378,7 +378,7 @@ The **side menu** follows the week in order. A round code mark (H2, H3, H4) is a
 
 | Menu Item | Shows | You Can |
 |---|---|---|
-| This week | The seven steps (Collect → H2 → Rate → H3 → Advise → H4 → Published) with state (Waiting, Running, Clear, Not run yet), counts and the next step | Jump to the step that needs you |
+| How to use | The start page: signing in, the colour key, the weekly flow step by step (Collect → H2 → Rate → H3 → Advise → H4 → Published) with a link to each page, reviewing one item, keys and problems | Learn the flow, then jump to the step that needs you |
 | 1 Evidence Analyst | Role, reads and writes, schedule, items waiting at its gate, jobs with logs | Run now (collect and tag) |
 | 2 H2 · Data check | Staged rows with filters (Undecided, Keep, Drop, Has fix, Events, Figures) | Keep, Drop, fix fields; Add a record; Upload a file; Collect; Apply (Peter only) |
 | 3 Research Synthesist | As above | Run now (re-check draft ratings) |

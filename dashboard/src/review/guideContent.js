@@ -18,7 +18,7 @@ export const GUIDE = {
       states: 'Each item state has one colour, always with an icon and a word:',
       buttons: 'The three decision buttons:',
     },
-    stageNames: { week: 'This week', agent: 'Agents', h2: 'H2 · Data check', h3: 'H3 · Ratings', h4: 'H4 · Publication', record: 'History' },
+    stageNames: { agent: 'Agents', h2: 'H2 · Data check', h3: 'H3 · Ratings', h4: 'H4 · Publication', record: 'History' },
     stateNames: { running: 'Agent running', changes: 'Changes requested', rejected: 'Rejected', approved: 'Approved' },
     flowTitle: 'The weekly flow, step by step',
     flow: [
@@ -50,7 +50,6 @@ export const GUIDE = {
       ] },
       { stage: 'week', go: undefined, name: 'Published', steps: [
         'About two minutes after the last approval the main site updates by itself. Reload Harbor to see it (your browser may keep the old page for up to 10 minutes).',
-        'This week shows every step as Clear when the week is done.',
       ] },
     ],
     itemTitle: 'Reviewing one item',
@@ -90,7 +89,7 @@ export const GUIDE = {
       states: '每種項目狀態有固定顏色，並一律附上圖示與文字：',
       buttons: '三個決定按鈕：',
     },
-    stageNames: { week: '本週', agent: 'AI 代理', h2: 'H2 · 資料檢查', h3: 'H3 · 評等', h4: 'H4 · 發布', record: '紀錄' },
+    stageNames: { agent: 'AI 代理', h2: 'H2 · 資料檢查', h3: 'H3 · 評等', h4: 'H4 · 發布', record: '紀錄' },
     stateNames: { running: '代理執行中', changes: '已要求修改', rejected: '已退回', approved: '已核准' },
     flowTitle: '每週流程，逐步說明',
     flow: [
@@ -122,7 +121,6 @@ export const GUIDE = {
       ] },
       { stage: 'week', go: undefined, name: '已發布', steps: [
         '最後一次核准約兩分鐘後，主網站會自動更新。重新整理港灣頁即可看到（瀏覽器可能保留舊頁面最多 10 分鐘）。',
-        '一週完成時，「本週」頁的每個步驟都會顯示為完成。',
       ] },
     ],
     itemTitle: '審閱一個項目',

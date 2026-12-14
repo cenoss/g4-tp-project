@@ -213,6 +213,11 @@ export function ribbonWeeks(moves, end, briefs = [], n = 13) {
   }));
 }
 
+const EV_ID = 'EV-\\d{8}-\\d{3}';
+const EV_CITE = new RegExp(`\\s*[(（]\\s*${EV_ID}(?:\\s*[,，、;；]\\s*${EV_ID})*\\s*[)）]|\\s*${EV_ID}`, 'g');
+/** A headline as readers see it: the evidence ids the agent cites in it ("… API (EV-20261209-004).") are taken out. */
+export const withoutEvidenceIds = (text) => (text ? text.replace(EV_CITE, '').replace(/\s+([.,;:!?。，；：！？])/g, '$1').trim() : text);
+
 /**
  * The move behind the approved headline. Uses manifest.headline_event_id when the release names one, then an EV id written in
  * the headline. Failing both, the one move of the headline's brief whose actor is named in the headline; ambiguous or no match: null.

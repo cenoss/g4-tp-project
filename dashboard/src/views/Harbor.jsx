@@ -3,7 +3,7 @@ import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { buildHash, navigate, setQuery, useRoute } from '../lib/route.js';
 import { verdictBoard } from '../lib/model.js';
-import { readCoverage, windowQualifier } from '../lib/viz.js';
+import { readCoverage, windowQualifier, withoutEvidenceIds } from '../lib/viz.js';
 import { WeekRibbon } from '../charts/WeekRibbon.jsx';
 import { Card, Disclaimer, DraftTag, Header, Tag } from '../components/ui.jsx';
 import { useTracking } from '../lib/tracking.jsx';
@@ -126,7 +126,7 @@ function Headline({ brief }) {
   // A headline waiting for sign-off is not published; manifests without a review state (the sample) show theirs.
   // A headline from a brief older than the last full week is not shown: the published files do not change as days pass.
   const published = (manifest?.headline_status ?? 'approved') === 'approved' && (manifest?.sample || !headlineIsStale(brief?.week));
-  const sentence = published ? pick(manifest, 'headline') : null;
+  const sentence = published ? withoutEvidenceIds(pick(manifest, 'headline')) : null;
   return (
     <section className="headline md flex flex-col gap-3" aria-labelledby="headline">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-muted">

@@ -128,3 +128,12 @@ test('table sorting: three states, nulls last, rating order and the URL form', (
   assert.equal(parseSort('nonsense'), null);
   assert.deepEqual([null, 'asc', 'desc'].map(nextDir), ['asc', 'desc', null]);
 });
+
+test('a headline is shown without the evidence ids cited in it', async () => {
+  const { withoutEvidenceIds: w } = await import('./viz.js');
+  assert.equal(w('Google added data to the Search Console API (EV-20261209-004).'), 'Google added data to the Search Console API.');
+  assert.equal(w('Google 在 Search Console API 加入數據（EV-20261209-004）。'), 'Google 在 Search Console API 加入數據。');
+  assert.equal(w('A (EV-20261104-002, EV-20261128-001) and B.'), 'A and B.');
+  assert.equal(w('No id here.'), 'No id here.');
+  assert.equal(w(null), null);
+});

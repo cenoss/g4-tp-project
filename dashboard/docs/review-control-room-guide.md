@@ -3,7 +3,7 @@
 The control room (`#/review`) is where analysts review what the agents produce before management sees it as approved.
 The management pages (Harbor, Watch, Analytics) only read the result.
 
-Inside the room, **How to use** (top of the room menu, `#/review/guide`) has the same steps for reviewers, in English and Chinese.
+The room opens on **How to use** (top of the room menu, `#/review`), which has the same steps for reviewers, in English and Chinese.
 
 ## 1. Enter the room
 
@@ -31,13 +31,13 @@ Ask the team for your password (Peter sets it with the API's set-password comman
 
 - **Top band:** connection (connected / signed out / server down / read-only), the analyst, and the agent job running now.
 - **Room menu** (a left rail on wide screens, a scrolling row on narrow ones; number keys 1–8 when single keys are on):
-  - **This week:** the seven steps (Collect and tag → H2 → Rate → H3 → Advise → H4 → Published), each with its state (Waiting, Running, Clear, Not run yet), its count and a link; the box on top names the next step.
+  - **How to use:** the start page: signing in, the colour key, the weekly flow step by step with a link to each page, reviewing one item, keys and problems.
   - **Steps 1–6, in the order of the week:** each agent, then the review gate that checks its work: 1 **Evidence Analyst** → 2 **H2 · Data check** → 3 **Research Synthesist** → 4 **H3 · Ratings** → 5 **Business Strategist** → 6 **H4 · Publication**. A round code mark (H2, H3, H4) is a review gate; a square icon is an agent.
   - **Gate counts** are items waiting for a person (amber when above 0). **Agent marks** show a spinner while the agent runs and a clock with the number of queued jobs.
   - Gate pages: H2 (staged rows: keep, drop or fix; Peter applies), H3 (platform verdicts and rival ratings), H4 (action cards and weekly briefs). H3 and H4 need two different members per item; H4 warns while H3 still has open ratings.
   - Agent pages: what the agent reads and writes, when it runs next, which gate checks its work (with counts), then **Run now** and its jobs with logs.
   - **History:** every decision.
-- **Items to sign** at the foot of the menu: items waiting in H3 and H4, split into first review and second sign-off. It links to **All sign-offs**; **All runs** is linked from This week.
+- **Items to sign** at the foot of the menu: items waiting in H3 and H4, split into first review and second sign-off. It links to **All sign-offs**; **All runs** is linked from the jobs status in the top band.
 - **Groups in H3 and H4**, most urgent first:
   1. **Revised:** an agent changed it after a change request; review it again.
   2. **Second sign-off:** one member approved; it needs a second, different member.

@@ -18,7 +18,7 @@ export default function GuideView() {
   const g = GUIDE[lang] ?? GUIDE.en;
   return (
     <div className="rm-page rm-scroll">
-      <PageHead eyebrow={t('roomGuide')} title={g.title} lead={g.lead} />
+      <PageHead title={g.title} lead={g.lead} />
       <div className="rm-guide">
         <section className="rm-guide-card" aria-labelledby="g-start">
           <h2 id="g-start">{g.startTitle}</h2>

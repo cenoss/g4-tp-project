@@ -6,11 +6,11 @@ export const AGENT_IDS = ['evidence-analyst', 'research-synthesist', 'business-s
 export const AGENT_NAME_KEY = { 'evidence-analyst': 'agentNameEvidence', 'research-synthesist': 'agentNameSynthesist', 'business-strategist': 'agentNameStrategist' };
 
 /**
- * The tabs, in order. The weekly flow (`step` 1-6) runs agent, then the gate that checks its work, three times, the
- * same order as This week; `kind` tells an agent's page from a review gate's.
+ * The tabs, in order. The room opens on How to use; the weekly flow (`step` 1-6) runs agent, then the gate that checks
+ * its work, three times; `kind` tells an agent's page from a review gate's.
  */
 export const ROOM_TABS = [
-  { id: undefined, key: 'roomOverview', kind: 'home' },
+  { id: undefined, key: 'roomGuide', kind: 'home' },
   { id: 'evidence-analyst', key: AGENT_NAME_KEY['evidence-analyst'], kind: 'agent', step: 1, does: 'step_collect' },
   { id: 'h2', key: 'roomH2', kind: 'gate', step: 2 },
   { id: 'research-synthesist', key: AGENT_NAME_KEY['research-synthesist'], kind: 'agent', step: 3, does: 'step_rate' },
@@ -39,8 +39,6 @@ export function stageOf(section) {
   if (section === 'h2' || section === 'h3' || section === 'h4') return section;
   return 'record';
 }
-/** The pipeline's steps (lib/pipeline.js ids) by stage. */
-export const STEP_STAGE = { collect: 'agent', h2: 'h2', rate: 'agent', h3: 'h3', advise: 'agent', h4: 'h4', published: 'week' };
 /** An item's stage is its gate's: verdicts and outlets H3, cards and briefs H4, inbox moves and figures H2. */
 export const stageOfKind = (kind) => Object.keys(GATE_KINDS).find((g) => GATE_KINDS[g].includes(kind)) ?? 'h2';
 

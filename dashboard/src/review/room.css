@@ -296,8 +296,6 @@
 
 /* Runs. */
 .rm-fresh { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
-.rm-fresh .btn { height: auto; min-height: 48px; padding: 6px 12px; flex-direction: column; align-items: flex-start; gap: 0; white-space: normal; text-align: left; }
-.rm-fresh .btn .rm-scope-l { font-size: 0.75rem; font-weight: 400; color: var(--muted); }
 
 /* Inbox. */
 .rm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--rule); background: var(--surface); }
@@ -428,12 +426,6 @@
 
 /* How to use (#/review/guide): a pinned link at the top of the rail, a callout on This week, and the guide page itself.
    The colour key reuses the room's own marks (.rm-gmark, .rm-kind, .rm-state, the dock buttons) so it always matches. */
-.rm-guide-link { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font-size: 0.875rem; font-weight: 600; text-decoration: none; }
-.rm-guide-link:hover { background: var(--surface-2); }
-.rm-guide-link[aria-current='page'] { background: var(--ink); color: var(--on-ink); }
-.rm-guide-callout { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--rule); border-left: 4px solid var(--ink); background: var(--surface-2); color: var(--ink); font-size: 0.875rem; text-decoration: none; }
-.rm-guide-callout:hover { background: var(--surface); }
-.rm-guide-callout-go { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; }
 .rm-guide { display: flex; flex-direction: column; gap: 16px; padding: 16px; max-width: 960px; }
 .rm-guide-card { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; font-size: 0.875rem; line-height: 1.55; color: var(--ink-2); }
 .rm-guide-card h2 { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 0; }

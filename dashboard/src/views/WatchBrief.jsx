@@ -12,6 +12,7 @@ import { ActionCard, FeedItem } from '../components/cards.jsx';
 import { ObjectLink } from '../components/ObjectLink.jsx';
 import { useCopy } from '../components/Toast.jsx';
 import { useTracking } from '../lib/tracking.jsx';
+import { withoutEvidenceIds } from '../lib/viz.js';
 import { Actor } from '../components/PlatformLogo.jsx';
 import { WeekStrip } from '../charts/WeekRibbon.jsx';
 
@@ -87,7 +88,7 @@ function WeekBar({ briefs, brief, idx }) {
 
 function BriefHeadline({ brief }) {
   const { t, pick } = useI18n();
-  const sentence = pick(brief, 'headline');
+  const sentence = withoutEvidenceIds(pick(brief, 'headline'));
   return (
     <section className="headline md flex flex-col gap-3" aria-labelledby="week-headline">
       <div className="flex flex-wrap items-center gap-x-2 text-label text-muted">
@@ -261,7 +262,7 @@ function Archive({ briefs, current }) {
             <a className="row-link no-underline flex-wrap" href={buildHash('watch', b.week)} aria-current={b.week === current ? 'page' : undefined}>
               <span className="font-semibold tnum shrink-0">{b.week}</span>
               <span className="tnum text-muted text-meta shrink-0">{t('period', { from: b.period_start, to: b.period_end })}</span>
-              <span className="min-w-0 flex-1 basis-[240px] text-ink-2">{pick(b, 'headline') ?? <em className="text-muted">{t('headlinePending')}</em>}</span>
+              <span className="min-w-0 flex-1 basis-[240px] text-ink-2">{withoutEvidenceIds(pick(b, 'headline')) ?? <em className="text-muted">{t('headlinePending')}</em>}</span>
               {tracking.hasVisited && b.run_date > tracking.previousDay && <Tag variant="new">{t('newTag')}</Tag>}
               <DraftTag status={b.status} />
               <Tag>{b.moves.length} · {t('movesTitle')}</Tag>

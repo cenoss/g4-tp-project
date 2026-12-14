@@ -1,8 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { AlertTriangle, CircleCheck, CircleX, Clock, LoaderCircle, OctagonX, Play } from 'lucide-react';
 import { useI18n } from '../../lib/i18n.jsx';
 import { setQuery, useRoute } from '../../lib/route.js';
-import { freshScope } from '../../lib/queue.js';
 import { errorKey } from '../../lib/reviewErrors.js';
 import { Button, State } from '../../components/ui.jsx';
 import { useReview } from '../context.js';
@@ -30,13 +29,6 @@ export default function RunsView({ items, titleOf, agent = null, embedded = fals
   const selected = jobs.find((j) => j.id === selectedId) ?? jobs[0] ?? null;
   const running = all.find((j) => j.status === 'running'); // one job at a time, whoever's it is
 
-  const scopes = useMemo(() => Object.fromEntries(AGENTS.map((a) => [a, freshScope(items, a)])), [items]);
-  const scopeText = (a) => {
-    const s = scopes[a];
-    if (!s) return t('agentTagScope');
-    const byKind = ['verdict', 'outlet', 'rec', 'brief'].map((k) => [k, s.filter((i) => i.kind === k).length]).filter(([, n]) => n > 0);
-    return byKind.length ? t(s.length === 1 ? 'freshScopeOne' : 'freshScope', { n: s.length, what: byKind.map(([k, n]) => t(`scope_${k}`, { n })).join(', ') }) : t('freshScopeNone');
-  };
   const runReason = r.halted ? 'lockHalted' : running ? 'lockRunningItem' : !r.canWrite ? (r.lockReason === 'pin_rejected' ? 'lockPinRejected' : 'lockSignedOut') : null;
 
   const fresh = async (agent) => {
@@ -70,7 +62,6 @@ export default function RunsView({ items, titleOf, agent = null, embedded = fals
             {shown.map((a) => (
               <Button key={a} variant={embedded ? 'primary' : undefined} onClick={() => fresh(a)} busy={busy === a} disabled={!!runReason || !!busy} aria-describedby="rm-fresh-why">
                 <span className="inline-flex items-center gap-1.5 font-medium">{busy !== a && <Play size={14} aria-hidden />}{embedded ? t('runNow') : r.agentName?.(a)}</span>
-                <span className="rm-scope-l">{scopeText(a)}</span>
               </Button>
             ))}
           </div>

@@ -12,7 +12,6 @@ import RoomFrame from './RoomFrame.jsx';
 import QueueView from './QueueView.jsx';
 import HistoryView from './HistoryView.jsx';
 import GuideView from './GuideView.jsx';
-import PipelineView from './PipelineView.jsx';
 import AgentView from './AgentView.jsx';
 import { InboxPanel, RoomProvider, RunsPanel } from './slots.jsx';
 import { useDecisionsLog } from './useDecisionsLog.js';
@@ -58,13 +57,12 @@ function Room({ display, onOpenSheet }) {
     h3Open={gates.h3.counts.open} data={allData ?? {}} log={log} loading={loading} errors={errors} />;
   if (legacy) view = null;
   else if (section === 'history') view = <HistoryView log={log} items={items} />;
-  else if (section === 'guide') view = <GuideView />;
   else if (section === 'runs') view = <RunsPanel items={items} titleOf={titleOf} />;
   else if (section === 'h2') view = <InboxPanel />;
   else if (section === 'h3' || section === 'h4') view = queue(section);
   else if (section === 'queue') view = queue(null);
   else if (AGENT_IDS.includes(section)) view = <AgentView key={section} agent={section} items={items} titleOf={titleOf} />;
-  else view = <PipelineView items={items} log={log} errors={errors} data={allData ?? {}} />;
+  else view = <GuideView />; // the room opens on How to use (#/review, and the older #/review/guide)
 
   return (
     <RoomProvider reload={reload} onDataChanged={onDataChanged}>

@@ -77,7 +77,7 @@ export default function SignIn() {
             </div>
           </div>
           {error && <p id="rm-signin-err" className="rm-err" role="alert"><AlertTriangle size={14} aria-hidden />{errText}</p>}
-          <p id="rm-signin-help" className="text-label text-muted">{t('signInHelp')} {t('pinOnlyHelp')}</p>
+          <p id="rm-signin-help" className="text-label text-muted">{t(k('signInHelp'))} {t('pinOnlyHelp')}</p>
           <div className="flex flex-wrap items-center gap-2">
             <Button type="submit" variant="primary" busy={busy}>{busy ? t('pinChecking') : t('signIn')}</Button>
             <Button onClick={() => setOpen(false)} disabled={busy}>{t('cancel')}</Button>

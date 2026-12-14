@@ -206,9 +206,9 @@ Personas come from Agency Agents (MIT licence, commit 8ae6164), unchanged, with 
 | On demand | Runs page → Run now (queued job) or a fresh run per agent; or Claude Code on request | Live |
 | After Request changes | The note becomes a queued job for the right agent; it starts only when someone clicks Run now | Live |
 | Scheduled | The Evidence Analyst's weekly run (collect, then tag): Mondays 09:00 Taipei, a Cloudflare Cron Trigger | Live |
-| Scheduled | Friday drafting (Research Synthesist, Business Strategist) | Planned |
+| Scheduled | Friday drafting, 09:00 Taipei: the Research Synthesist's check of draft ratings, then the Business Strategist, which adds the draft brief for the last full week (moves, responses, rating changes and triggers by rule) and writes its headline and watch list | Live |
 
-Only the Evidence Analyst's weekly run starts on its own; every other run is started by a person. Collect in the review room starts the same run. A run that hits the Claude Pro limit stops, reports and is not retried; the model is never switched without Peter's say.
+Only the scheduled runs start on their own; every other run is started by a person. Collect in the review room starts the same run. A run that hits the Claude Pro limit stops, reports and is not retried; the model is never switched without Peter's say.
 
 ---
 
@@ -216,7 +216,7 @@ Only the Evidence Analyst's weekly run starts on its own; every other run is sta
 
 | Step | When | Who | What Happens |
 |---|---|---|---|
-| ① Collect | Weekly (Monday 09:00 Taipei) or Run now | Evidence Analyst run, step 1 (the collector) | Gather permitted sources; manual records are loaded on the Mac |
+| ① Collect | Weekly (Monday 09:00 Taipei) or Run now | Evidence Analyst run, step 1 (the collector) | Gather permitted sources; inbox files are uploaded in the review room (Upload a file) |
 | ② Tag | Same run, step 2 | Evidence Analyst | Tag each candidate row or reject it with a reason |
 | ③ H2 Data check | Thursday | Strategy team (Peter applies) | Keep, drop or fix each row in review.csv or the Inbox page; apply-review writes approved rows to public/data |
 | ④ Rate | Friday | Research Synthesist | Draft platform verdicts and rival ratings |

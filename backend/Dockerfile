@@ -7,6 +7,8 @@ RUN /opt/hermes/.venv/bin/python -m venv /opt/api/venv \
  && /opt/api/venv/bin/pip install --no-cache-dir -r /opt/api/requirements.txt
 # The collector (no AI; reads the permitted sources): step 1 of the Evidence Analyst's run. Same code as on the Mac.
 COPY dashboard/scripts/collect /opt/collector/scripts/collect
+# The inbox loader also reads the site's codes (actors, action types).
+COPY dashboard/src/lib/model.js /opt/collector/src/lib/model.js
 RUN cd /opt/collector && npm install --no-save --no-audit --no-fund papaparse@5.7.1 >/dev/null
 COPY backend/app /opt/api/app
 COPY backend/hermes /opt/api/hermes

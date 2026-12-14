@@ -100,12 +100,13 @@ def test_health_status_and_cors(client):
     assert client.get("/api/health").json()["database"] is True
     assert client.post("/internal/weekly").status_code == 404
     assert client.post("/internal/weekly", headers={"x-cron-key": "wrong"}).status_code == 404
-    day = config.WEEKLY_DAY
-    config.WEEKLY_DAY = (datetime.now(timezone(timedelta(hours=8))).weekday() + 1) % 7  # not today: nothing starts
+    schedule = config.SCHEDULE
+    tomorrow = (datetime.now(timezone(timedelta(hours=8))).weekday() + 1) % 7
+    config.SCHEDULE = [(k, tomorrow, a) for k, _, a in schedule]  # not today: nothing starts
     try:
-        assert client.post("/internal/weekly", headers={"x-cron-key": "test-secret-not-real"}).json() == {"ok": True, "weekly": "not due"}
+        assert client.post("/internal/weekly", headers={"x-cron-key": "test-secret-not-real"}).json() == {"ok": True, "weekly": "not due", "pending": False}
     finally:
-        config.WEEKLY_DAY = day
+        config.SCHEDULE = schedule
     s = client.get("/api/status").json()
     assert s["ok"] and s["required"] == 2 and "ShihminLo" in s["reviewers"]
     pre = client.options("/api/decide", headers={"Origin": ORIGIN, "Access-Control-Request-Method": "POST",
@@ -191,7 +192,7 @@ def test_fresh_runs_and_inbox(client):
     again = client.post("/api/scripts", json={"script": "collect"}, headers=peter).json()["job"]
     assert again["agent"] == "evidence-analyst"
     assert wait_job(client, again["id"])["message"].startswith("Collected 0 new events")
-    assert client.post("/api/scripts", json={"script": "load-inbox"}, headers=peter).json()["code"] == "not_configured"
+    assert client.post("/api/scripts", json={"script": "load-inbox"}, headers=peter).status_code == 400  # it is an upload now
     apply = client.post("/api/scripts", json={"script": "apply-review"}, headers=peter).json()["job"]
     finished = wait_job(client, apply["id"])
     assert finished["status"] == "done", finished
@@ -260,6 +261,50 @@ def test_manual_record_from_the_room(client):
     assert r2.status_code == 200 and r2.json()["tagged"] is False  # waits for the Evidence Analyst
     assert r2.json()["id"] not in {x["id"] for x in client.get("/api/inbox").json()["rows"]}
     assert "test-manual" not in json.dumps(client.get("/api/data/events.json").json())
+
+
+def test_inbox_upload_from_the_room(client):
+    """Load inbox without the Mac: an uploaded data_inbox file goes through the real loader (inbox.mjs) and is staged."""
+    figures = ("subject,metric,detail,period,value,unit,source_name,source_url,source_tier\n"
+               "ETtoday,weekly_use_pct,test-upload,2026,31,pct,Reuters Institute DNR 2026,https://reutersinstitute.politics.ox.ac.uk/test-upload,1\n"
+               "ETtoday,not_a_metric,,2026,5,pct,Reuters Institute DNR 2026,https://reutersinstitute.politics.ox.ac.uk/test-upload,1\n")
+    body = {"folder": "reuters_dnr", "name": "figures.csv", "text": figures}
+    assert client.post("/api/inbox/upload", json=body).status_code == 401
+    peter = login(client, "Peter", "peter-test-password")
+    wrong = client.post("/api/inbox/upload", json={**body, "name": "events.csv"}, headers=peter)
+    assert wrong.status_code == 400 and "reuters_dnr takes figures.csv" in wrong.json()["error"]
+    r = client.post("/api/inbox/upload", json=body, headers=peter)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert (out["figures"], out["events"], out["rejected"]) == (1, 0, 1), out
+    assert "metric" in out["rejected_rows"][0]["reason"]
+    rows = client.get("/api/inbox").json()["rows"]
+    assert any(x["kind"] == "figure" and "test-upload" in json.dumps(x) for x in rows)
+    again = client.post("/api/inbox/upload", json=body, headers=peter).json()
+    assert (again["figures"], again["skipped"]) == (0, 1)  # the loader skips what is already staged
+    events = ("event_date,actor,target,summary_zh,summary_en,source_name,source_url,source_tier,submitted_by\n"
+              "2026-12-04,TVBS,,TVBS測試,TVBS tests a news app,TVBS,https://news.tvbs.com.tw/test-upload,2,Peter\n")
+    e = client.post("/api/inbox/upload", json={"folder": "manual", "name": "manual_records.csv", "text": events}, headers=peter).json()
+    assert e["events"] == 1, e
+
+
+def test_friday_drafting_adds_the_week_brief(client):
+    """Friday: the Business Strategist's run first adds a draft brief for the last full week, rules filled in."""
+    from app import jobs
+    week = client.portal.call(jobs.add_week_brief, "2026-12-07")  # a Monday: the week before is 2026-W49
+    assert week == "2026-W49"
+    assert client.portal.call(jobs.add_week_brief, "2026-12-11") is None  # once a week
+    brief = next(b for b in client.get("/api/data/watch_briefs.json").json() if b["week"] == "2026-W49")
+    assert (brief["period_start"], brief["period_end"], brief["status"], brief["headline_en"]) == ("2026-11-30", "2026-12-06", "draft", None)
+    google = next(m for m in brief["moves"] if m["event_id"] == "EV-20261201-901")  # verified earlier, tagged high
+    assert google["response"] in ("cooperate_adapt", "respond_fast") and google["rec_ids"] == []
+    assert any(t["trigger"] == "platform_move" and t["player"] == "Google" for t in brief["triggers_fired"])
+    m = client.get("/api/data/manifest.json").json()
+    assert m["headline_en"] is None and m["headline_status"] == "draft"  # the Harbor waits for H4 approval
+    peter = login(client, "Peter", "peter-test-password")
+    run = client.post("/api/runs", json={"agent": "business-strategist"}, headers=peter).json()["job"]
+    done = wait_job(client, run["id"])
+    assert done["status"] == "done" and "added the draft brief for" in done["log"], done
 
 
 def test_provider_limit_pauses_runs(client):

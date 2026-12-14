@@ -5,5 +5,6 @@
 !backend/hermes
 !backend/start.sh
 !dashboard/scripts/collect
+!dashboard/src/lib/model.js
 **/__pycache__
 **/*.test.mjs

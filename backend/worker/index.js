@@ -3,7 +3,7 @@
 //
 //   browser ──► Worker ──► ReviewApi (Durable Object) ──► container :8000
 //   container ──► http://d1.internal/query ──► D1Gateway ──► D1 (env.DB)
-//   cron (Mondays 01:00 UTC = 09:00 Taipei) ──► container /internal/weekly
+//   cron (Mondays and Fridays 01:00 UTC = 09:00 Taipei) ──► container /internal/weekly
 import { DurableObject, WorkerEntrypoint } from 'cloudflare:workers';
 
 const PORT = 8000;
@@ -104,16 +104,19 @@ export default {
     }
   },
 
-  // The Evidence Analyst's weekly run (collect, then tag). Nobody has the room open then, so the cron checks on the
-  // job every minute until it ends (at most 14 minutes): that keeps the container awake for this run only.
+  // The scheduled runs: Monday the Evidence Analyst (collect, then tag); Friday the Research Synthesist, then the
+  // Business Strategist. Nobody has the room open then, so the cron calls again every minute while a run is going or
+  // one is still due (the container starts the next when the last ends), for at most 14 minutes: that keeps the
+  // container awake for these runs only. A run still going after that ends within the container's idle limit.
   async scheduled(_event, env, ctx) {
     ctx.waitUntil((async () => {
-      const r = await main(env).fetch('http://do/internal/weekly', { method: 'POST', headers: { 'x-cron-key': env.SESSION_SECRET } });
-      console.log('weekly:', r.status, await r.text());
-      for (let i = 0; i < 14; i++) {
-        await scheduler.wait(60_000);
-        const s = await main(env).fetch('http://do/api/status').then((x) => x.json()).catch(() => null);
-        if (!s?.running) break;
+      const call = () => main(env).fetch('http://do/internal/weekly', { method: 'POST', headers: { 'x-cron-key': env.SESSION_SECRET } })
+        .then((x) => x.json()).catch((e) => ({ error: String(e) }));
+      for (let i = 0; i < 15; i++) {
+        if (i) await scheduler.wait(60_000);
+        const s = await call();
+        console.log('scheduled:', JSON.stringify(s));
+        if (!s.pending) break;
       }
     })());
   },

@@ -31,11 +31,19 @@ HERMES_RUNS = _env("HERMES_RUNS", "/opt/data/hermes-runs")
 JOB_TIMEOUT_S = 20 * 60
 # The collector (dashboard/scripts/collect, copied into the image): the first step of the Evidence Analyst's run.
 COLLECT_CMD = _env("COLLECT_CMD", "node /opt/collector/scripts/collect/run.mjs").split()
+INBOX_CMD = _env("INBOX_CMD", "node /opt/collector/scripts/collect/inbox.mjs").split()
 COLLECT_DAYS = 14  # each run reads the last two weeks; the collector skips what is already staged or verified
 COLLECT_TIMEOUT_S = 15 * 60
 YOUTUBE_API_KEY = _env("YOUTUBE_API_KEY", "")
 HALT_COOLDOWN_S = 15 * 60  # after a model limit, runs pause this long
 
-# Weekly Evidence Analyst run: Mondays 09:00 Taipei time. WEEKLY_RUN=off disables it (tests, local runs).
+# Scheduled runs, 09:00 Taipei time (PRD §5): Monday the Evidence Analyst (collect, then tag); Friday the Research
+# Synthesist (ratings), then the Business Strategist (cards, and the brief and headline for the last full week).
+# Each runs once a week, in this order (one job at a time). WEEKLY_RUN=off disables them (tests, local runs).
 WEEKLY_RUN = _env("WEEKLY_RUN", "on") != "off"
-WEEKLY_DAY, WEEKLY_HOUR = 0, 9
+WEEKLY_HOUR = 9
+SCHEDULE = [  # (meta key, weekday with Monday 0, agent)
+    ("weekly", 0, "evidence-analyst"),
+    ("friday-rate", 4, "research-synthesist"),
+    ("friday-advise", 4, "business-strategist"),
+]

@@ -95,9 +95,10 @@ function loadFigures(path, folder) {
     if (!URL_OK.test(r.source_url ?? '')) bad.push('source_url');
     if (!r.source_name) bad.push('source_name');
     if (![1, 2, 3].includes(Number(r.source_tier))) bad.push('source_tier');
-    if (bad.length) { report.rejected++; log('rejected_row', `${folder}/figures.csv row ${i + 2}: ${bad.join(', ')}`); continue; }
+    if (bad.length) { report.rejected++; report.rejected_rows.push({ row: `${folder}/figures.csv row ${i + 2}`, source_url: r.source_url, reason: bad.join(', ') }); log('rejected_row', `${folder}/figures.csv row ${i + 2}: ${bad.join(', ')}`); continue; }
     const out = staging.addFigure({ subject: r.subject, metric: r.metric, detail: r.detail ?? '', period: r.period, value: Number(r.value), unit: r.unit, source_name: r.source_name, source_url: r.source_url, source_tier: Number(r.source_tier) });
     if (out === 'added') n++;
+    else report.already_staged.push({ row: `${folder}/figures.csv row ${i + 2}`, source_url: r.source_url });
   }
   return n;
 }

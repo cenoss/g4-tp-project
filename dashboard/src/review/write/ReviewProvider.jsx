@@ -155,6 +155,8 @@ export default function ReviewProvider({ reload, onDataChanged, children }) {
       // Manual records typed in the room: the review API only (on the Mac they go in data_inbox/manual_records.csv).
       canAddManual: !!REVIEW_API,
       addManual: (record) => post('/inbox/manual', { record }),
+      canUpload: !!REVIEW_API,
+      uploadInbox: (file) => post('/inbox/upload', file),
       loadInbox: () => call('/inbox'),
       announce,
     };

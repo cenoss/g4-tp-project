@@ -12,7 +12,9 @@ The site stays on GitHub Pages. The control room (`#/review`) reads and writes t
 
 The agents run through Hermes with OpenRouter. They use Claude Sonnet 5.5 (`HERMES_MODEL`, $2 in / $10 out per million tokens; it follows the JSON formats reliably, where a free model did not) and fall back to Claude Haiku 5.5 (`HERMES_FALLBACK_MODEL`, $0.10 / $0.50) when it is unavailable. A run costs a few US cents. They get no tools (no terminal, files, web or memory) and see none of the API's secrets: they read the data in the prompt and answer with JSON, and the API checks every answer before writing anything.
 
-**The Evidence Analyst's run (one job, two steps):** step 1, the collector (code, no AI; `dashboard/scripts/collect`, copied into the image) reads the permitted sources for the last two weeks, checks robots.txt and stages new candidate events and figures; step 2, the Evidence Analyst tags each new event or rejects it with a reason. It runs by itself every Monday at 01:00 UTC (09:00 Taipei, a Cron Trigger, which keeps the container awake until the run ends), and any time from the room: **Run now** on the Evidence Analyst, or **Collect**. Loading manual records from `data_inbox` still runs on the Mac.
+**The Evidence Analyst's run (one job, two steps):** step 1, the collector (code, no AI; `dashboard/scripts/collect`, copied into the image) reads the permitted sources for the last two weeks, checks robots.txt and stages new candidate events and figures; step 2, the Evidence Analyst tags each new event or rejects it with a reason. It runs by itself every Monday at 01:00 UTC (09:00 Taipei, a Cron Trigger, which keeps the container awake until the run ends), and any time from the room: **Run now** on the Evidence Analyst, or **Collect**. Files for `data_inbox` are uploaded in the room (Inbox → **Upload a file**): the same loader (`inbox.mjs`) checks and stages them.
+
+**Friday drafting:** every Friday at 01:00 UTC (09:00 Taipei) the cron starts the Research Synthesist's fresh check of draft ratings, then the Business Strategist's run. That run first adds a draft brief for the last full week (Monday to Sunday): code fills in the verified platform and rival moves with their §2.3 responses, rating changes and fired triggers; the agent writes the headline, watch_next and the card links. The brief and its headline go to H4; the Harbor shows the new headline once two members approve it. The cron keeps calling while a run is going or the next one is due, for at most 14 minutes.
 
 **Sleep:** to keep the bill down, the container sleeps after 10 minutes without requests. The next visitor waits for it to start (usually well under a minute), then it answers normally. Nothing is lost by sleeping: the data is in D1. The control room polls while it is open, which keeps the container awake during a job; a job cut off by sleep (for example the Monday run with nobody watching) is marked failed at the next start and can be run again with **Run now**.
 
@@ -124,7 +126,7 @@ OPENROUTER_API_KEY=a-throwaway-value
 ALLOWED_ORIGINS=https://cenoss.github.io,http://localhost:5173
 ```
 
-Load data with the commands of steps 4 and 5, using `--local` instead of `--remote`, then run `npx wrangler dev --test-scheduled`. `curl "http://localhost:8787/__scheduled?cron=0+1+*+*+1"` fires the weekly cron. Delete `.wrangler/` afterwards: the local D1 holds a copy of the notes.
+Load data with the commands of steps 4 and 5, using `--local` instead of `--remote`, then run `npx wrangler dev --test-scheduled`. `curl "http://localhost:8787/__scheduled?cron=0+1+*+*+1"` fires the Monday cron (`0+1+*+*+5` the Friday one). Delete `.wrangler/` afterwards: the local D1 holds a copy of the notes.
 
 The API tests run inside the image, on a SQLite file, with a stand-in `hermes`:
 
@@ -156,5 +158,5 @@ The routes and answers are the same as `dashboard/scripts/review/server.mjs`, so
 Differences:
 - **Sign-in:** a password per reviewer instead of the team PIN.
 - **Inbox:** the H2 list is always current, so **Refresh list** only reports the count.
-- **Collect** starts the Evidence Analyst's run (collect, then tag). **Load inbox** (manual records in `data_inbox`) answers "not available yet": it still runs on the Mac.
+- **Collect** starts the Evidence Analyst's run (collect, then tag). **Load inbox** is **Upload a file**: one `data_inbox` CSV per upload, staged by the same loader.
 - **Model limits:** a model-provider limit pauses runs for 15 minutes; locally it stops them until a restart.

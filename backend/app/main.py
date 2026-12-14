@@ -43,6 +43,12 @@ class Manual(BaseModel):
     record: dict = {}
 
 
+class Upload(BaseModel):
+    folder: str
+    name: str
+    text: str
+
+
 class Script(BaseModel):
     script: str
 
@@ -56,22 +62,26 @@ runner = jobs.Runner(on_change=publisher.mark_dirty)
 
 
 async def weekly_if_due():
-    """The Evidence Analyst's weekly run (compliance): Mondays 09:00 Taipei. Recorded in meta, so it runs once a week.
-    Returns what happened. Called every minute while the API is up, and by the Worker's cron (which wakes it)."""
+    """The scheduled runs (config.SCHEDULE): the first of today's that has not run this week starts, once the one before
+    it has ended. Recorded in meta, so each runs once a week. Returns what happened. Called every minute while the API
+    is up, and by the Worker's cron (which wakes it and keeps calling while a run is going)."""
     now = datetime.now(timezone(timedelta(hours=8)))
-    if now.weekday() != config.WEEKLY_DAY or now.hour < config.WEEKLY_HOUR:
+    today = [(key, agent) for key, day, agent in config.SCHEDULE if day == now.weekday()]
+    if not today or now.hour < config.WEEKLY_HOUR:
         return "not due"
     week = now.strftime("%G-W%V")
-    if ((await store.get_meta("weekly")) or {}).get("week") == week:
+    due = [(key, agent) for key, agent in today if ((await store.get_meta(key)) or {}).get("week") != week]
+    if not due:
         return "already ran this week"
     if runner.running or runner.halted:
         return "busy"  # the minute loop tries again
+    key, agent = due[0]
     try:
-        job = await runner.start_or_drop(await runner.add_fresh("evidence-analyst", "schedule"))
+        job = await runner.start_or_drop(await runner.add_fresh(agent, "schedule"))
     except ReviewError as e:
-        log.warning("weekly run did not start: %s", e.message)
+        log.warning("%s run did not start: %s", agent, e.message)
         return e.message
-    await store.set_meta("weekly", {"week": week, "started": store.now_iso()})
+    await store.set_meta(key, {"week": week, "started": store.now_iso()})
     return f"started {job['id']}"
 
 
@@ -132,10 +142,12 @@ async def health():
 
 @app.post("/internal/weekly")
 async def weekly_cron(x_cron_key: Optional[str] = Header(default=None)):
-    """The Worker's Monday cron. The Worker never forwards /internal/ from outside; the key is checked anyway."""
+    """The Worker's cron (Monday and Friday). The Worker never forwards /internal/ from outside; the key is checked
+    anyway. `pending` tells the cron to keep calling: a run is going, or one is still due today."""
     if not x_cron_key or not hmac.compare_digest(x_cron_key, config.SESSION_SECRET):
         raise ReviewError("Not found", 404, "not_found")
-    return {"ok": True, "weekly": await weekly_if_due()}
+    msg = await weekly_if_due()
+    return {"ok": True, "weekly": msg, "pending": bool(runner.running) or msg == "busy" and not runner.halted}
 
 
 @app.get("/api/status")
@@ -215,6 +227,20 @@ async def inbox_manual(body: Manual, authorization: Optional[str] = Header(None)
     reviewer = auth.require(authorization)
     async with store.WRITE_LOCK:
         out = await jobs.add_manual(body.record, reviewer)
+    return {"ok": True, **out}
+
+
+@app.post("/api/inbox/upload")
+async def inbox_upload(body: Upload, authorization: Optional[str] = Header(None)):
+    """Load inbox from the room: one data_inbox file (CSV text), staged by the same loader the Mac ran."""
+    who = auth.require(authorization)
+    if runner.running:
+        raise ReviewError(f"{runner.running} is still running: upload when it ends", 409, "job_running")
+    async with store.WRITE_LOCK:
+        out = await jobs.load_upload(body.folder, body.name, body.text)
+    await store.log_decision(who, "inbox", "upload", f"{body.folder}/{body.name}: {out['events']} events, {out['figures']} figures")
+    if out["events"] or out["figures"]:
+        publisher.mark_dirty()
     return {"ok": True, **out}
 
 

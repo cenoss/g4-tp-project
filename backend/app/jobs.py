@@ -12,18 +12,19 @@ import os
 import re
 import shutil
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import config, store
 from .model import (ACTION_TYPES, ACTORS, HORIZONS, MONITORING, PRIORITIES, RATINGS, RELEVANCE, SIGNALS,
-                    TRIGGERS, VERDICTS, card_issues, monitoring_for, verdict_for)
+                    TRIGGERS, VERDICTS, card_issues, fired_triggers, monitoring_for, rating_changes, suggested_response,
+                    verdict_for)
 from .rules import KINDS, ReviewError, clear_approvals, find_record, item_id, parse_id, taipei_today
 from .schema import VALIDATORS, SchemaError
 
 AGENTS = ["evidence-analyst", "research-synthesist", "business-strategist"]
 # Inbox scripts. review rebuilds the list (here it is always current); apply-review is Peter's alone.
-# collect and load-inbox still run on the Mac until the collectors move to Python (phase 2).
+# collect starts the Evidence Analyst's run; load-inbox is an upload here (POST /api/inbox/upload).
 SCRIPTS = ["review", "load-inbox", "collect", "apply-review"]
 LIMIT_WORDS = re.compile(r"usage limit|rate.?limit|limit (has been )?reached|quota|too many requests|\b429\b|overloaded"
                          r"|try again (later|in)|insufficient credits|402", re.I)
@@ -113,6 +114,12 @@ Verified records: {await _records()}
 Reply with ONLY one JSON object: the revised item with the same field names (you may leave fields you do not change as they are). No other text."""
 
 
+NEW_BRIEF = ("A brief whose headline_en is null is this week's new brief: its moves and responses were filled by the rules. "
+             "Return it with headline_en and headline_zh (one sentence each: the week's most important change, or "
+             "\"No change this week.\" / \"本週無變化。\"), watch_next (dated items from the records, or []) and, for each "
+             "move, rec_ids naming existing action cards that answer it (or []).\n")
+
+
 async def fresh_prompt(agent, items):
     kinds = "platform verdicts and rival-outlet ratings" if agent == "research-synthesist" else "action cards and weekly briefs"
     rule = RULES["rating"] if agent == "research-synthesist" else f"{RULES['card']} {RULES['brief']}"
@@ -122,7 +129,7 @@ async def fresh_prompt(agent, items):
 Rules: {rule}
 {codes_text(["verdict", "outlet"] if agent == "research-synthesist" else ["rec", "brief"])}
 
-Items:
+{NEW_BRIEF if agent == "business-strategist" else ""}Items:
 {j(items, 2)}
 
 Verified records: {await _records()}
@@ -220,6 +227,33 @@ async def apply_revision(item, revised, protect_approved=False):
     return changed
 
 
+async def add_week_brief(today=None):
+    """Friday drafting (PRD §5 step ⑥): a draft brief for the last full week (Monday to Sunday), made once, at the start
+    of a Business Strategist run. Code fills the rule-based parts: the verified platform and rival moves with their §2.3
+    responses, rating changes and fired triggers. The agent then writes the headline, watch_next and the moves' rec_ids
+    in the same run, and two members approve it at H4. Returns the week added, or None. Caller holds WRITE_LOCK."""
+    day = date.fromisoformat(today or taipei_today())
+    start = day - timedelta(days=day.weekday() + 7)
+    frm, to = start.isoformat(), (start + timedelta(days=6)).isoformat()
+    week = start.strftime("%G-W%V")
+    briefs = await store.read_file("watch_briefs.json")
+    if any(b["week"] == week for b in briefs):
+        return None
+    events, verdicts = await store.read_file("events.json"), await store.read_file("verdicts.json")
+    moves = []
+    for e in sorted(events, key=lambda e: (e["event_date"], e["event_id"])):
+        if e.get("checked_by") and frm <= e["event_date"] <= to and (resp := suggested_response(e, verdicts)):
+            moves.append({"event_id": e["event_id"], "response": resp, "rec_ids": []})
+    brief = {"week": week, "period_start": frm, "period_end": to, "run_date": day.isoformat(),
+             "headline_en": None, "headline_zh": None, "moves": moves,
+             "rating_changes": rating_changes(verdicts, await store.read_file("outlets.json"), frm, to),
+             "triggers_fired": fired_triggers(events, await store.read_file("figures.csv"), frm, to),
+             "watch_next": [], "status": "draft", "approved_by": None}
+    VALIDATORS["watch_briefs.json"]([*briefs, brief])
+    await store.append_records("watch_briefs.json", [brief])
+    return week
+
+
 # ---- Inbox (H2): staged rows, the reviewer's columns, and Peter's apply ---------------------------------------
 
 REVIEWER_COLUMNS = ["ok", "note", "fix_actor", "fix_signal", "fix_relevance", "fix_responds_to"]
@@ -310,6 +344,53 @@ async def add_manual(r, reviewer):
     await store.put_staged("event", event_id, store.staged_event(row, {"title": title, "excerpt": r.get("excerpt") or "",
                                                                          "submitted_by": reviewer}))
     return {"id": event_id, "tagged": tagged(row)}
+
+
+# Load inbox from the room: a team member uploads one file that would go in data_inbox/, and the same loader the Mac
+# ran (scripts/collect/inbox.mjs) stages it here, with its checks and duplicate skips. Its folders and files:
+UPLOADS = {
+    "mops": ["figures.csv", "events.csv"], "ncc_survey": ["figures.csv"], "reuters_dnr": ["figures.csv"],
+    "legislative_yuan": ["events.csv"], "ncc_decisions": ["events.csv"], "fair_trade_commission": ["events.csv"],
+    "company_registration": ["figures.csv"], "manual": ["manual_records.csv"],
+}
+UPLOAD_MAX = 2_000_000
+
+
+async def load_upload(folder, name, text):
+    """Stages one uploaded inbox file; returns what the loader did. Caller holds WRITE_LOCK and no job is running."""
+    if name not in UPLOADS.get(folder, []):
+        raise ReviewError(f"Upload one of the inbox files: {folder or '?'} takes {', '.join(UPLOADS.get(folder, [])) or 'nothing'}")
+    if not text.strip() or len(text.encode("utf-8")) > UPLOAD_MAX:
+        raise ReviewError("The file is empty or larger than 2 MB")
+    work = Path(config.HERMES_RUNS) / f"upload-{int(time.time() * 1000)}"
+    staging, verified, inbox = work / "staging", work / "verified", work / "inbox"
+    target = inbox / name if folder == "manual" else inbox / folder / name
+    for d in (staging, verified, target.parent):
+        d.mkdir(parents=True, exist_ok=True)
+    try:
+        target.write_text(text.lstrip("\ufeff"), encoding="utf-8")
+        before = {e["event_id"] for e in await store.staged("event")}, {f["figure_id"] for f in await store.staged("figure")}
+        await _write_collector_folder(staging, verified)
+        env = {k: os.environ[k] for k in ("PATH", "LANG", "TZ") if k in os.environ}
+        env.update(ETL_STAGING=str(staging), ETL_VERIFIED=str(verified), ETL_INBOX=str(inbox), HOME=str(work),
+                   EVENTS_FROM=MANUAL_WINDOW[0], EVENTS_TO=MANUAL_WINDOW[1])
+        proc = await asyncio.create_subprocess_exec(*config.INBOX_CMD, cwd=work, env=env,
+                                                    stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
+        try:
+            out, _ = await asyncio.wait_for(proc.communicate(), 120)
+        except asyncio.TimeoutError:
+            proc.kill()
+            raise ReviewError("Loading stopped at the 2 minute limit")
+        if proc.returncode != 0:
+            log_tail = out.decode("utf-8", "replace").strip().splitlines()[-3:]
+            raise ReviewError(f"The inbox loader exited {proc.returncode}: {' '.join(log_tail)[:300]}")
+        report = json.loads((staging / "inbox_report.json").read_text(encoding="utf-8"))
+        events, figures = await _store_collected(staging, *before)
+        skipped = sum(len(report.get(k) or []) for k in ("already_staged", "already_verified", "rejected_in_review", "rejected_at_tagging"))
+        return {"events": events, "figures": figures, "skipped": skipped, "rejected": report.get("rejected", 0),
+                "rejected_rows": [{"row": r.get("row"), "reason": r.get("reason")} for r in report.get("rejected_rows") or []][:50]}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 async def save_inbox(edits):
@@ -549,7 +630,7 @@ class Runner:
         if script == "collect":  # collecting is the first step of the Evidence Analyst's run
             return await self.add_fresh("evidence-analyst", by)
         if script == "load-inbox":
-            raise ReviewError("Loading manual records still runs on the team's Mac for now", 501, "not_configured")
+            raise ReviewError("Upload the file in the Inbox page (Upload a file) instead", 400, "bad_request")
         return await self.add(type="script", agent="npm", script=script, requested_by=by)
 
     async def start_or_drop(self, job):
@@ -655,6 +736,12 @@ class Runner:
             _, record = find_record(job["item"], await store.read_file(KINDS[kind]["file"]))
             prompt = await revise_prompt(job, record, kind)
         else:
+            if job["agent"] == "business-strategist":
+                async with store.WRITE_LOCK:
+                    week = await add_week_brief()
+                if week:
+                    await self._log(job["id"], f"added the draft brief for {week}; the agent writes its headline")
+                    self.on_change()
             prompt = await fresh_prompt(job["agent"], await draft_items(job["agent"]))
         code, out = await self.hermes(job, job["agent"], prompt)
         if code is None:

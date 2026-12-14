@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Anchor, BarChart3, CalendarRange, Film, Keyboard, Languages, Lighthouse, Menu, Moon, PanelLeftClose, PanelLeftOpen, RadioTower, Search, Sun, X } from 'lucide-react';
+import { Anchor, BarChart3, CalendarRange, Film, Keyboard, Languages, Lighthouse, Menu, Moon, PanelLeftClose, PanelLeftOpen, RadioTower, Search, Sun, Users, X } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { SAMPLE_MODE, useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
@@ -11,6 +11,8 @@ import Harbor from './views/Harbor.jsx';
 import Analytics, { ANALYTICS_SECTIONS } from './views/Analytics.jsx';
 import WatchBrief from './views/WatchBrief.jsx';
 import VideoOverview from './views/VideoOverview.jsx';
+import Team from './views/Team.jsx';
+import { AiDisclosure } from './components/AiDisclosure.jsx';
 import { TrackingProvider } from './lib/tracking.jsx';
 import { WatchProvider } from './lib/watchContext.jsx';
 import { PanelProvider } from './panels/PanelProvider.jsx';
@@ -24,7 +26,7 @@ import { REVIEW_API, ROOM_ENABLED } from './review/gateConfig.js';
 import { rememberReturn, useUnlocked } from './review/gateStore.js';
 
 // Pages inside the dashboard's frame.
-const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, video: VideoOverview };
+const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, video: VideoOverview, team: Team };
 // Old links keep working: #/brief was the executive brief before it became Harbor.
 const ALIASES = { brief: 'harbor' };
 // The analysts' control room (#/review) has its own frame. It exists only when the build had an access code
@@ -42,6 +44,7 @@ const NAV = [
   ] },
   { group: 'navGroupAnalysis', items: [{ view: 'analytics', icon: BarChart3, label: 'navAnalytics', sub: 'analyticsShort', children: true }] },
   { group: 'navGroupMedia', items: [{ view: 'video', icon: Film, label: 'navVideo' }] },
+  { group: 'navGroupAbout', items: [{ view: 'team', icon: Users, label: 'navTeam' }] },
 ];
 
 // The side menu can be hidden for more room; the choice is kept in this browser.
@@ -196,7 +199,7 @@ function Shell() {
 
   // The tab title follows the page.
   useEffect(() => {
-    const label = { harbor: 'navHarbor', watch: 'navWatch', analytics: 'navAnalytics', video: 'navVideo', review: 'navRoom' }[view];
+    const label = { harbor: 'navHarbor', watch: 'navWatch', analytics: 'navAnalytics', video: 'navVideo', team: 'navTeam', review: 'navRoom' }[view];
     document.title = label ? `${t(label)} · ${t('appName')}` : t('appName');
   }, [view, lang, t]);
 
@@ -278,6 +281,7 @@ function Shell() {
                 )}
                 <NavSheet open={sheet} setOpen={setSheet} route={{ ...route, view }} theme={theme} setTheme={setTheme} />
                 <PanelHost />
+                <AiDisclosure frame={inRoom ? 'room' : 'main'} />
                 <CommandPalette open={palette} setOpen={setPalette} />
                 <ShortcutSheet open={keys} setOpen={setKeys} singleKey={singleKey} setSingleKey={setSingleKey} extraSections={inRoom ? roomShortcuts(t) : undefined} />
               </PanelProvider>

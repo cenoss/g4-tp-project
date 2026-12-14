@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Command, useCommandState } from 'cmdk';
-import { Anchor, BarChart3, CalendarRange, ClipboardList, Film, History, RadioTower, Search, User } from 'lucide-react';
+import { Anchor, BarChart3, CalendarRange, ClipboardList, Film, History, RadioTower, Search, User, Users } from 'lucide-react';
 import { bothLangs, useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
 import { buildHash, navigate } from '../lib/route.js';
@@ -47,6 +47,7 @@ export function CommandPalette({ open, setOpen }) {
       { k: 'page:watch', icon: CalendarRange, key: 'navWatch', run: () => navigate(buildHash('watch')) },
       { k: 'page:analytics', icon: BarChart3, key: 'navAnalytics', run: () => navigate(buildHash('analytics')) },
       { k: 'page:video', icon: Film, key: 'navVideo', run: () => navigate(buildHash('video')) },
+      { k: 'page:team', icon: Users, key: 'navTeam', run: () => navigate(buildHash('team')) },
       ...(ROOM_ENABLED && unlocked ? [{ k: 'page:review', icon: RadioTower, key: 'openRoom', run: () => navigate(buildHash('review')) }] : []),
     ].map((p) => ({ ...p, text: t(p.key), kw: bothLangs(p.key) }));
     const actors = ACTORS.map((a) => ({ k: `actor:${a}`, icon: User, logo: hasLogo(a) ? a : null, text: actor(a), kw: [a, actor(a), ...bothLangs(`a_${a}`)], run: () => openPanel('actor', a) }));

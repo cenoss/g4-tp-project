@@ -1,0 +1,221 @@
+/* Meet the Team (#/team): a night harbour stage. Every colour is a site token: the stage is --brand-tile and the
+   beam --lamp (both pinned across themes), and each member's accent is one of the --series-* categorical tokens. */
+
+.tm-eyebrow { margin: 0 0 6px; font-family: var(--font-mono); font-size: var(--text-micro); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+:lang(zh-Hant) .tm-eyebrow { letter-spacing: .02em; }
+/* Always shown: unlike page descriptions, Summary mode does not hide the team's introduction. */
+.tm-intro { margin: 6px 0 0; max-width: 60ch; font-size: var(--text-body); line-height: var(--lh-body); color: var(--ink-2); }
+
+.tm-stage {
+  --night: var(--brand-tile);
+  --lamp-glow: rgb(242 182 50 / .35);
+  position: relative; isolation: isolate; overflow: clip;
+  margin-inline: calc(-1 * clamp(16px, 3vw, 32px));
+  padding: 52px clamp(16px, 3vw, 32px) 48px;
+  background: var(--night); color: #fff;
+}
+[data-theme='dark'] .tm-stage { border-block: 1px solid var(--rule); }
+.tm-stage :focus-visible { outline-color: var(--lamp); }
+
+/* The lamp: the beam's pivot, top centre. It flares once when all five keepers have signalled back. */
+.tm-lamp {
+  position: absolute; z-index: 2; top: 18px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: var(--lamp); box-shadow: 0 0 0 4px rgb(242 182 50 / .18), 0 0 24px 6px var(--lamp-glow);
+}
+.tm-stage[data-all] .tm-lamp { animation: tm-lamp 1400ms var(--ease-out) 1; }
+@keyframes tm-lamp {
+  35% { transform: scale(1.5); box-shadow: 0 0 0 10px rgb(242 182 50 / .3), 0 0 90px 36px rgb(242 182 50 / .55); }
+}
+
+/* The beam: a soft wedge hung from the lamp and turned with transform only. */
+.tm-beam {
+  position: absolute; z-index: 0; top: 24px; left: 50%; width: 320px; height: max(900px, 150%); margin-left: -160px;
+  transform-origin: 50% 0; transform: rotate(var(--beam, 0deg));
+  background: linear-gradient(to bottom, rgb(242 182 50 / .38), rgb(242 182 50 / .12) 50%, transparent 85%);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  mask-image: linear-gradient(to right, transparent 10%, #000 42%, #000 58%, transparent 90%);
+  pointer-events: none; opacity: .85;
+  transition: transform 480ms var(--ease-out), opacity var(--dur-slow) var(--ease-out);
+}
+.tm-beam[data-mode='idle'] { opacity: 0; }
+/* Arrival: one pass left to right, then the beam settles on the centre. Nothing loops. */
+.tm-beam[data-mode='sweep'] { animation: tm-sweep 2600ms linear 1 both; }
+@keyframes tm-sweep {
+  0% { transform: rotate(64deg); opacity: 0; }
+  8% { opacity: .9; }
+  75% { transform: rotate(-64deg); }
+  100% { transform: rotate(0deg); opacity: .85; }
+}
+
+/* The shoreline: five keepers on a shallow arc, the centre one nearest the lamp. */
+.tm-shore {
+  position: relative; z-index: 1; list-style: none; margin: 0 auto; padding: 0;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 216px)); gap: 24px; justify-content: center;
+}
+.tm-member { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+.tm-member:nth-child(1), .tm-member:nth-child(5) { margin-top: 64px; }
+.tm-member:nth-child(2), .tm-member:nth-child(4) { margin-top: 24px; }
+
+.tm-photo {
+  position: relative; flex: none; width: min(168px, 100%); aspect-ratio: 1; margin: 0 0 22px; padding: 0;
+  border: 0; border-radius: 50%; background: none; cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.tm-photo:hover, .tm-photo:focus-visible { transform: translateY(-3px); }
+.tm-photo:focus-visible { outline: 2px solid var(--lamp); outline-offset: 20px; border-radius: 50%; }
+
+/* Ring: a night gap, the accent stroke, then a soft halo. Photos sit in a duotone of the member's accent
+   (grey + colour blend), which evens out five very different shots, and turn to full colour when signalled. */
+.tm-ring {
+  position: absolute; inset: 0; overflow: hidden; border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--night), 0 0 0 5px var(--accent), 0 0 0 15px color-mix(in srgb, var(--accent) 12%, transparent);
+  transition: box-shadow var(--dur-slow) var(--ease-out);
+}
+/* The original photo, sized and shifted so its face square fills the ring (members.js `frame`). */
+.tm-ring img { position: absolute; display: block; max-width: none; height: auto; filter: grayscale(1) contrast(1.12); transition: filter var(--dur-slow) var(--ease-out); }
+.tm-ring[data-tune] img { filter: grayscale(1) brightness(1.12) contrast(1.22); }
+.tm-ring::after { content: ''; position: absolute; inset: 0; background: var(--accent); mix-blend-mode: color; opacity: .38; transition: opacity var(--dur-slow) var(--ease-out); }
+
+.tm-photo:hover .tm-ring, .tm-photo:focus-visible .tm-ring, .tm-member[data-lit] .tm-ring {
+  box-shadow: 0 0 0 2px var(--night), 0 0 0 5px var(--accent), 0 0 0 20px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.tm-photo:hover .tm-ring img, .tm-photo:focus-visible .tm-ring img, .tm-member[data-lit] .tm-ring img { filter: none; }
+.tm-photo:hover .tm-ring[data-tune] img, .tm-photo:focus-visible .tm-ring[data-tune] img, .tm-member[data-lit] .tm-ring[data-tune] img { filter: brightness(1.12) contrast(1.08); }
+.tm-photo:hover .tm-ring::after, .tm-photo:focus-visible .tm-ring::after, .tm-member[data-lit] .tm-ring::after { opacity: 0; }
+
+/* As the arrival sweep passes each keeper, their ring catches the light. --i is the member's place on the shore. */
+.tm-shore[data-sweep] .tm-ring { animation: tm-rim 640ms var(--ease-out) calc(140ms + var(--i) * 480ms) 1 both; }
+@keyframes tm-rim {
+  45% { box-shadow: 0 0 0 2px var(--night), 0 0 0 5px var(--lamp), 0 0 0 26px rgb(242 182 50 / .28); }
+}
+
+/* The role badge stays on the ring once a keeper has answered: the reaction's still frame. */
+.tm-badge {
+  position: absolute; z-index: 2; right: 2%; bottom: 2%; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--night);
+  box-shadow: 0 0 0 3px var(--night); transform: scale(0);
+  transition: transform var(--dur-slow) var(--ease-out) 700ms;
+}
+.tm-member[data-lit] .tm-badge { transform: scale(1); }
+
+.tm-name { margin: 0; font-family: var(--font-serif); font-size: 1.375rem; font-weight: 600; line-height: var(--lh-card); color: #fff; }
+.tm-role { margin: 4px 0 10px; max-width: 26ch; font-size: var(--text-label); font-weight: 600; line-height: var(--lh-label); color: color-mix(in srgb, var(--accent) 62%, #fff); text-wrap: balance; }
+.tm-blurb { margin: 0; max-width: 32ch; font-size: var(--text-body); line-height: var(--lh-body); color: rgb(255 255 255 / .8); text-wrap: pretty; }
+
+.tm-foot {
+  position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 18px;
+  margin-bottom: 36px;
+  font-size: var(--text-meta); color: rgb(255 255 255 / .7);
+}
+.tm-hint { color: #fff; font-weight: 500; }
+.tm-stage[data-all] .tm-hint { color: var(--lamp); }
+.tm-count { font-family: var(--font-mono); font-size: var(--text-label); }
+.tm-again { min-height: 44px; padding: 0 4px; border: 0; background: none; font: inherit; color: var(--lamp); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ── Reactions: accent strokes drawn round the photo; each plays once, holds, then fades. ── */
+.tm-react {
+  position: absolute; z-index: 3; left: -28.571%; top: -28.571%; width: 157.143%; height: 157.143%;
+  overflow: visible; pointer-events: none; color: var(--accent);
+  fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  animation: tm-hold 2300ms linear 1 both;
+}
+.tm-react * { transform-box: fill-box; transform-origin: center; }
+@keyframes tm-hold { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes r-pop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+
+/* Aldrin: </> slides out of the ring, the caret blinks, a spark fires. */
+.tm-react .r-code { font: 700 30px var(--font-mono); fill: currentColor; stroke: none; }
+.tm-react .r-left { animation: r-slide-l 480ms var(--ease-out) both; }
+.tm-react .r-right { animation: r-slide-r 480ms var(--ease-out) both; }
+@keyframes r-slide-l { from { transform: translateX(40px); opacity: 0; } }
+@keyframes r-slide-r { from { transform: translateX(-40px); opacity: 0; } }
+.tm-react .r-caret { fill: #fff; stroke: none; animation: r-blink 320ms steps(1) 420ms 4 both; }
+@keyframes r-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+.tm-react .r-spark { animation: r-pop 480ms var(--ease-out) 600ms both; }
+.tm-react .r-spark circle { fill: var(--lamp); stroke: none; }
+.tm-react .r-spark path { stroke: var(--lamp); }
+
+/* Helena: the ring redraws as a three-part arc chart, bars rise, swatches pop. */
+.tm-react .r-arc { stroke-width: 7; stroke-linecap: butt; transform: rotate(var(--rot)); stroke-dasharray: var(--len) 100; stroke-dashoffset: 0; animation: r-draw 420ms var(--ease-out) var(--d) both; }
+.tm-react .r-arc-1 { --rot: -90deg; --len: 34; --d: 0ms; }
+.tm-react .r-arc-2 { --rot: 36deg; --len: 22; --d: 180ms; stroke: #fff; }
+.tm-react .r-arc-3 { --rot: 122deg; --len: 38; --d: 360ms; stroke: var(--lamp); }
+@keyframes r-draw { from { stroke-dashoffset: var(--len); } }
+.tm-react .r-bars rect { fill: currentColor; stroke: none; transform-origin: center bottom; animation: r-rise 380ms var(--ease-out) both; }
+.tm-react .r-bars rect:nth-child(2) { animation-delay: 120ms; }
+.tm-react .r-bars rect:nth-child(3) { animation-delay: 240ms; }
+@keyframes r-rise { from { transform: scaleY(0); } }
+.tm-react .r-swatches circle { stroke: none; animation: r-pop 360ms var(--ease-out) both; }
+.tm-react .r-swatches circle:nth-child(1) { fill: currentColor; animation-delay: 420ms; }
+.tm-react .r-swatches circle:nth-child(2) { fill: #fff; animation-delay: 520ms; }
+.tm-react .r-swatches circle:nth-child(3) { fill: var(--lamp); animation-delay: 620ms; }
+
+/* Adam: records run down the pipe into the photo while the ring fills like a progress bar. */
+.tm-react .r-pipe { stroke-width: 4; stroke-opacity: .55; animation: r-fade 240ms linear both; }
+@keyframes r-fade { from { opacity: 0; } }
+.tm-react .r-dot { fill: currentColor; stroke: none; opacity: 0; animation: r-flow 640ms var(--ease-standard) both; }
+.tm-react .r-dot-2 { animation-delay: 180ms; fill: #fff; }
+.tm-react .r-dot-3 { animation-delay: 360ms; }
+@keyframes r-flow {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 1; }
+  55% { transform: translate(46px, 6px); opacity: 1; }
+  100% { transform: translate(66px, 44px) scale(.4); opacity: 0; }
+}
+.tm-react .r-fill { stroke-width: 7; stroke-linecap: butt; transform: rotate(-90deg); stroke-dasharray: 100 100; stroke-dashoffset: 0; animation: r-fill 900ms var(--ease-standard) 300ms both; }
+@keyframes r-fill { from { stroke-dashoffset: 100; } }
+
+/* Calista: a check ticks on and a stamp lands with a small bounce. */
+.tm-react .r-check { stroke-width: 7; stroke-dasharray: 100 100; stroke-dashoffset: 0; animation: r-fill 360ms var(--ease-out) both; }
+.tm-react .r-stamp { transform: rotate(-8deg); animation: r-stamp 460ms var(--ease-out) 320ms both; }
+.tm-react .r-stamp rect { fill: var(--night); stroke-width: 3; }
+.tm-react .r-stamp text { font: 700 15px var(--font-mono); letter-spacing: .12em; fill: currentColor; stroke: none; }
+@keyframes r-stamp {
+  0% { transform: scale(1.8) rotate(-14deg); opacity: 0; }
+  55% { transform: scale(.94) rotate(-8deg); opacity: 1; }
+  75% { transform: scale(1.04) rotate(-8deg); }
+  100% { transform: scale(1) rotate(-8deg); }
+}
+
+/* Bella: a speech bubble flips Hi → 你好 → Hi, and stops. */
+.tm-react .r-bubble { animation: r-pop 360ms var(--ease-out) both; }
+.tm-react .r-bubble path { fill: var(--night); stroke-width: 3; }
+.tm-react .r-bubble text { font: 600 17px var(--font-sans); fill: #fff; stroke: none; }
+.tm-react .r-hi { animation: r-flip-a 1600ms var(--ease-standard) 300ms both; }
+.tm-react .r-ni { animation: r-flip-b 1600ms var(--ease-standard) 300ms both; }
+@keyframes r-flip-a { 0%, 28% { transform: scaleY(1); opacity: 1; } 36%, 66% { transform: scaleY(0); opacity: 0; } 74%, 100% { transform: scaleY(1); opacity: 1; } }
+@keyframes r-flip-b { 0%, 28% { transform: scaleY(0); opacity: 0; } 36%, 66% { transform: scaleY(1); opacity: 1; } 74%, 100% { transform: scaleY(0); opacity: 0; } }
+
+/* ── Tablet: a 3 + 2 stagger. ── */
+@media (max-width: 1023.98px) {
+  .tm-shore { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 44px; max-width: 680px; }
+  .tm-member { grid-column: span 2; }
+  .tm-member:nth-child(n) { margin-top: 0; }
+  .tm-member:nth-child(4) { grid-column: 2 / span 2; }
+  .tm-member:nth-child(5) { grid-column: 4 / span 2; }
+  .tm-photo { width: min(136px, 100%); }
+}
+
+/* ── Phone: one keeper per row, photo above words, with room round each photo for the reaction. ── */
+@media (max-width: 639.98px) {
+  .tm-shore { display: flex; flex-direction: column; gap: 56px; max-width: none; }
+  .tm-photo { width: 128px; margin-bottom: 26px; }
+  .tm-photo:focus-visible { outline-offset: 14px; }
+  .tm-name { font-size: 1.25rem; }
+  .tm-blurb { max-width: 36ch; }
+  .tm-beam[data-mode='aim'] { opacity: .45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-beam, .tm-photo, .tm-badge { transition: none; }
+  .tm-photo:hover, .tm-photo:focus-visible { transform: none; }
+  .tm-react, .tm-again { display: none; }
+  .tm-stage[data-all] .tm-lamp { animation: none; }
+}
+
+@media print {
+  .tm-lamp, .tm-beam, .tm-react, .tm-badge, .tm-foot { display: none !important; }
+  .tm-stage { margin: 0; padding: 0; background: none; color: inherit; border: 0; }
+  .tm-member { break-inside: avoid; margin-top: 0 !important; }
+  .tm-name, .tm-blurb { color: #000; }
+}

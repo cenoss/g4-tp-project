@@ -14,11 +14,11 @@ import { useCopy } from '../components/Toast.jsx';
 import { useTracking } from '../lib/tracking.jsx';
 import { withoutEvidenceIds } from '../lib/viz.js';
 import { Actor } from '../components/PlatformLogo.jsx';
-import { WeekStrip } from '../charts/WeekRibbon.jsx';
+import { Orbit } from '../charts/Orbit.jsx';
 
 const WEEK = /^\d{4}-W\d{2}$/;
 
-/** Port: one weekly brief at a time, with the week picker, its headline, the moves of the week, rating changes and triggers. */
+/** Port: one weekly brief at a time, with the week picker, who orbits ETtoday that week, the moves of the week, rating changes and triggers. */
 export default function WatchBrief() {
   const { t } = useI18n();
   const { data, errors } = useDash();
@@ -40,10 +40,12 @@ export default function WatchBrief() {
       <p className="print-only text-label">{t('marksNotPrinted')}</p>
       {requested && requested !== brief.week && <Alert>{t('weekNotFound', { week: requested })}</Alert>}
       <WeekBar briefs={briefs} brief={brief} idx={idx} />
-      <BriefHeadline brief={brief} />
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6 items-start">
         <div className="min-w-0 flex flex-col gap-6">
-          <WeekStrip brief={brief} />
+          <Card as="section" aria-labelledby="sec-orbit">
+            <Header level={2} id="sec-orbit" title={t('orbitTitle')} sub={t('orbitSub', { date: brief.period_end })} />
+            <Orbit asOf={brief.period_end} />
+          </Card>
           <Moves brief={brief} />
         </div>
         <div className="min-w-0 flex flex-col gap-4">
@@ -83,20 +85,6 @@ function WeekBar({ briefs, brief, idx }) {
           ? <DraftTag status="draft" />
           : <Tag variant="good" wrap>{t('approved')} · {approvedLabel(t, approversOf(brief.approved_by))}</Tag>}
     </div>
-  );
-}
-
-function BriefHeadline({ brief }) {
-  const { t, pick } = useI18n();
-  const sentence = withoutEvidenceIds(pick(brief, 'headline'));
-  return (
-    <section className="headline md flex flex-col gap-3" aria-labelledby="week-headline">
-      <div className="flex flex-wrap items-center gap-x-2 text-label text-muted">
-        <span>{t('headline')}</span><span aria-hidden>·</span><span className="tnum">{brief.week}</span>
-        <DraftTag status={brief.status} />
-      </div>
-      {sentence ? <h2 id="week-headline">{sentence}</h2> : <h2 id="week-headline" className="pending">{t('headlinePending')}</h2>}
-    </section>
   );
 }
 

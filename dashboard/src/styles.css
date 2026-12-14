@@ -695,3 +695,53 @@
 .vn-chip:hover, .vn-chip:focus-visible { background: var(--surface-hover); }
 .vn-chip-meta { display: inline-flex; align-items: center; gap: 6px; }
 .vn-fact { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-meta, .875rem); }
+
+/* Port: Around ETtoday (charts/Orbit.jsx). ETtoday in the centre; each actor sits on an arm turned by --a, out at the
+   inner orbit when it matches the slider (data-near) and at the outer orbit otherwise, so a slide moves logos along
+   their own arm. The whole orbit turns slowly; each logo counter-turns to stay upright. Pointer or focus inside stops it. */
+.orbit-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; }
+.orbit { --r-in: 21cqw; --r-out: 40cqw; --turn: 160s; position: relative; width: min(100%, 420px); aspect-ratio: 1; container-type: inline-size; }
+.orbit-ring { position: absolute; left: 50%; top: 50%; border-radius: 999px; translate: -50% -50%; pointer-events: none; }
+.orbit-ring-in { width: calc(var(--r-in) * 2); height: calc(var(--r-in) * 2); border: 2px solid var(--o-tone); background: color-mix(in srgb, var(--o-tone) 7%, transparent); transition: border-color .5s, background-color .5s; }
+.orbit-ring-out { width: calc(var(--r-out) * 2); height: calc(var(--r-out) * 2); border: 1px dashed var(--rule-strong, var(--rule)); }
+.orbit[data-stance='partner'] { --o-tone: var(--partner); }
+.orbit[data-stance='both'] { --o-tone: var(--both); }
+.orbit[data-stance='rival'] { --o-tone: var(--rival); }
+.orbit-spin { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; animation: orbit-turn var(--turn) linear infinite; }
+.orbit-arm { position: absolute; left: 50%; top: 50%; width: 0; height: 0; rotate: var(--a); }
+.orbit-body { transform: translateX(var(--r-out)); transition: transform .8s cubic-bezier(.34, 1.3, .5, 1), opacity .5s; opacity: .5; }
+.orbit-body[data-near] { transform: translateX(var(--r-in)); opacity: 1; }
+.orbit-upright { width: 0; height: 0; rotate: calc(-1 * var(--a)); animation: orbit-turn var(--turn) linear infinite reverse; }
+.orbit-node { position: absolute; left: 0; top: 0; translate: -50% -50%; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 999px;
+  background: var(--surface); border: 2.5px solid var(--n-tone, var(--lowpri)); box-shadow: 0 1px 3px rgb(0 0 0 / .12); cursor: pointer; transition: scale .3s, box-shadow .3s; }
+.orbit-node[data-stance='partner'] { --n-tone: var(--partner); }
+.orbit-node[data-stance='both'] { --n-tone: var(--both); }
+.orbit-node[data-stance='rival'] { --n-tone: var(--rival); }
+.orbit-node[data-stance='none'], .orbit-node[data-draft] { border-style: dashed; }
+.orbit-body[data-near] .orbit-node { scale: 1.12; box-shadow: 0 0 0 5px color-mix(in srgb, var(--n-tone) 22%, transparent), 0 2px 6px rgb(0 0 0 / .15); }
+.orbit-node:hover, .orbit-node:focus-visible { scale: 1.2; }
+.orbit-node:focus-visible { outline: 2px solid var(--focus, var(--ink)); outline-offset: 3px; }
+[data-theme='dark'] .orbit-node .outlet-logo { background: rgb(255 255 255 / .95); border-radius: 3px; padding: 1px; }
+.orbit-core { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 22cqw; height: 22cqw; min-width: 72px; min-height: 72px; border-radius: 999px;
+  display: grid; place-content: center; text-align: center; line-height: 1; background: #e60012; color: #fff; font-weight: 800; letter-spacing: -0.02em;
+  box-shadow: 0 0 0 6px color-mix(in srgb, #e60012 18%, transparent), 0 4px 14px rgb(0 0 0 / .18); }
+.orbit-core span:first-child { font-size: max(1.35rem, 6.4cqw); }
+.orbit-core span:last-child { font-size: max(.8rem, 3.6cqw); font-weight: 700; }
+.orbit:hover .orbit-spin, .orbit:hover .orbit-upright, .orbit:focus-within .orbit-spin, .orbit:focus-within .orbit-upright { animation-play-state: paused; }
+@keyframes orbit-turn { to { transform: rotate(360deg); } }
+
+.orbit-control { width: min(100%, 420px); display: flex; flex-direction: column; gap: 6px; }
+.orbit-slider { width: 100%; accent-color: var(--s-tone); cursor: pointer; }
+.orbit-slider[data-stance='partner'] { --s-tone: var(--partner); }
+.orbit-slider[data-stance='both'] { --s-tone: var(--both); }
+.orbit-slider[data-stance='rival'] { --s-tone: var(--rival); }
+.orbit-stops { display: flex; justify-content: space-between; }
+.orbit-stop { border: 0; background: none; padding: 2px 4px; font: inherit; font-size: .8125rem; font-weight: 600; color: var(--muted); cursor: pointer; border-radius: 4px; }
+.orbit-stop[data-on] { color: var(--st-ink); background: var(--st-soft); }
+.orbit-stop[data-stance='partner'] { --st-ink: var(--partner-ink); --st-soft: var(--partner-soft); }
+.orbit-stop[data-stance='both'] { --st-ink: var(--both-ink); --st-soft: var(--both-soft); }
+.orbit-stop[data-stance='rival'] { --st-ink: var(--rival-ink); --st-soft: var(--rival-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .orbit-spin, .orbit-upright { animation: none !important; }
+  .orbit-body, .orbit-node, .orbit-ring-in { transition: opacity .2s; }
+}

@@ -90,6 +90,19 @@ export function outletBoard(outlets, asOf) {
   });
 }
 
+/** Port's orbit slider, in order: the status pulled onto the inner orbit. */
+export const ORBIT_STANCES = ['partner', 'both', 'rival'];
+
+/**
+ * Who sits where around ETtoday in a given week (Port's orbit): each platform by its verdict in effect on `asOf`, each
+ * rival outlet as a rival. Outlets come after platforms, so the two groups sit on opposite sides of the orbit.
+ */
+export function orbitActors(verdicts, outlets, asOf) {
+  const platforms = verdictBoard(verdicts ?? [], asOf).map((b) => ({ name: b.platform, kind: 'platform', stance: b.current.verdict ?? 'none', draft: b.current.status !== 'approved' }));
+  const rivals = outletBoard(outlets ?? [], asOf).filter((b) => !b.self).map((b) => ({ name: b.outlet, kind: 'outlet', stance: 'rival', draft: b.current.status !== 'approved' }));
+  return [...platforms, ...rivals];
+}
+
 /**
  * §5.7 "Verdict status": ratings in effect at the end of the week against those in effect the day
  * before it starts (the last brief). Covers platform and rival-outlet ratings (§5.6: a moved rating

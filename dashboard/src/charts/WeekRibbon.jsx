@@ -5,7 +5,7 @@ import { headlineIsStale } from '../lib/reviewRules.js';
 import { useWatch } from '../lib/watchContext.jsx';
 import { usePanels } from '../panels/context.js';
 import { suggestedResponse } from '../lib/model.js';
-import { addDays, byDateThenId, headlineMove, readCoverage, ribbonWeeks, shortWeek, uncoveredSpans } from '../lib/viz.js';
+import { byDateThenId, headlineMove, readCoverage, ribbonWeeks, shortWeek, uncoveredSpans } from '../lib/viz.js';
 import { useWidth } from './common.js';
 import { CoverageNote, HatchDefs, HatchKey, MarkRing, Readout, ReadoutBody, SignalKey, SignalMark, useHatchId, useHot, useMarkHandlers, useRoving, useSelectedId } from './kit.jsx';
 import { PlatformName } from '../components/PlatformLogo.jsx';
@@ -15,7 +15,7 @@ import { Card, Header, Segmented, State } from '../components/ui.jsx';
 const PITCH = 12;
 
 /**
- * Unit chart: one glyph per verified move, stacked in its column (a week on Harbor, a day on Port). A count is a number of
+ * Unit chart: one glyph per verified move, stacked in its column (a week on Harbor). A count is a number of
  * glyphs, so no axis or aggregate is needed. Signal is shape plus hue; High relevance carries an ink outline; nothing is sized.
  * One tab stop: arrows move between columns and up the stack; Enter opens a move or picks the column.
  */
@@ -231,41 +231,6 @@ export function WeekRibbon({ weekFilter, onWeek }) {
           <div className="flex flex-col gap-0.5 mt-2"><CoverageNote cov={cov} /></div>
         </div>
       )}
-    </Card>
-  );
-}
-
-/** The ribbon zoomed to one brief: seven day columns, the moves the brief assessed ringed, fired triggers ticked. */
-export function WeekStrip({ brief }) {
-  const { t, lang } = useI18n();
-  const { manifest, data } = useDash();
-  const cov = useMemo(() => readCoverage(manifest), [manifest]);
-  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(brief.period_start, i)), [brief.period_start]);
-  const inWeek = useMemo(() => (data.events ?? []).filter((e) => e.checked_by && e.event_date >= brief.period_start && e.event_date <= brief.period_end), [data.events, brief]);
-  const assessed = new Set((brief.moves ?? []).map((m) => m.event_id));
-  const fired = (brief.triggers_fired ?? []).flatMap((f) => String(f.detail ?? '').match(/EV-\d{8}-\d{3}/g) ?? []);
-  const firedSet = new Set(fired);
-  const dayName = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString(lang === 'zh' ? 'zh-TW' : 'en-GB', { weekday: 'short', timeZone: 'UTC' });
-  const columns = days.map((d) => ({
-    id: d, label: dayName(d), sub: d.slice(5), moves: inWeek.filter((e) => e.event_date === d).sort((a, b) => a.event_id.localeCompare(b.event_id)),
-    partial: !!cov && [...cov.byActor.keys()].some((a) => uncoveredSpans(cov, a, d, d).length > 0), title: d, brief: false,
-    aria: `${d}: ${t('nMoves', { n: inWeek.filter((e) => e.event_date === d).length })}`,
-  }));
-  if (!inWeek.length) return null;
-  return (
-    <Card as="section" aria-labelledby="strip-title" className="min-w-0">
-      <Header level={2} id="strip-title" title={t('weekStrip')} sub={brief.week} desc={t('weekStripDesc')} />
-      <div role="group" aria-roledescription={t('roleStack')} aria-label={t('weekStrip')} aria-describedby="strip-summary strip-keys">
-        <p id="strip-summary" className="sr-only">{t('sumStrip', { week: brief.week, n: inWeek.length, a: assessed.size, f: firedSet.size })}</p>
-        <span id="strip-keys" className="sr-only">{t('chartKeysHint')}</span>
-        <StackStrip columns={columns} ringIds={assessed} tickIds={firedSet} coverage={!!cov} label={t('weekStrip')} />
-        <div className="legend mt-2 mb-0">
-          {['cooperation', 'both', 'competition', 'neutral'].map((s) => <SignalKey key={s} signal={s}>{t(`s_${s}`)}</SignalKey>)}
-          <span className="legend-item"><span className="key-ring-ink" aria-hidden />{t('keyAssessed')}</span>
-          <span className="legend-item"><span className="key-tick" aria-hidden />{t('keyTrigger')}</span>
-          {cov && <HatchKey>{t('keySomeNotCollected')}</HatchKey>}
-        </div>
-      </div>
     </Card>
   );
 }

@@ -4,8 +4,8 @@
     "cooperation_value": "moderate",
     "competition_pressure": "moderate",
     "verdict": "both",
-    "reason_en": "Cooperation (moderate): seven verified moves offer publishers tools and programmes, including a Taiwan media AI lab run with the AI Foundation (EV-20261006-002, the only record not from Google itself). No verified record shows ETtoday's search traffic, payments or participation, so the gain still needs verifying. Competition (moderate): three Google statements expand AI answers in Search (EV-20261016-002, EV-20261113-001, EV-20261124-001), but no verified figure shows an effect on ETtoday's traffic, so High is not supported. Missing: ETtoday traffic by channel (EMI annual report), news fund terms. All moves date from Sep to Dec 2026. Draft for H3.",
-    "reason_zh": "合作（中）：七筆已驗證紀錄顯示Google提供發布者工具與計畫，包括與人工智慧科技基金會合辦的台灣新聞AI實驗室（EV-20261006-002，唯一非Google自述的來源）。但沒有已驗證紀錄顯示ETtoday的搜尋流量、獲得的款項或參與情形，效益仍待確認。競爭（中）：三筆Google自述紀錄擴大搜尋中的AI回答（EV-20261016-002、EV-20261113-001、EV-20261124-001），但沒有已驗證數據顯示對ETtoday流量的影響，不足以評為高。缺少：ETtoday各管道流量（東森國際年報）、新聞基金條件。紀錄皆集中於2026年9至12月。H3待審草稿。",
+    "reason_en": "Cooperation (moderate): seven verified moves offer publishers tools and programmes, including a Taiwan media AI lab run with the AI Foundation (EV-20261006-002). All seven records are logged with Google as the actor, so none is independent confirmation. The lab record names a partner, but the verified records do not show a source outside Google for it. No verified record shows ETtoday's search traffic, payments or participation, so the gain still needs verifying. Competition (moderate): three Google statements expand AI answers in Search (EV-20261016-002, EV-20261113-001, EV-20261124-001), but no verified figure shows an effect on ETtoday's traffic, so High is not supported. Missing: ETtoday traffic by channel (EMI annual report), news fund terms. All moves date from Sep to Dec 2026. Draft for H3.",
+    "reason_zh": "合作（中）：七筆已驗證紀錄顯示Google提供發布者工具與計畫，包括與人工智慧科技基金會合辦的台灣新聞AI實驗室（EV-20261006-002）。這七筆紀錄的行為者皆為Google，沒有一筆是獨立佐證；實驗室紀錄雖列出合作夥伴，但已驗證紀錄中並無Google以外的來源。沒有已驗證紀錄顯示ETtoday的搜尋流量、獲得的款項或參與情形，效益仍待確認。競爭（中）：三筆Google自述紀錄擴大搜尋中的AI回答（EV-20261016-002、EV-20261113-001、EV-20261124-001），但沒有已驗證數據顯示對ETtoday流量的影響，不足以評為高。缺少：ETtoday各管道流量（東森國際年報）、新聞基金條件。紀錄皆集中於2026年9至12月。H3待審草稿。",
     "evidence_ids": [
       "EV-20260917-001",
       "EV-20260924-001",
@@ -22,11 +22,7 @@
     "rated_date": "2026-12-06",
     "status": "draft",
     "approvals": [],
-    "approved_by": null,
-    "change_request": {
-      "by": "Helena",
-      "note": "Re-check the sources"
-    }
+    "approved_by": null
   },
   {
     "platform": "Meta",

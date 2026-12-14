@@ -4,8 +4,8 @@
     "period_start": "2026-11-02",
     "period_end": "2026-11-08",
     "run_date": "2026-12-06",
-    "headline_en": null,
-    "headline_zh": null,
+    "headline_en": "SETN-backed Creation Intelligence became an OpenAI Select Partner (EV-20261104-002), the only tracked move this week, and it has low relevance.",
+    "headline_zh": "三立支持的Creation Intelligence成為OpenAI精選夥伴（EV-20261104-002），為本週唯一追蹤的動態，關聯度低。",
     "moves": [
       {
         "event_id": "EV-20261104-002",
@@ -19,15 +19,16 @@
     "triggers_fired": [],
     "watch_next": [],
     "status": "draft",
-    "approved_by": null
+    "approved_by": null,
+    "approvals": []
   },
   {
     "week": "2026-W46",
     "period_start": "2026-11-09",
     "period_end": "2026-11-15",
     "run_date": "2026-12-06",
-    "headline_en": null,
-    "headline_zh": null,
+    "headline_en": "Google brought Gemini 4 Hydrogen to Search globally (EV-20261113-001) and LINE TODAY relaunched with a Reuters partnership (EV-20261113-002, EV-20261113-003).",
+    "headline_zh": "Google將Gemini 4 Hydrogen帶入全球搜尋（EV-20261113-001），LINE TODAY改版並與路透社合作（EV-20261113-002、EV-20261113-003）。",
     "moves": [
       {
         "event_id": "EV-20261109-004",
@@ -75,15 +76,16 @@
     ],
     "watch_next": [],
     "status": "draft",
-    "approved_by": null
+    "approved_by": null,
+    "approvals": []
   },
   {
     "week": "2026-W47",
     "period_start": "2026-11-16",
     "period_end": "2026-11-22",
     "run_date": "2026-12-06",
-    "headline_en": null,
-    "headline_zh": null,
+    "headline_en": "Meta put its proposed commercial terms update on hold after publisher concerns about web crawlers (EV-20261119-004).",
+    "headline_zh": "Meta在出版業者對網路爬蟲的疑慮之後，暫緩其商業條款更新提案（EV-20261119-004）。",
     "moves": [
       {
         "event_id": "EV-20261116-004",
@@ -94,7 +96,7 @@
       },
       {
         "event_id": "EV-20261119-004",
-        "response": "monitor",
+        "response": "respond_fast",
         "rec_ids": []
       }
     ],
@@ -120,9 +122,7 @@
     ],
     "status": "draft",
     "approved_by": null,
-    "approvals": [
-      "Helena"
-    ]
+    "approvals": []
   },
   {
     "week": "2026-W48",
@@ -166,5 +166,108 @@
     ],
     "status": "approved",
     "approved_by": "Peter"
+  },
+  {
+    "week": "2026-W49",
+    "run_date": "2026-12-14",
+    "headline_en": "Google added generative AI search reporting to Search Console and announced Search updates for publishers (EV-20261201-003, EV-20261201-001).",
+    "headline_zh": "Google在Search Console新增生成式AI搜尋報表，並發布給發布者的搜尋更新（EV-20261201-003、EV-20261201-001）。",
+    "period_start": "2026-11-30",
+    "period_end": "2026-12-06",
+    "moves": [
+      {
+        "event_id": "EV-20261201-001",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-001"
+        ]
+      },
+      {
+        "event_id": "EV-20261201-002",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-001"
+        ]
+      },
+      {
+        "event_id": "EV-20261201-003",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-001"
+        ]
+      },
+      {
+        "event_id": "EV-20261201-004",
+        "response": "respond_selectively",
+        "rec_ids": []
+      },
+      {
+        "event_id": "EV-20261202-002",
+        "response": "monitor",
+        "rec_ids": []
+      }
+    ],
+    "rating_changes": [],
+    "triggers_fired": [
+      {
+        "trigger": "platform_move",
+        "player": "Google",
+        "detail": "EV-20261201-001, EV-20261201-002, EV-20261201-003"
+      },
+      {
+        "trigger": "platform_move",
+        "player": "Meta",
+        "detail": "EV-20261201-004"
+      },
+      {
+        "trigger": "new_data",
+        "player": null,
+        "detail": "FIG-0047, FIG-0048, FIG-0049, FIG-0050, FIG-0051, FIG-0052, FIG-0053, FIG-0054, FIG-0055, FIG-0056, FIG-0057, FIG-0058, FIG-0059, FIG-0060, FIG-0061, FIG-0062, FIG-0063, FIG-0064, FIG-0065, FIG-0066, FIG-0067, FIG-0068, FIG-0069, FIG-0070, FIG-0071, FIG-0072, FIG-0073, FIG-0074, FIG-0075, FIG-0076, FIG-0077, FIG-0078, FIG-0079, FIG-0080, FIG-0081, FIG-0082, FIG-0083, FIG-0084, FIG-0085"
+      }
+    ],
+    "watch_next": [
+      {
+        "date": "2026-12-10",
+        "label_en": "SETN anchors Huang Chien-ping and Lin Jung-an are due to leave their posts (EV-20261202-002).",
+        "label_zh": "三立主播黃建評與林榮安預定離開職務（EV-20261202-002）。"
+      }
+    ],
+    "status": "draft",
+    "approved_by": null,
+    "approvals": []
+  },
+  {
+    "week": "2026-W50",
+    "run_date": "2026-12-14",
+    "headline_en": "Google added generative AI performance data and platform properties to the Search Console API (EV-20261209-004).",
+    "headline_zh": "Google在Search Console API新增生成式AI成效資料與平台資源（EV-20261209-004）。",
+    "period_start": "2026-12-07",
+    "period_end": "2026-12-13",
+    "moves": [
+      {
+        "event_id": "EV-20261208-004",
+        "response": "monitor",
+        "rec_ids": []
+      },
+      {
+        "event_id": "EV-20261209-004",
+        "response": "cooperate_adapt",
+        "rec_ids": [
+          "REC-001"
+        ]
+      }
+    ],
+    "rating_changes": [],
+    "triggers_fired": [
+      {
+        "trigger": "platform_move",
+        "player": "Google",
+        "detail": "EV-20261209-004"
+      }
+    ],
+    "watch_next": [],
+    "status": "draft",
+    "approved_by": null,
+    "approvals": []
   }
 ]

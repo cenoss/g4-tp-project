@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14T10:26:42.472Z",
+  "generated": "2026-12-14T15:55:59.540Z",
   "complete": false,
   "rows": [
     {
@@ -127,6 +127,48 @@
       "item": "inbox",
       "decision": "apply-review",
       "job": "J-20261214102535-005"
+    },
+    {
+      "time": "2026-12-14T15:52:58.443Z",
+      "reviewer": "research-synthesist",
+      "item": "verdict:Google:2026-12-06",
+      "decision": "revised",
+      "job": "J-20261214155100-006"
+    },
+    {
+      "time": "2026-12-14T15:54:11.245Z",
+      "reviewer": "business-strategist",
+      "item": "brief:2026-W45",
+      "decision": "revised",
+      "job": "J-20261214155301-007"
+    },
+    {
+      "time": "2026-12-14T15:54:11.352Z",
+      "reviewer": "business-strategist",
+      "item": "brief:2026-W46",
+      "decision": "revised",
+      "job": "J-20261214155301-007"
+    },
+    {
+      "time": "2026-12-14T15:54:11.456Z",
+      "reviewer": "business-strategist",
+      "item": "brief:2026-W47",
+      "decision": "revised",
+      "job": "J-20261214155301-007"
+    },
+    {
+      "time": "2026-12-14T15:54:11.562Z",
+      "reviewer": "business-strategist",
+      "item": "brief:2026-W49",
+      "decision": "revised",
+      "job": "J-20261214155301-007"
+    },
+    {
+      "time": "2026-12-14T15:54:11.666Z",
+      "reviewer": "business-strategist",
+      "item": "brief:2026-W50",
+      "decision": "revised",
+      "job": "J-20261214155301-007"
     }
   ],
   "dropped": 0

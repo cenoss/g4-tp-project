@@ -2,10 +2,10 @@
   "version": "2026.12.14-real",
   "run_date": "2026-12-14",
   "sample": false,
-  "headline_en": "TVBS's election-night YouTube live stream drew 6.59 million views (self-reported), the month's only verified rival move above low relevance; ETtoday answers selectively, on big-event live video.",
-  "headline_zh": "TVBS選舉夜YouTube直播觀看659萬次（自述），是本月唯一關聯度高於「低」的已驗證對手動態；ETtoday僅在重大事件直播上選擇性回應。",
-  "headline_status": "approved",
-  "headline_approved_by": "Peter",
+  "headline_en": null,
+  "headline_zh": null,
+  "headline_status": "draft",
+  "headline_approved_by": null,
   "coverage": {
     "events_from": "2026-09-01",
     "events_to": "2026-12-05",
@@ -96,22 +96,22 @@
     {
       "name": "verdicts.json",
       "rows": 4,
-      "checksum": "001cfb152b090248"
+      "checksum": "3fde2a1b64304d2c"
     },
     {
       "name": "outlets.json",
       "rows": 4,
-      "checksum": "55bf4810c9ff9547"
+      "checksum": "68c5b84adbe011ca"
     },
     {
       "name": "recommendations.json",
       "rows": 9,
-      "checksum": "ec0d259714b04417"
+      "checksum": "02773cb14f77359c"
     },
     {
       "name": "watch_briefs.json",
-      "rows": 4,
-      "checksum": "0f8d20b36c9e0c7d"
+      "rows": 6,
+      "checksum": "99cc0dd6cdda9f0b"
     }
   ],
   "checked_by": "Peter"

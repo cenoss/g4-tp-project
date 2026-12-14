@@ -4,6 +4,7 @@ import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { SAMPLE_MODE, useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
 import { DashContext } from './lib/dash.js';
+import { ROOM_TABS } from './lib/roomNav.js';
 import { buildHash, navigate, useRoute } from './lib/route.js';
 import { useActiveSection } from './lib/spy.js';
 import Harbor from './views/Harbor.jsx';
@@ -32,7 +33,7 @@ const ALIASES = { brief: 'harbor' };
 // eslint-disable-next-line no-undef
 const ControlRoom = typeof __REVIEW_GATE__ === 'string' ? lazy(() => import('./review/ControlRoom.jsx')) : null;
 // The old dev pages #/runs and #/inbox now live in the room.
-const ROOM_ALIASES = { runs: 'runs', inbox: 'inbox' };
+const ROOM_ALIASES = { runs: 'runs', inbox: 'h2' };
 
 const NAV = [
   { group: 'navGroupWatch', items: [
@@ -293,7 +294,7 @@ function roomShortcuts(t) {
     { title: t('keysRoomQueue'), rows: [[['↑', '↓'], t('keysMove')], [['j', 'k'], t('keysMove')], [['Home', 'End'], t('keysFirstLast')], [['Enter'], t('keysToDock')], [['a'], t('approve')], [['c'], t('requestChanges')], [['r'], t('reject')], [['m'], t('myWork')], [['/'], t('queueFilter')], [['Esc'], t('keysBackToRow')]] },
     { title: t('keysRoomForms'), rows: [[['⌘/Ctrl', 'Enter'], t('keysSubmitNote')], [['Esc'], t('cancel')]] },
     { title: t('keysRoomInbox'), rows: [[['↑', '↓'], t('keysMove')], [['y'], t('keep')], [['n'], t('drop')], [['u'], t('keysUndecided')], [['e'], t('keysEditRow')], [['⌘/Ctrl', 'S'], t('saveChoices')]] },
-    { title: t('keysRoomSingle'), rows: [[['1'], t('roomQueue')], [['2'], t('roomRuns')], [['3'], t('roomInbox')], [['4'], t('roomHistory')]] },
+    { title: t('keysRoomSingle'), rows: ROOM_TABS.map((s, i) => [[String(i + 1)], t(s.key)]) },
   ];
 }
 

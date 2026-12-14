@@ -271,8 +271,10 @@ Secrets (YouTube key, REVIEW_PIN, LINE tokens) live only in dashboard/.env, whic
 | Analytics | V1 Verdict board | Cooperation value × competition pressure grid | Partners, rivals or both? |
 | Analytics | V2 Rival outlets | Commonality × similarity matrix and rival profile | Which rivals to watch most? |
 | Analytics | C1 / C2 / C3 | Use and trust by brand / ETtoday traffic mix / YouTube by outlet | How does ETtoday stand? |
-| Runs (review mode) | | Queue, Run now, status, duration, log tail, items changed | What are the agents doing? |
-| Inbox (review mode) | | review.csv rows with Keep, Drop, fix fields; Apply (Peter only) | H2 in the browser |
+| Control room | This week | The seven weekly steps with counts, state and the next step | Where does the week stand? |
+| Control room | H2 · Data check | Staged rows with Keep, Drop, fix fields; Upload a file, Add a record; Apply (Peter only) | H2 in the browser |
+| Control room | H3 · Ratings, H4 · Publication | Each gate's items, grouped by stage, with the two-member sign-off; H4 warns while H3 is open | H3 and H4 in the browser |
+| Control room | Evidence Analyst, Research Synthesist, Business Strategist | Role, reads and writes, schedule, items waiting at its gate, fresh run, jobs and logs | What is each agent doing? |
 
 **Controls:** Summary or Detail (Detail shows evidence IDs and rejected items); language (中 / EN); light or dark theme. "Mark as read" in the Watch Tower is a personal checklist saved in that browser only; it approves nothing.
 

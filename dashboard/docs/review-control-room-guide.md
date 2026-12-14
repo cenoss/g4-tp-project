@@ -20,16 +20,21 @@ wouldn't want made public.
 
 | Where | What you can do |
 |---|---|
-| **Live site** | Everything: approve, reject, request changes, **Run now**, fresh agent runs, **Collect** (the Evidence Analyst's run: collect, then tag; also every Monday 09:00 Taipei) and the **H2 inbox**, after **Sign in to review** with **your own password**. The room reads live data; the management pages update about two minutes after a change. |
-| **The review Mac** (`npm run review-mode` + `npm run dev`) | The fallback, with the team PIN, on the files in the working copy. **Load inbox** (manual records) runs only here for now. |
+| **Live site** | Everything: approve, reject, request changes, **Run now**, fresh agent runs, **Collect** (the Evidence Analyst's run: collect, then tag; also every Monday 09:00 Taipei), **H2 · Data check** with **Upload a file** and **Add a record**, after **Sign in to review** with **your own password**. The room reads live data; the management pages update about two minutes after a change. |
+| **The review Mac** (`npm run review-mode` + `npm run dev`) | The fallback, with the team PIN, on the files in the working copy. Not needed for any step. |
 
 Ask the team for your password (Peter sets it with the API's set-password command). Five wrong tries lock your name for five minutes.
 
 ## 3. Read the room
 
 - **Top band:** connection (connected / signed out / server down / read-only), the analyst, and the agent job running now.
-- **Room tabs:** Queue, Runs, Inbox H2, History, and "N sign-offs outstanding".
-- **Queue groups**, most urgent first:
+- **Room tabs**, in the order of the week (number keys 1–8 when single keys are on):
+  1. **This week:** the seven steps (Collect and tag → H2 → Rate → H3 → Advise → H4 → Published), each with its count, its state and a link; the box on top names the next step.
+  2. **Review gates:** **H2 · Data check** (staged rows: keep, drop or fix; Peter applies), **H3 · Ratings** (platform verdicts and rival ratings), **H4 · Publication** (action cards and weekly briefs). H3 and H4 need two different members per item; H4 warns while H3 still has open ratings.
+  3. **Agents:** **Evidence Analyst**, **Research Synthesist**, **Business Strategist**. Each page says what the agent reads and writes, when it runs next, which gate checks its work (with counts), then its fresh-run button and its jobs with logs.
+  4. **History:** every decision.
+- **All sign-offs** and **All runs** (linked from This week and the band's "N sign-offs outstanding") list every gate's items and every job together.
+- **Groups in H3 and H4**, most urgent first:
   1. **Revised:** an agent changed it after a change request; review it again.
   2. **Second sign-off:** one member approved; it needs a second, different member.
   3. **First review:** no one has looked yet.
@@ -55,7 +60,7 @@ Ask the team for your password (Peter sets it with the API's set-password comman
      (`REQUIRED_APPROVALS` in `.env`; 1 only on a night with one reviewer).
    - **Request changes** (`c`). Write what should change. This queues an agent job for that item and clears its sign-offs.
    - **Reject** (`r`). Give the reason; management sees it in Detail mode.
-3. For a change request, press **Run now** on the job card in the inspector (or in **Runs**). Nothing runs by itself;
+3. For a change request, press **Run now** on the job card in the inspector (or on the agent's page). Nothing runs by itself;
    one job at a time, up to 20 minutes. Approve is hidden while the item's revision is still waiting, so an old
    approval cannot be wiped by the revision.
 4. When the job finishes, the item comes back as **Revised** with the changed fields marked, and goes through review again.
@@ -73,11 +78,12 @@ With the queue focused: `↑`/`↓` (or `j`/`k`) move, `Enter` opens the item, `
 `a` approve, `c` request changes, `r` reject, `m` My work, `/` filter. `?` shows every shortcut.
 After a decision the next item that needs you is selected.
 
-## 6. Runs and the H2 inbox
+## 6. Agents and H2
 
-- **Runs:** start a fresh agent check for all draft items of one kind, and see the job history with logs.
-- **Inbox H2:** the collected rows waiting for a person. Keep or Drop each row, add a note, then save.
-- **Add a record** (Inbox, live site): one event you checked yourself (date, actor, what happened, source name, link and tier). It is staged under your name and checked in H2 like any other row. Fill in all three tags and it appears in the list at once; leave them empty and the Evidence Analyst tags it on its next run. A record already staged, verified or rejected (same link, date and actor) is refused.
+- **Agent pages:** start a fresh check of the agent's drafts, and see its job history with logs. The Evidence Analyst's page also lists the inbox scripts.
+- **H2 · Data check:** the collected rows waiting for a person. Keep or Drop each row, add a note, then save.
+- **Upload a file** (H2, live site): one CSV for `data_inbox/` (MOPS, NCC, Reuters, Legislative Yuan…), checked and staged by the same loader as on the Mac.
+- **Add a record** (H2, live site): one event you checked yourself (date, actor, what happened, source name, link and tier). It is staged under your name and checked in H2 like any other row. Fill in all three tags and it appears in the list at once; leave them empty and the Evidence Analyst tags it on its next run. A record already staged, verified or rejected (same link, date and actor) is refused.
   Unsaved choices survive reloads; scripts are blocked until you save or discard. **Apply** (Peter only) shows what it
   will write before it writes the verified records.
 
@@ -89,7 +95,6 @@ After a decision the next item that needs you is selected.
 | "The review service is not answering" (live) | The review API is down | Wait and retry; ask the team to check the server (`/api/health`) |
 | "Too many attempts" | Five wrong passwords for your name | Wait five minutes |
 | "Password rejected" / "PIN rejected" | Wrong password (live) or team PIN (Mac) | Re-enter it; ask Peter to reset your password |
-| "Not available on the hosted service yet" | Load inbox (manual records) still runs on the Mac | Run it on the Mac |
 | "Halted" | The model provider reported a limit | Decisions still work; agent runs resume after about 15 minutes |
 | "Read-only" on your machine | You opened the built site, not `npm run dev` | Use `npm run dev` |
 | The code no longer works | The access code was changed | Ask the team for the new code |

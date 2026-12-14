@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CircleCheck, CircleDot, CircleOff, Eye, Info, LoaderCircle, OctagonX, Play } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
+import { jobSection } from '../lib/roomNav.js';
 import { buildHash } from '../lib/route.js';
 import { useReview } from './context.js';
 import { JOB_LIMIT_S, elapsedTone, mmss } from './labels.jsx';
@@ -79,7 +80,7 @@ export function JobTicker({ titleOf }) {
     else body = <span className="rm-jobs-text">{t('jobsIdle')}</span>;
   }
   return (
-    <a className="rm-jobs" href={buildHash('review', 'runs')}>
+    <a className="rm-jobs" href={buildHash('review', r.jobs?.find((j) => j.status === 'running') ? jobSection(r.jobs.find((j) => j.status === 'running')) : 'runs')}>
       <span className="rm-muted-c rm-hide-lg">{t('jobsLabel')}</span>{body}
     </a>
   );

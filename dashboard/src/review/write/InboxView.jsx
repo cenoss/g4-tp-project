@@ -125,7 +125,7 @@ export default function InboxView() {
   return (
     <div className="rm-full-pane flex flex-col">
       <div className="rm-section-pad !max-w-none !pb-3">
-        <h1 className="text-h2 font-semibold"><span className="sr-only">{t('roomTitle')}: </span>{t('roomInbox')}</h1>
+        <h1 className="text-h2 font-semibold"><span className="sr-only">{t('roomTitle')}: </span>{t('roomH2')}</h1>
         <p className="text-meta text-ink-2">{t('inboxLead')}</p>
       </div>
       <div className="rm-toolbar">

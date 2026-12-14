@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
+import { ROOM_TABS } from '../lib/roomNav.js';
 import { buildHash, navigate } from '../lib/route.js';
 import { Button, ToggleButton } from './ui.jsx';
 
@@ -17,9 +18,8 @@ export function useSingleKey() {
 /**
  * Global keys: Cmd/Ctrl K and / open search, ? opens this sheet, and (when switched on) h p w v d. Never while typing,
  * composing or in a dialog. In the control room (inRoom) the page letters pause, / focuses the queue filter, and the
- * opt-in single keys 1-4 switch the room's sections.
+ * opt-in single keys 1-8 switch the room's tabs (roomNav ROOM_TABS).
  */
-const ROOM_SECTIONS = [undefined, 'runs', 'inbox', 'history'];
 export function useGlobalKeys({ openSearch, openSheet, singleKey, toggleDetail, inRoom = false }) {
   const ref = useRef({});
   ref.current = { openSearch, openSheet, singleKey, toggleDetail, inRoom };
@@ -36,7 +36,7 @@ export function useGlobalKeys({ openSearch, openSheet, singleKey, toggleDetail, 
       if (!c.singleKey || e.shiftKey) return;
       if (c.inRoom) {
         const n = Number(e.key);
-        if (n >= 1 && n <= 4 && !e.target.closest?.('[role=listbox],[role=grid]')) navigate(buildHash('review', ROOM_SECTIONS[n - 1]));
+        if (n >= 1 && n <= ROOM_TABS.length && !e.target.closest?.('[role=listbox],[role=grid]')) navigate(buildHash('review', ROOM_TABS[n - 1].id));
         return;
       }
       const go = { h: 'harbor', p: 'watch', w: 'analytics', v: 'video' }[e.key];

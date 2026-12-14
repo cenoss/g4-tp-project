@@ -66,6 +66,35 @@
 .rm-nav .tab[aria-current='page'] { color: var(--ink); font-weight: 600; border-color: var(--ink); }
 .rm-nav .tab .rm-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-size: 0.6875rem; font-weight: 600; }
 .rm-nav .tab .rm-count.rm-zero { color: var(--muted); }
+/* Tab groups: Review gates (H2-H4) and Agents. A small label and a rule open each group. */
+.rm-nav-item { display: flex; align-items: stretch; flex-shrink: 0; }
+.rm-nav-opens { margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--rule); position: relative; }
+.rm-nav-group { position: absolute; top: 2px; left: 10px; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; pointer-events: none; }
+.rm-nav-opens .tab { padding-top: 12px; }
+
+/* This week: the next step, then the seven steps of the weekly flow. */
+.rm-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 16px; border: 1px solid var(--ink); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); text-decoration: none; }
+.rm-next:hover { background: var(--surface-hover); }
+.rm-next:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rm-pipeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); counter-reset: none; }
+@media (min-width: 1024px) { .rm-pipeline { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.rm-step { min-width: 0; }
+.rm-step-link { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); text-decoration: none; }
+.rm-step-link:hover { background: var(--surface-hover); }
+.rm-step-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rm-step-head { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.rm-step-n { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; background: var(--surface-2); font-size: 0.6875rem; font-weight: 600; }
+.rm-step-title { font-weight: 600; }
+.rm-step-detail { color: var(--ink-2); }
+.rm-step[aria-current='step'] .rm-step-link { border-color: var(--ink); border-width: 2px; padding: 9px 11px; }
+.rm-step-todo .rm-step-head { color: var(--warn-ink); }
+.rm-step-clear .rm-step-head { color: var(--good-ink); }
+.rm-step-unknown .rm-step-link { background: var(--surface-2); }
+
+/* An agent's page: what it reads and writes, and when it runs. */
+.rm-agent-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; font-size: 0.8125rem; }
+.rm-agent-facts dt { color: var(--muted); }
+.rm-agent-facts dd { margin: 0; color: var(--ink); }
 .rm-summary { display: flex; align-items: center; gap: 2px; margin-inline-start: auto; white-space: nowrap; }
 .rm-summary .rm-big { font-size: 1rem; font-weight: 600; }
 @media (max-width: 1279.98px) { .rm-summary .rm-sum-extra { display: none; } }

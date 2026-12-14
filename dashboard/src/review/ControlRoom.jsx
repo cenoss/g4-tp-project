@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import './room.css';
 import { useI18n } from '../lib/i18n.jsx';
 import { useDash } from '../lib/dash.js';
-import { useRoute } from '../lib/route.js';
+import { navigate, useRoute } from '../lib/route.js';
+import { AGENT_IDS, GATE_KINDS, ROOM_SECTIONS, legacyRoomHash } from '../lib/roomNav.js';
 import { displayOrder, queueCounts, reviewQueue } from '../lib/queue.js';
 import { LiveContext, useLiveRegion } from './context.js';
 import { useUnlocked } from './gateStore.js';
@@ -10,11 +11,12 @@ import GateScreen from './GateScreen.jsx';
 import RoomFrame from './RoomFrame.jsx';
 import QueueView from './QueueView.jsx';
 import HistoryView from './HistoryView.jsx';
+import PipelineView from './PipelineView.jsx';
+import AgentView from './AgentView.jsx';
 import { InboxPanel, RoomProvider, RunsPanel } from './slots.jsx';
 import { useDecisionsLog } from './useDecisionsLog.js';
 import { titleForId } from './labels.jsx';
 
-const SECTIONS = new Set(['runs', 'inbox', 'history']);
 
 /** Puts focus on the sub-view's h1 (R5), or on the inspector title when a deep-linked item is open. */
 // The room's lazy pieces may still be mounting, so it retries for a short while until focus has landed.
@@ -31,11 +33,19 @@ function Room({ display, onOpenSheet }) {
   const i18n = useI18n();
   const { allData, errors, status, reload } = useDash();
   const route = useRoute();
-  const section = SECTIONS.has(route.section) ? route.section : undefined;
+  const section = ROOM_SECTIONS.has(route.section) ? route.section : undefined;
+  // Older links (one queue for every item, #/review/inbox) lead to the tab that now holds them.
+  const legacy = legacyRoomHash(route.section, route.query);
+  useLayoutEffect(() => { if (legacy) navigate(legacy, { replace: true }); }, [legacy]);
   const log = useDecisionsLog();
   const items = useMemo(() => reviewQueue(allData ?? {}), [allData]);
   const ordered = useMemo(() => displayOrder(items, log.rows), [items, log.rows]);
   const counts = useMemo(() => queueCounts(items, log.rows, errors), [items, log.rows, errors]);
+  // Each review gate's own list and counts (H3 ratings, H4 publication).
+  const gates = useMemo(() => Object.fromEntries(Object.entries(GATE_KINDS).map(([g, kinds]) => {
+    const list = ordered.filter((i) => kinds.includes(i.kind));
+    return [g, { ordered: list, counts: queueCounts(items.filter((i) => kinds.includes(i.kind)), log.rows, errors) }];
+  })), [ordered, items, log.rows, errors]);
   const titleOf = useCallback((id) => titleForId(id, items, i18n, { short: true }), [items, i18n]);
   const onDataChanged = useCallback(() => { log.refetch(); }, [log.refetch]); // eslint-disable-line react-hooks/exhaustive-deps
   const loading = status === 'loading';
@@ -43,14 +53,20 @@ function Room({ display, onOpenSheet }) {
   useEffect(() => { if (firstSection.current) { firstSection.current = false; return; } focusRoomStart(); }, [section]);
 
   let view;
-  if (section === 'history') view = <HistoryView log={log} items={items} />;
+  const queue = (g) => <QueueView key={g ?? 'all'} gate={g} ordered={g ? gates[g].ordered : ordered} counts={g ? gates[g].counts : counts}
+    h3Open={gates.h3.counts.open} data={allData ?? {}} log={log} loading={loading} errors={errors} />;
+  if (legacy) view = null;
+  else if (section === 'history') view = <HistoryView log={log} items={items} />;
   else if (section === 'runs') view = <RunsPanel items={items} titleOf={titleOf} />;
-  else if (section === 'inbox') view = <InboxPanel />;
-  else view = <QueueView ordered={ordered} counts={counts} data={allData ?? {}} log={log} loading={loading} errors={errors} />;
+  else if (section === 'h2') view = <InboxPanel />;
+  else if (section === 'h3' || section === 'h4') view = queue(section);
+  else if (section === 'queue') view = queue(null);
+  else if (AGENT_IDS.includes(section)) view = <AgentView key={section} agent={section} items={items} titleOf={titleOf} />;
+  else view = <PipelineView items={items} log={log} errors={errors} data={allData ?? {}} />;
 
   return (
     <RoomProvider reload={reload} onDataChanged={onDataChanged}>
-      <RoomFrame section={section} counts={loading ? null : counts} titleOf={titleOf} display={display} onOpenSheet={onOpenSheet}>
+      <RoomFrame section={section} counts={loading ? null : counts} gateCounts={loading ? null : gates} titleOf={titleOf} display={display} onOpenSheet={onOpenSheet}>
         {view}
       </RoomFrame>
     </RoomProvider>

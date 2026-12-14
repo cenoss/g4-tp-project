@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { AlertTriangle, Bot, Check, CircleCheck, CircleMinus, CircleX, Clock, Info, LoaderCircle, Lock, LogIn, MessageSquareWarning, OctagonX, Play, X } from 'lucide-react';
 import { useI18n } from '../../lib/i18n.jsx';
+import { itemHash, jobSection } from '../../lib/roomNav.js';
 import { buildHash } from '../../lib/route.js';
 import { dockFor } from '../../lib/reviewConn.js';
 import { errorKey } from '../../lib/reviewErrors.js';
@@ -203,7 +204,7 @@ export function JobCard({ job, titleOf, full = false }) {
           {job.status === 'queued' && <Button size="sm" onClick={run} busy={busy} disabled={!!runReason} aria-describedby={runReason ? `rm-why-${job.id}` : undefined}><Play size={14} aria-hidden />{t('runNow')}</Button>}
           {job.status === 'running' && <ElapsedMeter started={job.started} />}
           {revisedDone && job.changed?.length > 0 && !full && <Button size="sm" onClick={() => document.getElementById('rm-insp-title')?.focus()}>{t('reReviewNow')}</Button>}
-          {job.status === 'failed' && !full && <a className="btn btn-link btn-sm" href={buildHash('review', 'runs', { job: job.id })}>{t('openInRuns')}</a>}
+          {job.status === 'failed' && !full && <a className="btn btn-link btn-sm" href={buildHash('review', jobSection(job), { job: job.id })}>{t('openInRuns')}</a>}
         </span>
       </div>
       {job.note && <p className="text-meta text-ink-2">{t('jobAsked', { who: job.requested_by, note: job.note })}</p>}
@@ -211,7 +212,7 @@ export function JobCard({ job, titleOf, full = false }) {
       {job.status === 'stopped_limit' && <p className="text-label rm-danger">{t('connHalted')}</p>}
       {job.status === 'failed' && job.message && <Disclosure summary={t('errDetail')}><code className="text-label break-all">{job.message}</code></Disclosure>}
       {job.status === 'done' && job.changed?.length > 0 && (
-        <p className="text-label text-ink-2">{t('changedItems')}: {job.changed.map((id, i) => <span key={id}>{i > 0 && ', '}<a href={buildHash('review', undefined, { item: id })}>{titleOf?.(id) ?? id}</a></span>)}</p>
+        <p className="text-label text-ink-2">{t('changedItems')}: {job.changed.map((id, i) => <span key={id}>{i > 0 && ', '}<a href={itemHash(id)}>{titleOf?.(id) ?? id}</a></span>)}</p>
       )}
       {error && <ErrorAlert error={error} />}
       {full ? (

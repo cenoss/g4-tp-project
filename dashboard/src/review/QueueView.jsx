@@ -10,6 +10,8 @@ import { useLive, useReview } from './context.js';
 import { useAnalyst } from './gateStore.js';
 import ItemInspector, { EmptyInspector } from './ItemInspector.jsx';
 import { ItemTitle, Pips, itemTitle, shortTitle, signedText } from './labels.jsx';
+import { GATE_KINDS } from '../lib/roomNav.js';
+import { buildHash } from '../lib/route.js';
 
 const CHIPS = ['needs', 'revised', 'second', 'first', 'changes', 'rejected', 'done'];
 const optId = (id) => `rm-opt-${id}`;
@@ -34,8 +36,10 @@ function RowState({ item, me }) {
   return <span>{t('statusDraft')}</span>;
 }
 
-/** The queue: one listbox (one tab stop, aria-activedescendant), master–detail with the inspector and its dock. */
-export default function QueueView({ ordered, counts, data, log, loading, errors }) {
+/** The queue: one listbox (one tab stop, aria-activedescendant), master–detail with the inspector and its dock.
+ *  With `gate` (h3 or h4) it is that review gate: `ordered` and `counts` hold only its items. `h3Open` (H4 only) is
+ *  the number of H3 items still open: cards and briefs rest on ratings, so H4 says so. */
+export default function QueueView({ ordered, counts, data, log, loading, errors, gate = null, h3Open = 0 }) {
   const i18n = useI18n();
   const { t } = i18n;
   const r = useReview();
@@ -52,6 +56,7 @@ export default function QueueView({ ordered, counts, data, log, loading, errors 
   const chip = CHIPS.includes(route.query.get('bucket')) ? route.query.get('bucket') : 'needs';
   const me = useAnalyst(); // the analyst named at the gate; "My work" works in the read-only room too
   const mine = !!me && route.query.get('who') === 'mine';
+  const kinds = gate ? GATE_KINDS[gate] : null;
   const kind = route.query.get('kind');
 
   const visible = useMemo(() => ordered.filter((i) => (chip === 'needs' ? ACTION_GROUPS.includes(i.group) : i.group === chip)
@@ -144,9 +149,11 @@ export default function QueueView({ ordered, counts, data, log, loading, errors 
       <section className="rm-pane" aria-labelledby="rm-queue-h1">
         <div className="rm-pane-head">
           <div className="flex items-center gap-2">
-            <h1 id="rm-queue-h1" className="rm-pane-title flex-1"><span className="sr-only">{t('roomTitle')}: </span>{t('roomQueue')}</h1>
+            <h1 id="rm-queue-h1" className="rm-pane-title flex-1"><span className="sr-only">{t('roomTitle')}: </span>{t(gate === 'h3' ? 'roomH3' : gate === 'h4' ? 'roomH4' : 'roomAllSignoffs')}</h1>
             <kbd className="kbd rm-hide-lg" aria-hidden>/</kbd>
           </div>
+          {gate && <p className="text-label text-ink-2">{t(`gateLead_${gate}`)}</p>}
+          {gate === 'h4' && h3Open > 0 && <p className="rm-warn-ink text-label inline-flex gap-1.5 items-start" role="note"><AlertTriangle size={14} aria-hidden /><span>{t('h4AfterH3', { n: h3Open })} <a href={buildHash('review', 'h3')}>{t('roomH3')}</a></span></p>}
           <p className="rm-sum-inline text-label text-ink-2"><strong className="tnum">{counts.outstanding}</strong> {t('outstandingSignoffsLabel')}</p>
           <div className="rm-filter">
             <Search size={14} aria-hidden />
@@ -160,6 +167,11 @@ export default function QueueView({ ordered, counts, data, log, loading, errors 
               </FilterChip>
             ))}
           </div>
+          {kinds && (
+            <div className="rm-chips" role="group" aria-label={t('queueKinds')}>
+              {kinds.map((k) => <FilterChip key={k} pressed={kind === k} count={ordered.filter((i) => i.kind === k).length} onClick={() => setQuery({ kind: kind === k ? null : k })}>{t(`kindLong_${k}`)}</FilterChip>)}
+            </div>
+          )}
           {me && (
             <div><ToggleButton pressed={mine} onClick={() => setQuery({ who: mine ? null : 'mine' })} aria-keyshortcuts="m">
               <UserCheck size={14} aria-hidden />{t('myWork')}<span className="tnum text-muted">{mineStats?.canSign.length ?? 0}</span>

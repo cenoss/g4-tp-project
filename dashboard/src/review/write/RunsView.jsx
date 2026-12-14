@@ -13,18 +13,21 @@ import { JobCard } from './DecisionPanel.jsx';
 const AGENTS = ['evidence-analyst', 'research-synthesist', 'business-strategist'];
 const ICON = { queued: Clock, running: LoaderCircle, done: CircleCheck, failed: CircleX, stopped_limit: OctagonX };
 
-/** Agent jobs: fresh runs with their scope, the job list (listbox) and the selected job's detail. */
-export default function RunsView({ items, titleOf }) {
+/** Agent jobs: fresh runs with their scope, the job list (listbox) and the selected job's detail. With `agent`, only that
+ *  agent's (the Evidence Analyst's page also lists the inbox scripts); `embedded` drops the page heading. */
+export default function RunsView({ items, titleOf, agent = null, embedded = false }) {
   const { t } = useI18n();
   const r = useReview();
   const route = useRoute();
   const listRef = useRef(null);
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
-  const jobs = r.jobs ?? [];
+  const all = r.jobs ?? [];
+  const jobs = agent ? all.filter((j) => j.agent === agent || (agent === 'evidence-analyst' && j.agent === 'npm')) : all;
+  const shown = agent ? [agent] : AGENTS;
   const selectedId = route.query.get('job');
   const selected = jobs.find((j) => j.id === selectedId) ?? jobs[0] ?? null;
-  const running = jobs.find((j) => j.status === 'running');
+  const running = all.find((j) => j.status === 'running'); // one job at a time, whoever's it is
 
   const scopes = useMemo(() => Object.fromEntries(AGENTS.map((a) => [a, freshScope(items, a)])), [items]);
   const scopeText = (a) => {
@@ -56,14 +59,14 @@ export default function RunsView({ items, titleOf }) {
   const what = (j) => (j.item ? titleOf(j.item) : j.type === 'script' ? t(`script_${j.script}`) : t('jobFresh'));
 
   return (
-    <div className="rm-full-pane flex flex-col">
+    <div className={embedded ? 'flex-1 min-h-0 flex flex-col' : 'rm-full-pane flex flex-col'}>
       <div className="rm-section-pad !max-w-none border-b border-rule">
-        <h1 className="text-h2 font-semibold"><span className="sr-only">{t('roomTitle')}: </span>{t('roomRuns')}</h1>
+        {!embedded && <h1 className="text-h2 font-semibold"><span className="sr-only">{t('roomTitle')}: </span>{t('roomAllRuns')}</h1>}
         {r.halted && <p className="alert" role="alert"><OctagonX size={16} aria-hidden /><span>{t('connHalted')}</span></p>}
         <div className="flex flex-col gap-2">
           <h2 className="text-meta font-semibold text-ink-2">{t('freshRun')}</h2>
           <div className="rm-fresh">
-            {AGENTS.map((a) => (
+            {shown.map((a) => (
               <Button key={a} onClick={() => fresh(a)} busy={busy === a} disabled={!!runReason || !!busy} aria-describedby="rm-fresh-why">
                 <span className="inline-flex items-center gap-1.5 font-medium">{busy !== a && <Play size={14} aria-hidden />}{r.agentName?.(a)}</span>
                 <span className="rm-scope-l">{scopeText(a)}</span>

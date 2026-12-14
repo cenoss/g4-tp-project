@@ -11,13 +11,8 @@ import { SignIn } from './slots.jsx';
 import { START_COMMAND } from './LocalOnly.jsx';
 import { REVIEW_API } from './gateConfig.js';
 import { clockTime } from './labels.jsx';
+import { AGENT_IDS, ROOM_TABS } from '../lib/roomNav.js';
 
-export const SECTIONS = [
-  { id: undefined, key: 'roomQueue' },
-  { id: 'runs', key: 'roomRuns' },
-  { id: 'inbox', key: 'roomInbox' },
-  { id: 'history', key: 'roomHistory' },
-];
 
 function Count({ n }) {
   return <span className={`rm-count tnum${n === 0 ? ' rm-zero' : ''}`}>{n}</span>;
@@ -52,7 +47,7 @@ function OfflineBanner() {
 }
 
 /** The room's frame: console band, room nav, live region, then the section in <main>. */
-export default function RoomFrame({ section, counts, titleOf, display, onOpenSheet, children }) {
+export default function RoomFrame({ section, counts, gateCounts, titleOf, display, onOpenSheet, children }) {
   const { t } = useI18n();
   const r = useReview();
   const { message } = useLive();
@@ -61,8 +56,8 @@ export default function RoomFrame({ section, counts, titleOf, display, onOpenShe
   const local = r.mode === 'local';
   const lockedTabs = !local || r.roomState === 'A1';
   const jobs = r.jobs ?? [];
-  const runCount = jobs.filter((j) => j.status === 'running' || j.status === 'queued').length;
-  const goQueue = (bucket) => (e) => { e.preventDefault(); if (section) window.location.hash = buildHash('review', undefined, bucket ? { bucket } : undefined); else setQuery({ bucket, who: null }); };
+  const agentJobs = (a) => jobs.filter((j) => j.agent === a && (j.status === 'running' || j.status === 'queued')).length;
+  const goQueue = (bucket) => (e) => { e.preventDefault(); if (section !== 'queue') window.location.hash = buildHash('review', 'queue', bucket ? { bucket } : undefined); else setQuery({ bucket, who: null }); };
 
   return (
     <div className="rm-room">
@@ -82,24 +77,28 @@ export default function RoomFrame({ section, counts, titleOf, display, onOpenShe
       </header>
 
       <nav className="rm-nav" aria-label={t('roomSections')}>
-        {SECTIONS.map((s) => {
+        {ROOM_TABS.map((s, i) => {
           let count = null;
-          if (!s.id) count = counts ? <Count n={counts.needsAction} /> : null;
-          if (s.id === 'runs') count = lockedTabs ? <LockGlyph /> : r.jobs ? <Count n={runCount} /> : null;
-          if (s.id === 'inbox') count = lockedTabs ? <LockGlyph /> : r.inboxCount != null ? <Count n={r.inboxCount} /> : null;
+          if (s.id === 'h2') count = lockedTabs ? <LockGlyph /> : r.inboxCount != null ? <Count n={r.inboxCount} /> : null;
+          if (s.id === 'h3' || s.id === 'h4') count = gateCounts ? <Count n={gateCounts[s.id].counts.needsAction} /> : null;
+          if (AGENT_IDS.includes(s.id)) count = lockedTabs ? <LockGlyph /> : r.jobs ? <Count n={agentJobs(s.id)} /> : null;
+          const opens = s.group && s.group !== ROOM_TABS[i - 1]?.group;
           return (
-            <a key={s.key} className="tab" href={buildHash('review', s.id)} aria-current={section === s.id ? 'page' : undefined}>
-              {t(s.key)}{count}
-            </a>
+            <span key={s.key} className={`rm-nav-item${opens ? ' rm-nav-opens' : ''}`}>
+              {opens && <span className="rm-nav-group" aria-hidden>{t(s.group === 'gates' ? 'roomGates' : 'roomAgents')}</span>}
+              <a className="tab" href={buildHash('review', s.id)} aria-current={section === s.id ? 'page' : undefined}>
+                {t(s.key)}{count}
+              </a>
+            </span>
           );
         })}
         {counts && (
           <div className="rm-summary">
-            <a className="btn btn-ghost btn-sm" href={buildHash('review')} onClick={goQueue(null)}>
+            <a className="btn btn-ghost btn-sm" href={buildHash('review', 'queue')} onClick={goQueue(null)}>
               <span className="rm-big tnum">{counts.outstanding}</span><span>{t('outstandingSignoffsLabel')}</span>
             </a>
-            <a className="btn btn-ghost btn-sm rm-sum-extra" href={buildHash('review', undefined, { bucket: 'first' })} onClick={goQueue('first')}><span className="tnum">{counts.first}</span> {t('bucket_first')}</a>
-            <a className="btn btn-ghost btn-sm rm-sum-extra" href={buildHash('review', undefined, { bucket: 'second' })} onClick={goQueue('second')}><span className="tnum">{counts.second}</span> {t('bucket_second')}</a>
+            <a className="btn btn-ghost btn-sm rm-sum-extra" href={buildHash('review', 'queue', { bucket: 'first' })} onClick={goQueue('first')}><span className="tnum">{counts.first}</span> {t('bucket_first')}</a>
+            <a className="btn btn-ghost btn-sm rm-sum-extra" href={buildHash('review', 'queue', { bucket: 'second' })} onClick={goQueue('second')}><span className="tnum">{counts.second}</span> {t('bucket_second')}</a>
           </div>
         )}
       </nav>

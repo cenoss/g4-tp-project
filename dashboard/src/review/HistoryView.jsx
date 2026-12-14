@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Check, MessageSquareWarning, RefreshCw, X } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
+import { itemHash } from '../lib/roomNav.js';
 import { buildHash, setQuery, useRoute } from '../lib/route.js';
 import { Button, FilterChip, State, Tag } from '../components/ui.jsx';
 import { taipeiDay, taipeiTime, titleForId } from './labels.jsx';
@@ -38,7 +39,7 @@ export default function HistoryView({ log, items }) {
           <table className="data">
             <caption className="sr-only">{t('historySignedNow')}</caption>
             <thead><tr><th scope="col">{t('historyItem')}</th><th scope="col">{t('historyReviewer')}</th><th scope="col">{t('date')}</th></tr></thead>
-            <tbody>{signed.map((s) => <tr key={`${s.id}-${s.who}`}><td><a href={buildHash('review', undefined, { item: s.id })}>{titleForId(s.id, items, i18n)}</a></td><td>{s.who}</td><td className="tnum">{s.date ?? '—'}</td></tr>)}</tbody>
+            <tbody>{signed.map((s) => <tr key={`${s.id}-${s.who}`}><td><a href={itemHash(s.id)}>{titleForId(s.id, items, i18n)}</a></td><td>{s.who}</td><td className="tnum">{s.date ?? '—'}</td></tr>)}</tbody>
           </table>
         ) : <State kind="empty" size="sm">{t('historyEmpty')}</State>}
       </>
@@ -60,7 +61,7 @@ export default function HistoryView({ log, items }) {
                   <td className="rm-time">{taipeiTime(r.time).slice(11)}</td>
                   <td>{AGENT_NAME[r.reviewer] ? t(AGENT_NAME[r.reviewer]) : r.reviewer}</td>
                   <td><span className="inline-flex items-center gap-1.5"><Icon size={13} aria-hidden />{t(dkey(r.decision))}</span></td>
-                  <td><a href={buildHash('review', undefined, { item: r.item })}>{titleForId(r.item, items, i18n, { short: true })}</a> <span className="rm-id text-muted">{r.item}</span></td>
+                  <td><a href={itemHash(r.item)}>{titleForId(r.item, items, i18n, { short: true })}</a> <span className="rm-id text-muted">{r.item}</span></td>
                   <td>{r.job ? <span className="rm-id">{r.job}</span> : '—'}</td>
                 </tr>
               );

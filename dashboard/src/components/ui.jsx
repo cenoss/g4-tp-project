@@ -67,8 +67,7 @@ export function ChartCard({
   return (
     <Card as="section" className={cx(empty && 'self-start', className)} aria-labelledby={`${id}-title`} id={id}>
       <header className="flex flex-wrap items-start gap-x-3 gap-y-2 mb-3">
-        <Tag variant="id" className="mt-0.5">{id}</Tag>
-        <div className="min-w-0 flex-1 basis-56 max-sm:basis-[calc(100%-3rem)]">
+        <div className="min-w-0 flex-1 basis-56">
           <h3 id={`${id}-title`} className="text-card text-ink">{titleAsQuestion ? question : title}</h3>
           {!titleAsQuestion && <p className="desc text-meta text-muted mt-0.5">{question}</p>}
         </div>

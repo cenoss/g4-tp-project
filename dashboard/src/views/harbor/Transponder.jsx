@@ -34,7 +34,7 @@ export function VerdictCard({ p, focused = false, onFocus }) {
       <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         {changed
           ? <Callout icon={History}>{t('changedFromOn', { v: t(`v_${previous.verdict}`), date: current.rated_date })}</Callout>
-          : <span className="text-label text-muted">{t('ratedByPeople', { date: current.rated_date })}</span>}
+          : <span />}
         {onFocus && (
           <ToggleButton pressed={focused} onClick={onFocus} aria-label={focused ? t('clearFocus') : t('focusHarborOn', { who: actor(p.platform) })} title={focused ? t('clearFocus') : t('focusHarborOn', { who: actor(p.platform) })}>
             {focused ? t('clearFocus') : t('focusOnShort')}

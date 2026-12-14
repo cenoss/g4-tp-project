@@ -2,12 +2,12 @@ import { Check, CheckCheck, CircleCheck, CircleCheckBig, CornerDownRight, Target
 import { useI18n } from '../lib/i18n.jsx';
 import { cx } from '../lib/cx.js';
 import { useTracking } from '../lib/tracking.jsx';
-import { Alert, Card, DraftTag, Ids, LinkedText, PriorityChip, RejectedTag, SignalLabel, Tag, ToggleButton, VerdictBadge } from './ui.jsx';
+import { Alert, Card, DraftTag, Ids, LinkedText, RejectedTag, SignalLabel, Tag, ToggleButton, VerdictBadge } from './ui.jsx';
 import { ObjectLink } from './ObjectLink.jsx';
 import { Actor } from './PlatformLogo.jsx';
 
 /**
- * §5.5 action card: player, posture, action, priority, owner role, horizon, goal; revisit trigger in Detail.
+ * §5.5 action card: player, posture, action, owner role, horizon, goal; impact and feasibility in Detail.
  * The action sentence is the link that opens the card in the drawer (`linked={false}` inside that panel). The card itself
  * is never a click target. `highlight` marks a card reached by a link; `children` adds page-specific controls at the foot.
  */
@@ -20,7 +20,6 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
       <div className="flex flex-wrap items-center gap-1.5">
         <Tag variant="strong">{r.player === 'all' ? t('allPlayers') : <Actor name={r.player} />}</Tag>
         {r.verdict && <VerdictBadge verdict={r.verdict} size="sm" />}
-        <PriorityChip value={r.priority} />
         <DraftTag status={r.status} />
         {r.status === 'rejected' && <RejectedTag record={r} />}
         {fresh && <Tag variant="new">{t('newTag')}</Tag>}
@@ -36,7 +35,7 @@ export function ActionCard({ r, issues = [], compact = false, id, highlight = fa
         {detail && (
           <>
             <dt>{t('assessment')}</dt>
-            <dd>{t('impact')} {t(`r_${r.impact}`)} · {t('feasibility')} {t(`r_${r.feasibility}`)} · {t('revisit')}: {t(`trig_${r.revisit_trigger}`)}</dd>
+            <dd>{t('impact')} {t(`r_${r.impact}`)} · {t('feasibility')} {t(`r_${r.feasibility}`)}</dd>
           </>
         )}
       </dl>

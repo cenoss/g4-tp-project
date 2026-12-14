@@ -592,5 +592,41 @@
     "source_tier": 3,
     "checked_by": "Peter",
     "checked_date": "2026-12-06"
+  },
+  {
+    "event_id": "EV-20261208-004",
+    "event_date": "2026-12-08",
+    "actor": "Meta",
+    "target": "market",
+    "action_type": "rules_policy",
+    "signal": "neutral",
+    "relevance": "low",
+    "responds_to": null,
+    "lag_days": null,
+    "summary_en": "Meta shares an overview of how Threads recommends posts, with practical guidance for helping posts find an audience.",
+    "summary_zh": "Meta說明Threads貼文推薦運作方式，並提供觸及受眾的實用建議。",
+    "source_name": "Meta Newsroom",
+    "source_url": "https://about.fb.com/news/2026/12/how-to-make-your-posts-go-further-on-threads/",
+    "source_tier": 2,
+    "checked_by": "Peter",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "event_id": "EV-20261209-004",
+    "event_date": "2026-12-09",
+    "actor": "Google",
+    "target": "market",
+    "action_type": "new_product_service",
+    "signal": "cooperation",
+    "relevance": "moderate",
+    "responds_to": null,
+    "lag_days": null,
+    "summary_en": "Google adds generative AI performance data and platform properties to the Search Console API for developers, SEOs and creators.",
+    "summary_zh": "Google在Search Console API新增生成式AI成效資料與平台屬性。",
+    "source_name": "Google Search Central Blog",
+    "source_url": "https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms",
+    "source_tier": 2,
+    "checked_by": "Peter",
+    "checked_date": "2026-12-14"
   }
 ]

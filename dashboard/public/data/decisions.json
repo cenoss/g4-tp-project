@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14T10:25:06.773Z",
+  "generated": "2026-12-14T10:26:42.472Z",
   "complete": false,
   "rows": [
     {
@@ -120,6 +120,13 @@
       "item": "outlet:ETtoday:2026-12-06",
       "decision": "approve",
       "job": null
+    },
+    {
+      "time": "2026-12-14T10:25:41.068Z",
+      "reviewer": "Peter",
+      "item": "inbox",
+      "decision": "apply-review",
+      "job": "J-20261214102535-005"
     }
   ],
   "dropped": 0

@@ -18,9 +18,13 @@
     "rating_changes": [],
     "triggers_fired": [],
     "watch_next": [],
-    "status": "draft",
-    "approved_by": null,
-    "approvals": []
+    "status": "approved",
+    "approved_by": "Calista, Helena",
+    "approvals": [
+      "Calista",
+      "Helena"
+    ],
+    "approved_date": "2026-12-15"
   },
   {
     "week": "2026-W46",
@@ -75,9 +79,13 @@
       }
     ],
     "watch_next": [],
-    "status": "draft",
-    "approved_by": null,
-    "approvals": []
+    "status": "approved",
+    "approved_by": "Calista, Helena",
+    "approvals": [
+      "Calista",
+      "Helena"
+    ],
+    "approved_date": "2026-12-15"
   },
   {
     "week": "2026-W47",
@@ -120,9 +128,13 @@
         "label_zh": "地方選舉：觀察對手媒體在YouTube與LINE TODAY的直播報導（ETtoday選舉指南網站，EV-20261118-002）。"
       }
     ],
-    "status": "draft",
-    "approved_by": null,
-    "approvals": []
+    "status": "approved",
+    "approved_by": "Adam, Helena",
+    "approvals": [
+      "Adam",
+      "Helena"
+    ],
+    "approved_date": "2026-12-15"
   },
   {
     "week": "2026-W48",
@@ -165,7 +177,12 @@
       }
     ],
     "status": "approved",
-    "approved_by": "Peter"
+    "approved_by": "Peter, Helena",
+    "approvals": [
+      "Peter",
+      "Helena"
+    ],
+    "approved_date": "2026-12-15"
   },
   {
     "week": "2026-W49",
@@ -232,9 +249,13 @@
         "label_zh": "三立主播黃建評與林榮安預定離開職務（EV-20261202-002）。"
       }
     ],
-    "status": "draft",
-    "approved_by": null,
-    "approvals": []
+    "status": "approved",
+    "approved_by": "Adam, Helena",
+    "approvals": [
+      "Adam",
+      "Helena"
+    ],
+    "approved_date": "2026-12-15"
   },
   {
     "week": "2026-W50",

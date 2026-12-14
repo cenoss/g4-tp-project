@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14T15:55:59.540Z",
+  "generated": "2026-12-14T19:27:48.549Z",
   "complete": false,
   "rows": [
     {
@@ -169,6 +169,132 @@
       "item": "brief:2026-W50",
       "decision": "revised",
       "job": "J-20261214155301-007"
+    },
+    {
+      "time": "2026-12-14T19:22:47.478Z",
+      "reviewer": "Calista",
+      "item": "verdict:LINE:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:23:04.475Z",
+      "reviewer": "Calista",
+      "item": "verdict:YouTube:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:23:10.755Z",
+      "reviewer": "Calista",
+      "item": "outlet:TVBS:2026-12-06",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:23:25.050Z",
+      "reviewer": "Calista",
+      "item": "brief:2026-W45",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:23:34.067Z",
+      "reviewer": "Calista",
+      "item": "brief:2026-W46",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:24:33.973Z",
+      "reviewer": "Adam",
+      "item": "brief:2026-W47",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:24:37.967Z",
+      "reviewer": "Adam",
+      "item": "brief:2026-W49",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:24:49.432Z",
+      "reviewer": "Adam",
+      "item": "rec:REC-001",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:24:53.013Z",
+      "reviewer": "Adam",
+      "item": "rec:REC-002",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:24:56.199Z",
+      "reviewer": "Adam",
+      "item": "rec:REC-008",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:25:39.911Z",
+      "reviewer": "Helena",
+      "item": "rec:REC-009",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:25:46.411Z",
+      "reviewer": "Helena",
+      "item": "brief:2026-W48",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:25:49.436Z",
+      "reviewer": "Helena",
+      "item": "brief:2026-W49",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:25:56.915Z",
+      "reviewer": "Helena",
+      "item": "brief:2026-W45",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:25:59.412Z",
+      "reviewer": "Helena",
+      "item": "brief:2026-W46",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:26:02.015Z",
+      "reviewer": "Helena",
+      "item": "brief:2026-W47",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:26:06.891Z",
+      "reviewer": "Helena",
+      "item": "rec:REC-003",
+      "decision": "approve",
+      "job": null
+    },
+    {
+      "time": "2026-12-14T19:26:16.473Z",
+      "reviewer": "Helena",
+      "item": "rec:REC-004",
+      "decision": "approve",
+      "job": null
     }
   ],
   "dropped": 0

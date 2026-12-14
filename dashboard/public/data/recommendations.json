@@ -21,9 +21,10 @@
     "owner_role_zh": "受眾成長與數據分析",
     "revisit_trigger": "new_data",
     "status": "approved",
-    "approved_by": "Peter",
+    "approved_by": "Peter, Adam",
     "approvals": [
-      "Peter"
+      "Peter",
+      "Adam"
     ],
     "approved_date": "2026-12-06"
   },
@@ -48,11 +49,13 @@
     "owner_role_en": "Corporate affairs and legal (with EMI)",
     "owner_role_zh": "公共事務與法務（與東森國際）",
     "revisit_trigger": "rules",
-    "status": "draft",
-    "approved_by": null,
+    "status": "approved",
+    "approved_by": "Helena, Adam",
     "approvals": [
-      "Helena"
-    ]
+      "Helena",
+      "Adam"
+    ],
+    "approved_date": "2026-12-15"
   },
   {
     "rec_id": "REC-003",
@@ -75,7 +78,10 @@
     "owner_role_zh": "編輯部與產品技術",
     "revisit_trigger": "platform_move",
     "status": "draft",
-    "approved_by": null
+    "approved_by": null,
+    "approvals": [
+      "Helena"
+    ]
   },
   {
     "rec_id": "REC-004",
@@ -98,7 +104,10 @@
     "owner_role_zh": "合作夥伴與發行",
     "revisit_trigger": "platform_move",
     "status": "draft",
-    "approved_by": null
+    "approved_by": null,
+    "approvals": [
+      "Helena"
+    ]
   },
   {
     "rec_id": "REC-005",
@@ -202,9 +211,10 @@
     "owner_role_zh": "策略與企業發展（東森國際）",
     "revisit_trigger": "rival_move",
     "status": "approved",
-    "approved_by": "Peter",
+    "approved_by": "Peter, Adam",
     "approvals": [
-      "Peter"
+      "Peter",
+      "Adam"
     ],
     "approved_date": "2026-12-06"
   },
@@ -233,9 +243,10 @@
     "owner_role_zh": "產品（App）與受眾成長",
     "revisit_trigger": "platform_move",
     "status": "approved",
-    "approved_by": "Peter",
+    "approved_by": "Peter, Helena",
     "approvals": [
-      "Peter"
+      "Peter",
+      "Helena"
     ],
     "approved_date": "2026-12-06"
   }

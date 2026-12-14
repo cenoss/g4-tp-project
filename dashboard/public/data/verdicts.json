@@ -63,9 +63,10 @@
     "rated_date": "2026-12-06",
     "status": "approved",
     "approvals": [
-      "Peter"
+      "Peter",
+      "Calista"
     ],
-    "approved_by": "Peter",
+    "approved_by": "Peter, Calista",
     "approved_date": "2026-12-06"
   },
   {
@@ -96,9 +97,10 @@
     "rated_date": "2026-12-06",
     "status": "approved",
     "approvals": [
-      "Peter"
+      "Peter",
+      "Calista"
     ],
-    "approved_by": "Peter",
+    "approved_by": "Peter, Calista",
     "approved_date": "2026-12-06"
   }
 ]

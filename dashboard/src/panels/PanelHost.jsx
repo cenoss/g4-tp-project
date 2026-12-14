@@ -258,7 +258,6 @@ function ActorPanel({ id }) {
   const cards = (data.recommendations ?? []).filter((r) => r.player === id || r.player === 'all');
   const showOnly = () => navigate(buildHash('harbor', null, { actor: id }));
   const dims = ['audience_brand', 'content', 'channels', 'technology', 'finances_partners'];
-  const rated = (rec) => <p className="text-meta text-muted">{t('ratedByPeople', { date: rec.rated_date })} · {t('notSetByTool')}</p>;
 
   return (
     <PanelFrame
@@ -283,7 +282,6 @@ function ActorPanel({ id }) {
             <Rating label={t('cooperation_value')} value={p.current.cooperation_value} tone="partner" />
             <Rating label={t('competition_pressure')} value={p.current.competition_pressure} tone="rival" />
           </div>
-          {rated(p.current)}
           <p className="text-meta text-ink-2"><LinkedText text={pick(p.current, 'reason')} /></p>
           <Ids ids={p.current.evidence_ids} />
           {p.history.length === 1 && <p className="text-label text-muted">{t('oneRound', { date: p.current.rated_date })}</p>}
@@ -313,7 +311,6 @@ function ActorPanel({ id }) {
             <dt>{t('market_commonality')}</dt><dd>{t(`r_${o.current.market_commonality}`)}</dd>
             <dt>{t('resource_similarity')}</dt><dd>{t(`r_${o.current.resource_similarity}`)}</dd>
           </dl>
-          {rated(o.current)}
           <div>
             <h3 className="subhead">{t('profileTitle')}</h3>
             <dl className="facts [grid-template-columns:120px_minmax(0,1fr)]">

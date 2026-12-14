@@ -6,7 +6,7 @@ import { V0ValueNet } from '../charts/ValueNet.jsx';
 import { C1UseTrust, C2TrafficMix, C3YouTube, C4AppRatings, c2Rows } from '../charts/FigureCharts.jsx';
 import { useDash } from '../lib/dash.js';
 import { HowVerdict } from './harbor/Transponder.jsx';
-import { Disclaimer, Header, Tag } from '../components/ui.jsx';
+import { Disclaimer, Header } from '../components/ui.jsx';
 
 export const ANALYTICS_SECTIONS = [['valuenet', 'secValueNet'], ['verdicts', 'secVerdicts'], ['rivals', 'secRivals'], ['figures', 'secFigures']];
 
@@ -67,7 +67,7 @@ export default function Analytics() {
             <section aria-labelledby="awaiting-title" className="flex flex-col gap-2">
               <h3 id="awaiting-title" className="text-card text-ink">{t('awaitingData')}</h3>
               <ul className="list-none m-0 p-0 text-meta text-ink-2 flex flex-col gap-1">
-                <li className="flex flex-wrap items-center gap-2"><Tag variant="id">C2</Tag>{t('C2')} · <span className="text-muted">{t('c2Awaiting')}</span></li>
+                <li className="flex flex-wrap items-center gap-2">{t('C2')} · <span className="text-muted">{t('c2Awaiting')}</span></li>
               </ul>
             </section>
           )}

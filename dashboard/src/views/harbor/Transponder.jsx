@@ -77,7 +77,7 @@ export function Transponder({ board, inReview, player, onFocus }) {
       <Header
         level={2} id="platforms-title" title={t('verdictBoard')} sub={t('eyebrowPlatforms')} desc={t('verdictBoardSub')}
         meta={inReview > 0 ? <Tag>{t('stillInReview', { n: inReview })}</Tag> : null}
-        action={<a className="text-link text-meta font-medium" href="#/analytics/V1">V1 →</a>}
+        action={<a className="text-link text-meta font-medium" href="#/analytics/V1">{t('V1')} →</a>}
       />
       {errors.verdicts ? <FileError file="verdicts.json" /> : board.length === 0 ? <State kind="empty">{t('noData')}</State> : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">

@@ -196,7 +196,7 @@ const DICT = {
 
     // Analytics (§4.5)
     analyticsTitle: 'Warehouse',
-    analyticsSub: 'Four framework views and four charts. Each answers one question from verified records.',
+    analyticsSub: 'Three framework views and the charts. Each answers one question from verified records.',
     frameworksTitle: 'Framework views',
     V1: 'Verdict board', V1q: 'Which platforms are partners, rivals or both?',
     secValueNet: 'Value Net', V0: 'Value Net', V0q: 'Around ETtoday, who adds value and who takes it?',
@@ -736,7 +736,7 @@ const DICT = {
     weekNotFound: '找不到 {week} 的簡報，改為顯示最新一期。',
 
     analyticsTitle: '倉庫',
-    analyticsSub: '四個架構檢視與四張圖表，各自以已驗證紀錄回答一個問題。',
+    analyticsSub: '三個架構檢視與圖表，各自以已驗證紀錄回答一個問題。',
     frameworksTitle: '架構檢視',
     V1: '判定總覽', V1q: '哪些平台是合作夥伴、對手或競合？',
     secValueNet: '價值網', V0: '價值網', V0q: '在 ETtoday 周圍，誰帶來價值、誰奪走價值？',

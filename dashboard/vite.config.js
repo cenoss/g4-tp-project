@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -23,6 +24,7 @@ export default defineConfig(({ mode }) => {
     base: './',
     define: { __REVIEW_GATE__: JSON.stringify(gate), __REVIEW_API__: JSON.stringify(api) },
     // Control room in dev: the page reaches the local review server through this proxy (the live site uses __REVIEW_API__).
-    server: { proxy: { '/review-api': { target: `http://127.0.0.1:${env.REVIEW_PORT || 39217}`, rewrite: (p) => p.replace(/^\/review-api/, '/api') } } },
+    // The Appendices page imports the PRD from the repo root: dev may read that one file, not the rest of the repo.
+    server: { fs: { allow: [import.meta.dirname, resolve(import.meta.dirname, '../G4_PRD.md')] }, proxy: { '/review-api': { target: `http://127.0.0.1:${env.REVIEW_PORT || 39217}`, rewrite: (p) => p.replace(/^\/review-api/, '/api') } } },
   };
 });

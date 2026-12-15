@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
-import { Anchor, BarChart3, CalendarRange, Film, Keyboard, Languages, Lighthouse, Menu, Moon, Network, PanelLeftClose, PanelLeftOpen, RadioTower, Search, Sun, Users, X } from 'lucide-react';
+import { Anchor, BarChart3, CalendarRange, Film, Keyboard, Languages, Lighthouse, Menu, Moon, Network, NotebookText, PanelLeftClose, PanelLeftOpen, RadioTower, Search, Sun, Users, X } from 'lucide-react';
 import { I18nProvider, useI18n } from './lib/i18n.jsx';
 import { SAMPLE_MODE, useDashboardData } from './lib/data.js';
 import { useChartTokens, useTheme } from './lib/theme.js';
@@ -29,7 +29,8 @@ import { rememberReturn, useUnlocked } from './review/gateStore.js';
 // Pages inside the dashboard's frame.
 // The Architecture page carries its own 3D map and stack data, so it loads on first visit, not with the site.
 const Architecture = lazy(() => import('./views/Architecture.jsx'));
-const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, video: VideoOverview, team: Team, architecture: Architecture };
+const Appendices = lazy(() => import('./views/Appendices.jsx'));
+const ROUTES = { harbor: Harbor, watch: WatchBrief, analytics: Analytics, video: VideoOverview, team: Team, architecture: Architecture, appendices: Appendices };
 // Old links keep working: #/brief was the executive brief before it became Harbor.
 const ALIASES = { brief: 'harbor' };
 // The analysts' control room (#/review) has its own frame. It exists only when the build had an access code
@@ -47,7 +48,7 @@ const NAV = [
   ] },
   { group: 'navGroupAnalysis', items: [{ view: 'analytics', icon: BarChart3, label: 'navAnalytics', sub: 'analyticsShort', children: true }] },
   { group: 'navGroupMedia', items: [{ view: 'video', icon: Film, label: 'navVideo' }] },
-  { group: 'navGroupAbout', items: [{ view: 'team', icon: Users, label: 'navTeam' }, { view: 'architecture', icon: Network, label: 'navArchitecture' }] },
+  { group: 'navGroupAbout', items: [{ view: 'team', icon: Users, label: 'navTeam' }, { view: 'architecture', icon: Network, label: 'navArchitecture' }, { view: 'appendices', icon: NotebookText, label: 'navAppendices' }] },
 ];
 
 // The side menu can be hidden for more room; the choice is kept in this browser.

@@ -2,14 +2,6 @@
 
 .appx-note { margin: 0 0 4px; max-width: 72ch; font-size: var(--text-meta); color: var(--muted); }
 
-/* Nine appendices do not fit the side menu, so this tab bar stays visible on wide screens too
-   (the Warehouse hides its own there, because its sections are in the menu). */
-.shell[data-sidebar='shown'] .sec-nav.appx-nav { display: block; }
-.appx-letter {
-  display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: var(--radius-sm);
-  background: var(--surface-2); border: 1px solid var(--rule); color: var(--ink); font-size: var(--text-label); font-weight: 600;
-}
-
 /* ---- Cards ------------------------------------------------------------------------------------------------------ */
 .appx-list { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; max-width: 1100px; interpolate-size: allow-keywords; }
 

@@ -40,7 +40,7 @@ test('inline bold and code', () => {
   assert.deepEqual(inlineRuns('plain'), [{ text: 'plain' }]);
 });
 
-test('every appendix has a tab label and a one-line description in English and Chinese', () => {
+test('every appendix has a label and a one-line description in English and Chinese', () => {
   // i18n.jsx imports React, so it is read as text and split at the Chinese dictionary.
   const text = readFileSync(new URL('./i18n.jsx', import.meta.url), 'utf8');
   const at = text.indexOf('\n  zh: {');

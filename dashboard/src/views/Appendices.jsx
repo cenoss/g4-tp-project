@@ -3,8 +3,7 @@ import { ChevronDown, ChevronsDownUp, ChevronsUpDown, FileCode2, ListTree, Table
 import prd from '../../../G4_PRD.md?raw';
 import { useI18n } from '../lib/i18n.jsx';
 import { parseAppendices, inlineRuns } from '../lib/prdDoc.js';
-import { setActiveSection, useActiveSection } from '../lib/spy.js';
-import { buildHash, navigate, useRoute } from '../lib/route.js';
+import { useRoute } from '../lib/route.js';
 import { Button, Header } from '../components/ui.jsx';
 import './appendices.css';
 
@@ -28,7 +27,6 @@ const bringToTop = (id) => {
 export default function Appendices() {
   const { t, lang } = useI18n();
   const apps = useMemo(() => parseAppendices(prd), []);
-  const active = useActiveSection();
   const { section } = useRoute();
   const [open, setOpen] = useState(() => new Set(appendixOf(section) ? [appendixOf(section)] : []));
   const allOpen = open.size === apps.length;
@@ -40,7 +38,7 @@ export default function Appendices() {
     return n;
   });
 
-  // Open the linked appendix (a tab, a shared link, Back) and bring it, or its part, to the top once it is drawn.
+  // Open the linked appendix (a shared link, Back) and bring it, or its part, to the top once it is drawn.
   useEffect(() => {
     const id = appendixOf(section);
     if (!id) return;
@@ -49,24 +47,6 @@ export default function Appendices() {
     if (part) part.open = true;
     bringToTop(section);
   }, [section]);
-
-  useEffect(() => {
-    const ratios = new Map();
-    const io = new IntersectionObserver((entries) => {
-      for (const en of entries) ratios.set(en.target.id, en.isIntersecting ? en.intersectionRatio : 0);
-      const best = [...ratios.entries()].sort((a, b) => b[1] - a[1])[0];
-      if (best && best[1] > 0) setActiveSection(best[0]);
-    }, { rootMargin: '-96px 0px -55% 0px', threshold: [0, 0.05, 0.25, 0.5] });
-    apps.forEach((a) => { const el = document.getElementById(a.id); if (el) io.observe(el); });
-    return () => { io.disconnect(); setActiveSection(null); };
-  }, [apps]);
-
-  const go = (e, id) => {
-    e.preventDefault();
-    toggle(id, true);
-    navigate(buildHash('appendices', id), { replace: true });
-    bringToTop(id);
-  };
 
   return (
     <>
@@ -83,17 +63,6 @@ export default function Appendices() {
       />
       <p className="appx-note">{t('appxNote')}</p>
 
-      <nav className="sec-nav appx-nav no-print" aria-label={t('sectionsNav')}>
-        <div className="tabs">
-          {apps.map((a) => (
-            <a key={a.id} className="tab" href={buildHash('appendices', a.id)} onClick={(e) => go(e, a.id)}
-              aria-current={active === a.id ? 'location' : undefined}>
-              <span className="appx-letter" aria-hidden>{a.letter}</span>{t(`appx_${a.letter}`)}
-            </a>
-          ))}
-        </div>
-      </nav>
-
       <div className="appx-list">
         {apps.map((a) => {
           const all = [...a.intro, ...a.parts.flatMap((p) => p.blocks)];
@@ -103,7 +72,7 @@ export default function Appendices() {
             [FileCode2, 'appxPrompts', count(all, 'code')],
           ].filter(([, , n]) => n > 0);
           return (
-            <details key={a.id} id={a.id} className="appx-card scroll-mt-28" open={open.has(a.id)}
+            <details key={a.id} id={a.id} className="appx-card scroll-mt-20" open={open.has(a.id)}
               onToggle={(e) => toggle(a.id, e.currentTarget.open)}>
               <summary>
                 <span className="appx-badge" aria-hidden>{a.letter}</span>
@@ -125,7 +94,7 @@ export default function Appendices() {
               <div className="appx-body">
                 {a.intro.length > 0 && <div className="appx-flow">{a.intro.map((b, i) => <Block key={i} b={b} />)}</div>}
                 {a.parts.map((p) => (
-                  <details key={p.id} id={p.id} className="appx-part scroll-mt-28" open>
+                  <details key={p.id} id={p.id} className="appx-part scroll-mt-20" open>
                     <summary>
                       <ChevronDown className="appx-chev" size={16} aria-hidden />
                       <h3 className="appx-part-title"><Runs text={p.title} /></h3>

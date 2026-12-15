@@ -237,14 +237,6 @@ function Shell() {
                   <aside className="sidebar no-print" id="sidebar" aria-label={t('menu')} inert={!sidebarOpen}>
                     <Brand />
                     <NavLinks route={route} />
-                    <div className="sidebar-foot">
-                      {manifest && (
-                        <>
-                          <span className="tag tag-id"><span className="sr-only">{t('version')}: </span>{manifest.version}</span>
-                          <span>{t('runDate')} <strong className="text-ink tnum">{manifest.run_date}</strong></span>
-                        </>
-                      )}
-                    </div>
                   </aside>
 
                   <div className="min-w-0">

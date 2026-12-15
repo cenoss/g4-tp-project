@@ -121,7 +121,7 @@ function Kpis({ watch, board, recs, filters, setFilters }) {
 
 /** The latest weekly brief's headline, once two members (or one, tonight) have approved that brief; the manifest carries it. */
 function Headline({ brief }) {
-  const { t, pick, detail } = useI18n();
+  const { t, pick } = useI18n();
   const { manifest } = useDash();
   // A headline waiting for sign-off is not published; manifests without a review state (the sample) show theirs.
   // A headline from a brief older than the last full week is not shown: the published files do not change as days pass.
@@ -137,7 +137,6 @@ function Headline({ brief }) {
       </div>
       {sentence ? <h2 id="headline">{sentence}</h2> : <h2 id="headline" className="pending">{t('headlinePending')}</h2>}
       <p className="text-meta text-muted">{t('question')}</p>
-      {detail && <p className="text-label text-muted">{t('version')}: <span className="mono">{manifest?.version ?? '—'}</span></p>}
     </section>
   );
 }

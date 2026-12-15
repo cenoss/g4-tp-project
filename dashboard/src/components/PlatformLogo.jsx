@@ -1,12 +1,13 @@
 // Where an actor is a label or title (a card, chip, tag, table cell or chart label), it shows as logo + name,
 // so readers tell actors apart at a glance. Sentences and descriptions keep the plain name.
-// Logos: the four platforms, the rival outlets (icons from each outlet's own site) and Government (a landmark icon).
+// Logos: the four platforms, ETtoday and the rival outlets (icons from each outlet's own site) and Government (a landmark icon).
 import { Landmark } from 'lucide-react';
 import { siLine, siMeta, siYoutube } from 'simple-icons';
 import { useI18n } from '../lib/i18n.jsx';
 import { cx } from '../lib/cx.js';
 import { usePanels } from '../panels/context.js';
 import { ActorPreview, usePreview } from './Preview.jsx';
+import ettoday from '../assets/outlets/ettoday.svg';
 import nownews from '../assets/outlets/nownews.png';
 import setn from '../assets/outlets/setn.png';
 import tvbs from '../assets/outlets/tvbs.png';
@@ -25,8 +26,8 @@ const GOOGLE_G = {
 };
 const ICONS = { Google: GOOGLE_G, Meta: mono(siMeta), LINE: mono(siLine), YouTube: mono(siYoutube) };
 
-/** Rival outlets: image files from each outlet's site. */
-const IMAGES = { NOWnews: nownews, TVBS: tvbs, SETN: setn };
+/** ETtoday and the rival outlets: image files from each outlet's site (ETtoday's is its favicon.svg from ettoday.net). */
+const IMAGES = { ETtoday: ettoday, NOWnews: nownews, TVBS: tvbs, SETN: setn };
 /** Actors drawn with an icon rather than a brand mark. */
 const LUCIDE = { Government: Landmark };
 /** Marks drawn dark on a transparent ground. */

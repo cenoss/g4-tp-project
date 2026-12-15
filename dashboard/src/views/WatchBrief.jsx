@@ -75,7 +75,7 @@ function WeekBar({ briefs, brief, idx }) {
         </select>
         <Button variant="ghost" iconOnly disabled={!newer} onClick={() => go(newer.week)} aria-label={t('nextWeek')} title={t('nextWeek')}><ChevronRight size={16} aria-hidden /></Button>
       </div>
-      <span className="text-meta text-ink-2 tnum">{t('period', { from: brief.period_start, to: brief.period_end })}<span className="text-muted"> · {t('runDate')} {brief.run_date}</span></span>
+      <span className="text-meta text-ink-2 tnum">{t('period', { from: brief.period_start, to: brief.period_end })}</span>
       <Button variant="ghost" size="sm" onClick={() => copy(window.location.href)}><LinkIcon size={14} aria-hidden /> {t('copyLink')}</Button>
       <Button variant="ghost" size="sm" onClick={() => window.print()}><Printer size={14} aria-hidden /> {t('print')}</Button>
       <span className="flex-1" />
@@ -204,7 +204,7 @@ function TriggersFired({ brief }) {
             <li key={r.id} className="flex gap-2.5">
               <Icon size={16} className={status === 'fired' ? 'text-ink mt-0.5' : 'text-muted mt-0.5'} aria-hidden />
               <div className="min-w-0 flex-1">
-                <div className="text-meta font-medium text-ink">{t(`trig_${r.id}`)} <span className={status === 'fired' ? 'font-semibold' : 'text-muted font-normal'}>· {t(status)}</span></div>
+                <div className="text-meta font-medium text-ink">{t(`trig_${r.id}`)}<span className="sr-only"> · {t(status)}</span></div>
                 {stored.length > 0 ? (
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     {stored.map((s) => <Tag key={trigKey(s)} wrap>{s.player ? <Actor name={s.player} /> : t('allPlayers')}{detail && s.detail && <> · <LinkedText text={s.detail} /></>}</Tag>)}

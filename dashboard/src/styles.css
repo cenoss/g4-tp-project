@@ -513,7 +513,6 @@
   .nav a .nav-sub { @apply text-label font-normal text-muted; }
   .nav a[aria-current='page'], .nav a[aria-current='location'] { @apply bg-surface-hover text-ink font-semibold; box-shadow: inset 2px 0 0 var(--ink); }
   .nav .sub a { @apply h-8 min-h-8 pl-9 text-meta; }
-  .sidebar-foot { @apply mt-auto flex items-center gap-2 px-3 pt-4 text-label text-muted; }
   .topbar { @apply sticky top-0 z-30 h-14 bg-surface/95 border-b border-rule flex items-center gap-2 sm:gap-3; padding-inline: clamp(16px, 3vw, 32px); }
   .topnav { @apply hidden items-center gap-1; }
   @media (min-width: 1024px) and (max-width: 1279.98px) { .topnav { display: flex; } }
@@ -723,10 +722,8 @@
 .orbit-node:focus-visible { outline: 2px solid var(--focus, var(--ink)); outline-offset: 3px; }
 [data-theme='dark'] .orbit-node .outlet-logo { background: rgb(255 255 255 / .95); border-radius: 3px; padding: 1px; }
 .orbit-core { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 22cqw; height: 22cqw; min-width: 72px; min-height: 72px; border-radius: 999px;
-  display: grid; place-content: center; text-align: center; line-height: 1; background: #e60012; color: #fff; font-weight: 800; letter-spacing: -0.02em;
-  box-shadow: 0 0 0 6px color-mix(in srgb, #e60012 18%, transparent), 0 4px 14px rgb(0 0 0 / .18); }
-.orbit-core span:first-child { font-size: max(1.35rem, 6.4cqw); }
-.orbit-core span:last-child { font-size: max(.8rem, 3.6cqw); font-weight: 700; }
+  box-shadow: 0 0 0 6px color-mix(in srgb, #ea4e16 18%, transparent), 0 4px 14px rgb(0 0 0 / .18); }
+.orbit-core .platform-logo { display: block; width: 100%; height: 100%; border-radius: 999px; }
 .orbit:hover .orbit-spin, .orbit:hover .orbit-upright, .orbit:focus-within .orbit-spin, .orbit:focus-within .orbit-upright { animation-play-state: paused; }
 @keyframes orbit-turn { to { transform: rotate(360deg); } }
 

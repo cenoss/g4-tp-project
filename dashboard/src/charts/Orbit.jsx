@@ -42,7 +42,7 @@ export function Orbit({ asOf }) {
             );
           })}
         </ul>
-        <div className="orbit-core" aria-hidden><span>ET</span><span>today</span></div>
+        <div className="orbit-core" aria-hidden><PlatformLogo name="ETtoday" size="100%" /></div>
       </div>
 
       <div className="orbit-control">

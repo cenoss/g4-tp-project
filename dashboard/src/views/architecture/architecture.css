@@ -1,0 +1,237 @@
+/* Architecture (#/architecture): "From sea to lamp", the terraced 3D map. docs/redesign/architecture/02-ui-design.md.
+   Tokens only. Nothing inside the 3D tree (.ar-cam, .ar-plane, .ar-zone, .ar-anchor) may use overflow, filter,
+   clip-path or opacity < 1: each would flatten it. Opacity and filters go on leaves (cards, strips, pads). */
+
+.ar-page {
+  --ar-series-1: var(--series-1); --ar-series-2: var(--series-2); --ar-series-3: var(--series-3); --ar-series-5: var(--series-5);
+  --ar-lamp: var(--lamp); --ar-neutral: var(--neutral-1);
+  --ar-ease: var(--ease-standard);
+}
+
+.ar-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+
+/* Follow the data */
+.ar-follow { padding: 12px 16px; }
+.ar-follow-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ar-follow-title { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-meta); font-weight: 600; color: var(--ink); }
+.ar-follow-title svg { color: var(--lamp-ink, var(--ink-2)); }
+.ar-journeys { min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+.ar-journeys .segmented { flex-wrap: nowrap; }
+@media (max-width: 1023.98px) { /* the journeys scroll sideways: fade the edge so the cut reads as "more" */
+  .ar-journeys { mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); padding-right: 24px; }
+}
+.ar-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+.ar-stepcount { font-family: var(--font-mono); font-size: var(--text-label); color: var(--ink-2); min-width: 9ch; text-align: center; }
+.ar-steptext { flex: 1 1 28ch; min-width: 0; font-size: var(--text-body); color: var(--ink); }
+
+/* Map/List column with the panel beside it (docked over the stage when the stage is wide) */
+.ar-main { position: relative; display: grid; gap: 16px; }
+.ar-main[data-view='list'] { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .ar-main[data-view='list'] { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .ar-main[data-view='list'] .ar-panel { position: sticky; top: 72px; }
+}
+.ar-panel { padding: 16px; min-width: 0; }
+.ar-main[data-view='map'] .ar-panel { margin: 0; }
+/* Docked over the stage only when the scene says the board keeps its names beside it (Scene.jsx, onDockable). */
+.ar-main[data-docked] .ar-panel {
+    position: absolute; top: 12px; right: 12px; width: 330px; max-height: calc(100% - 24px); overflow-y: auto; z-index: 3;
+    box-shadow: var(--elev-pop); animation: ar-panel-in var(--dur-slow) var(--ease-out);
+}
+@keyframes ar-panel-in { from { opacity: 0; transform: translateX(12px); } }
+
+.ar-panel-body { display: grid; gap: 12px; }
+.ar-panel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px -6px -6px 0; }
+.ar-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--text-micro); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.ar-eyebrow::before { content: ''; width: 4px; height: 14px; border-radius: 2px; background: var(--tone); }
+.ar-panel-name { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.3; font-weight: 600; color: var(--ink); }
+.ar-h3 { font-size: var(--text-label); font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.ar-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ar-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 3px 10px 3px 4px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); font-size: var(--text-label); color: var(--ink-2); }
+.ar-chip-btn { padding-left: 10px; cursor: pointer; }
+.ar-chip-btn:hover { background: var(--surface-hover); color: var(--ink); }
+.ar-links { display: grid; gap: 2px; }
+.ar-link { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: center; width: 100%; min-height: 44px; padding: 4px 8px; border-radius: var(--radius-md); text-align: left; }
+.ar-link:hover { background: var(--surface-hover); }
+.ar-link > svg, .ar-link > .ar-tile { grid-row: 1 / span 2; }
+.ar-link-name { font-size: var(--text-meta); font-weight: 600; color: var(--ink); }
+.ar-link-verb { grid-column: 3; font-size: var(--text-label); color: var(--muted); }
+.ar-legend { display: grid; gap: 6px; font-size: var(--text-label); color: var(--ink-2); }
+.ar-legend li { display: flex; align-items: center; gap: 8px; }
+.ar-zonekeys { margin-top: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.ar-key { width: 28px; height: 3px; border-radius: 2px; background: var(--ink-2); }
+.ar-key[data-kind='schedule'] { background: repeating-linear-gradient(90deg, var(--ink-2) 0 6px, transparent 6px 10px); }
+.ar-key[data-kind='offline'] { background: repeating-linear-gradient(90deg, var(--ink-2) 0 3px, transparent 3px 7px); }
+.ar-swatch { width: 14px; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--tone) 22%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--tone) 65%, var(--ink)); }
+.ar-swatch[data-dashed] { border-style: dashed; }
+
+/* Logo tiles */
+.ar-tile { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--rule); background: var(--surface-2); color: var(--ink); }
+.ar-tile[data-size='sm'] { width: 22px; height: 22px; border-radius: 5px; }
+.ar-tile[data-size='lg'] { width: 40px; height: 40px; border-radius: 9px; }
+.ar-mono { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+.ar-tile[data-size='sm'] .ar-mono { font-size: 9px; }
+
+/* ---------- The stage and the camera ---------- */
+.ar-stage {
+  position: relative; height: clamp(380px, 58vw, 660px); border: 1px solid var(--rule); border-radius: var(--radius-lg, 10px);
+  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--lamp) 7%, var(--surface-2)), var(--surface-2) 60%);
+  overflow: hidden; perspective: 1900px; perspective-origin: 50% 35%;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.ar-stage[data-moving] { cursor: grabbing; }
+.ar-cam {
+  position: absolute; left: 50%; top: 45%; width: 0; height: 0; transform-style: preserve-3d;
+  transform: translateX(var(--shift)) scale3d(calc(var(--fit) * var(--zoom)), calc(var(--fit) * var(--zoom)), calc(var(--fit) * var(--zoom))) rotateX(var(--tilt)) rotateZ(var(--spin));
+  transition: transform 600ms var(--ar-ease);
+}
+.ar-stage[data-moving] .ar-cam, .ar-stage[data-moving] .ar-up { transition: none; }
+.ar-plane { position: absolute; transform-style: preserve-3d; transform: translate(-50%, -50%); }
+.ar-plane:focus-within { outline: none; }
+
+/* The sea: a dot grid on the ground, under the sources */
+.ar-sea {
+  position: absolute; inset: -40px; transform: translateZ(-2px); border-radius: 24px;
+  background-image: radial-gradient(circle, var(--grid) 1.2px, transparent 1.6px); background-size: 24px 24px;
+}
+
+/* Plates: a top face at the zone's height with walls down to the plate below */
+.ar-zone {
+  position: absolute; transform-style: preserve-3d; transform: translateZ(var(--z)); border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) 12%, var(--surface));
+  border: 1.5px solid color-mix(in srgb, var(--tone) 65%, var(--ink));
+  animation: ar-rise 520ms var(--ease-out) both; animation-delay: calc(var(--i) * 70ms);
+}
+[data-theme='dark'] .ar-zone { background: color-mix(in srgb, var(--tone) 16%, var(--surface)); }
+.ar-zone[data-dashed] { border-style: dashed; background: color-mix(in srgb, var(--tone) 8%, transparent); }
+.ar-zone::after, .ar-zone::before, .ar-wall-r { content: ''; position: absolute; pointer-events: none; }
+.ar-zone::after { /* front wall, facing the reader */
+  left: 8px; right: 8px; top: 100%; height: var(--wall); transform-origin: top; transform: rotateX(-90deg);
+  background: color-mix(in srgb, var(--tone) 30%, var(--surface-2)); border-bottom: 1px solid color-mix(in srgb, var(--tone) 50%, var(--ink));
+}
+.ar-zone::before { /* left wall */
+  top: 8px; bottom: 8px; right: 100%; width: var(--wall); transform-origin: right; transform: rotateY(-90deg);
+  background: color-mix(in srgb, var(--tone) 40%, var(--surface-2));
+}
+.ar-wall-r { top: 8px; bottom: 8px; left: 100%; width: var(--wall); transform-origin: left; transform: rotateY(90deg); background: color-mix(in srgb, var(--tone) 40%, var(--surface-2)); }
+@keyframes ar-rise { from { transform: translateZ(calc(var(--z) - 70px)); } }
+
+/* Anchors stand on the plate; .ar-up turns its content to face the reader (undoing the camera's turn and tilt) */
+.ar-anchor { position: absolute; width: 0; height: 0; transform-style: preserve-3d; transform: translateZ(var(--z)); }
+.ar-up { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 600ms var(--ar-ease);
+  transform: rotateZ(calc(var(--spin) * -1)) rotateX(calc(var(--tilt) * -1)) translateZ(48px) scale(var(--inv)); }
+
+.ar-pad {
+  position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 22%, transparent); border: 1.5px solid color-mix(in srgb, var(--tone) 60%, var(--ink));
+  transition: box-shadow var(--dur-base) var(--ar-ease);
+}
+.ar-pad[data-on] { box-shadow: 0 0 0 6px rgb(242 182 50 / .28); border-color: var(--lamp); }
+
+/* Part cards: a logo tile and the name, standing on a short stem */
+.ar-card {
+  position: absolute; left: 0; bottom: 10px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 7px; width: max-content; max-width: 156px; padding: 5px 9px 5px 5px;
+  border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--elev-pop);
+  color: var(--ink); cursor: pointer; animation: ar-pop 320ms var(--ease-out) both; animation-delay: 420ms;
+  transition: transform var(--dur-fast) var(--ar-ease), border-color var(--dur-fast), box-shadow var(--dur-base), opacity var(--dur-base);
+}
+.ar-card::after { content: ''; position: absolute; left: 50%; top: 100%; width: 2px; height: 10px; margin-left: -1px; background: color-mix(in srgb, var(--tone) 60%, var(--ink)); }
+.ar-card:hover, .ar-card:focus-visible { transform: translateX(-50%) translateY(-5px); border-color: color-mix(in srgb, var(--tone) 65%, var(--ink)); }
+.ar-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ar-card[aria-pressed='true'] { border: 2px solid var(--lamp); box-shadow: 0 0 0 6px rgb(242 182 50 / .2), var(--elev-pop); }
+.ar-card[data-hot]:not([aria-pressed='true']) { border-color: color-mix(in srgb, var(--tone) 65%, var(--ink)); }
+.ar-card[data-dim] .ar-tile { opacity: .35; }
+.ar-card[data-dim] { box-shadow: none; }
+.ar-card[data-dim] .ar-name { color: var(--muted); }
+.ar-name { font-size: 12.5px; line-height: 1.25; font-weight: 600; text-align: left; text-wrap: balance; }
+:lang(zh) .ar-name, [lang^='zh'] .ar-name { line-height: 1.4; }
+.ar-stage[data-compact] .ar-name { display: none; }
+.ar-stage[data-compact] .ar-card { padding: 4px; }
+.ar-stage[data-compact] .ar-card::before { content: ''; position: absolute; inset: -6px; } /* a larger target than the tile */
+@keyframes ar-pop { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.9); } }
+
+/* Zone flags: the zone name upright at each plate's front-left corner */
+.ar-flag {
+  position: absolute; left: 0; bottom: 4px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  padding: 3px 8px 3px 6px; border-radius: 6px; background: color-mix(in srgb, var(--surface) 88%, transparent);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2);
+}
+:lang(zh) .ar-flag, [lang^='zh'] .ar-flag { letter-spacing: .02em; }
+.ar-flag::before { content: ''; width: 4px; height: 12px; border-radius: 2px; background: var(--tone); }
+.ar-stage[data-compact] .ar-flag { display: none; }
+
+/* The lamp over the site */
+.ar-lamp {
+  position: absolute; left: -20px; bottom: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  color: var(--ink); background: radial-gradient(circle, rgb(242 182 50 / .55), rgb(242 182 50 / 0) 70%);
+  animation: ar-lamp 4s ease-in-out 1.2s infinite;
+}
+@keyframes ar-lamp { 50% { box-shadow: 0 0 36px 10px rgb(242 182 50 / .45); } }
+
+/* Connections: arcs of strips. Colour from the sending zone; dashes for schedules, dots for offline work. */
+.ar-edge { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.ar-seg {
+  position: absolute; height: 3px; margin-top: -1.5px; transform-origin: 0 50%;
+  background: color-mix(in srgb, var(--tone) 70%, var(--ink)); opacity: .38; border-radius: 2px;
+  transition: opacity var(--dur-base) var(--ar-ease);
+}
+.ar-edge[data-kind='schedule'] .ar-seg { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--tone) 70%, var(--ink)) 0 7px, transparent 7px 12px); }
+.ar-edge[data-kind='offline'] .ar-seg { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--tone) 70%, var(--ink)) 0 3px, transparent 3px 8px); }
+.ar-seg[data-end]::after { /* arrowhead at the receiving end */
+  content: ''; position: absolute; right: -2px; top: 50%; width: 0; height: 0; margin-top: -5px;
+  border-left: 8px solid color-mix(in srgb, var(--tone) 70%, var(--ink)); border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+}
+.ar-seg[data-start]::before { /* second arrowhead on two-way connections */
+  content: ''; position: absolute; left: -2px; top: 50%; width: 0; height: 0; margin-top: -5px;
+  border-right: 8px solid color-mix(in srgb, var(--tone) 70%, var(--ink)); border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+}
+.ar-edge[data-dim] .ar-seg { opacity: .1; }
+.ar-edge[data-past] .ar-seg { opacity: .7; }
+.ar-edge[data-on] .ar-seg {
+  opacity: 1; height: 4px; margin-top: -2px;
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--tone) 75%, var(--ink)) 0 10px, var(--lamp) 10px 18px);
+  background-size: 18px 100%; animation: ar-flow 700ms linear infinite;
+}
+@keyframes ar-flow { to { background-position: 18px 0; } }
+
+/* Camera buttons */
+.ar-cambar { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--rule); box-shadow: var(--elev-pop); cursor: default; }
+.ar-cambtn[aria-pressed='true'] { background: var(--surface-2); border-color: var(--ink-2); }
+.ar-main[data-docked] .ar-cambar { right: 354px; }
+@media (max-width: 639.98px) {
+  .ar-stage { height: 340px; }
+  .ar-cam { top: 50%; }
+  .ar-cambar { left: 8px; right: 8px; bottom: 8px; justify-content: space-between; }
+  .ar-cambtn { width: 44px; height: 44px; }
+}
+
+/* ---------- List view ---------- */
+.ar-list { display: grid; gap: 14px; }
+.ar-list-zone { padding: 14px 16px; border: 1px solid var(--rule); border-left: 4px solid var(--tone); border-radius: var(--radius-md); background: var(--surface); }
+.ar-list-zname { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-family: var(--font-serif); font-size: 1.0625rem; font-weight: 600; color: var(--ink); }
+.ar-list-count { font-family: var(--font-sans, inherit); font-size: var(--text-label); font-weight: 500; color: var(--muted); }
+.ar-list-parts { display: grid; gap: 10px; margin-top: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.ar-list-part { padding: 10px 12px; border: 1px solid var(--rule); border-radius: var(--radius-md); background: var(--surface-2); display: grid; gap: 4px; align-content: start; scroll-margin: 80px; }
+.ar-list-part[data-on] { border-color: var(--lamp); box-shadow: 0 0 0 3px rgb(242 182 50 / .22); }
+.ar-list-pick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: var(--text-body); font-weight: 600; color: var(--ink); text-align: left; }
+.ar-list-pick:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ar-inline { color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-strong, var(--muted)); text-underline-offset: 3px; }
+.ar-inline:hover { text-decoration-color: var(--ink); }
+.ar-inline[aria-pressed='true'] { font-weight: 600; text-decoration-color: var(--lamp); }
+
+/* ---------- Stack index ---------- */
+.ar-index { padding: 16px; }
+.ar-index-grid { display: grid; gap: 18px 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.ar-index-layer ul { display: grid; gap: 6px; }
+.ar-index-item { display: grid; gap: 2px; }
+.ar-index-name { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-meta); font-weight: 600; color: var(--ink); }
+.ar-index-used { display: flex; flex-wrap: wrap; gap: 2px 10px; padding-left: 30px; font-size: var(--text-label); }
+.ar-index-used .ar-inline { min-height: 24px; color: var(--ink-2); }
+
+/* Reduced motion: nothing moves on its own; the camera and steps jump. */
+@media (prefers-reduced-motion: reduce) {
+  .ar-cam, .ar-up, .ar-card, .ar-seg, .ar-pad, .ar-panel { transition: none !important; }
+  .ar-zone, .ar-card, .ar-lamp, .ar-edge[data-on] .ar-seg, .ar-main .ar-panel { animation: none !important; }
+}

@@ -238,7 +238,7 @@ The Main site never calls the API: it reads the static files published with it, 
 | Agents | Hermes CLI with three profiles; models via OpenRouter | Agents get no tools: no terminal, files, web or memory |
 | Collector | Node.js scripts (`dashboard/scripts/collect`), shared rules in `src/lib/model.js` | The same rule code runs in the site, the collector and (ported) the API |
 | Publishing | GitHub Git Data API, fine-grained token limited to this repo (Contents: read and write) | Never force-pushes |
-| Tests | node:test (110 tests) and pytest (19 tests, run inside the container image) | Run before every deploy (Appendix H) |
+| Tests | node:test (111 tests) and pytest (19 tests, run inside the container image) | Run before every deploy (Appendix H) |
 | Local fallback | `npm run review-mode` + `npm run dev` on a member's Mac (127.0.0.1 only) | Same control room against local files, if the live API is down |
 
 ### 4.3 Security
@@ -359,7 +359,7 @@ Read-only; no sign-in. The left menu groups the pages: **On watch** (Harbor, Por
 | Video Overview | Video | Two-minute tour of ET Lighthouse with English and Chinese subtitles | What is this, and how is it used? |
 | Meet the Team | Team | Group 4's five members, each with a role, a two-sentence contribution and a playful reaction; clicking a photo then plays that member's D-ID video in a pop-up | Who built this? |
 | Architecture | 3D map | An interactive 3D map of the system: glass blocks on terraces with brand logos, five guided journeys (a visitor opens the site, Monday collection, AI draft checked by people, an approval, making the explainer) and the full tech stack; a list view for keyboard and screen readers | How is it built, and how does data flow? |
-| Appendices | Reference | This PRD's appendices A–I (prompts, decision tables, data dictionary, AI use disclosure, glossary, test summary, version history), read from G4_PRD.md so the two never differ; a tab per appendix, each with its own link | Where are the rules, fields and prompts written down? |
+| Appendices | Reference | This PRD's appendices A–I (prompts, decision tables, data dictionary, AI use disclosure, glossary, test summary, version history), read from G4_PRD.md so the two never differ. Each appendix is a collapsible card with a one-line description, closed at first; each sub-section (C.1, C.2 …) folds on its own; Expand all; a tab and a link per appendix and sub-section | Where are the rules, fields and prompts written down? |
 
 **Controls (top bar):** Search (press /); Summary or Detail (Detail shows evidence IDs and rejected items); language 中 / EN; light or dark theme. "Mark as read" in the Watch Tower is a personal checklist kept in that browser; it approves nothing.
 
@@ -450,7 +450,7 @@ Every decision is logged with its private note in D1; the public history drops t
 | Weekly briefs | W45–W50 all approved by two members, each with a headline in both languages |
 | Harbor headline | W50, approved by Helena and Peter: "Google added generative AI performance data and platform properties to the Search Console API." |
 | Review | 44 decisions logged in the public history. Five items approved on a one-reviewer night show "second review pending": the Meta verdict, the SETN and NOWnews ratings, REC-005 and REC-007 |
-| Site | Main site (Harbor, Port, Warehouse, Video Overview, Meet the Team, Architecture, Appendices) and control room live on GitHub Pages; review API live on Cloudflare; 110 node:test and 19 pytest tests pass |
+| Site | Main site (Harbor, Port, Warehouse, Video Overview, Meet the Team, Architecture, Appendices) and control room live on GitHub Pages; review API live on Cloudflare; 111 node:test and 19 pytest tests pass |
 
 **Known gaps:**
 - Rival moves before 3–4 December rest on team-added records; NOWnews has no events in the window.
@@ -926,7 +926,7 @@ Terms as the site shows them in English and Traditional Chinese.
 ## Appendix H. Test Summary
 
 The tests are run locally before each push; the deploy workflow builds the site but does not run them.
-- Site and scripts: `npm test` in `dashboard/` runs 110 node:test tests in 21 files, all passing on 15 December 2026.
+- Site and scripts: `npm test` in `dashboard/` runs 111 node:test tests in 21 files, all passing on 15 December 2026.
 - Review API: 19 pytest tests in `backend/tests/`, run inside the container image.
 
 | File | Tests | What it checks |
@@ -945,7 +945,7 @@ The tests are run locally before each push; the deploy workflow builds the site 
 | src/lib/inboxDraft.test.mjs | 5 | H2 inbox edits survive reloads; counts |
 | src/lib/orbit.test.mjs | 1 | Port orbit uses the verdict in effect that week |
 | src/lib/pipeline.test.mjs | 3 | Next scheduled run; where the week stands |
-| src/lib/prdDoc.test.mjs | 6 | Appendices page: all nine appendices read from this PRD, tables and prompts intact, labels in both languages |
+| src/lib/prdDoc.test.mjs | 7 | Appendices page: all nine appendices read from this PRD, tables and prompts intact, each sub-section foldable, labels and descriptions in both languages |
 | src/lib/queue.test.mjs | 11 | Review queue: current rounds only; who can sign what; order; rule checks; history |
 | src/lib/reviewConn.test.mjs | 6 | Control room connection and sign-in states; offline locks writing |
 | src/lib/reviewErrors.test.mjs | 2 | Every API error code has English and Chinese text |

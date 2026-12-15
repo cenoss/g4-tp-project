@@ -1,7 +1,10 @@
 // The PRD's appendices (G4_PRD.md), read as plain blocks so the Appendices page shows the same text as the PRD.
 // Only the Markdown the appendices use: ### headings, paragraphs, - and 1. lists, | tables, ``` code, ---, **bold**, `code`.
 
-/** Appendices from the PRD's Markdown: [{ letter, id, title, blocks }], in order. */
+/**
+ * Appendices from the PRD's Markdown, in order: [{ letter, id, title, intro, parts }]. `intro` holds the blocks before the
+ * first ### heading; each ### heading starts a part { id, title, blocks } (ids appendix-c-1, appendix-c-2 …).
+ */
 export function parseAppendices(md) {
   const lines = String(md).replace(/\r\n?/g, '\n').split('\n');
   const out = [];
@@ -14,7 +17,18 @@ export function parseAppendices(md) {
     } else if (/^## /.test(lines[i])) cur = null; // a later numbered section ends the appendices
     else if (cur) cur.lines.push(lines[i]);
   }
-  return out.map(({ lines: body, ...a }) => ({ ...a, blocks: parseBlocks(body) }));
+  return out.map(({ lines: body, ...a }) => ({ ...a, ...splitParts(a.id, parseBlocks(body)) }));
+}
+
+/** Blocks split at each ### heading into the intro and the parts. */
+export function splitParts(id, blocks) {
+  const intro = [];
+  const parts = [];
+  for (const b of blocks) {
+    if (b.type === 'h3') parts.push({ id: `${id}-${parts.length + 1}`, title: b.text, blocks: [] });
+    else (parts.at(-1)?.blocks ?? intro).push(b);
+  }
+  return { intro, parts };
 }
 
 const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());

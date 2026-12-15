@@ -1,4 +1,4 @@
-/* Appendices (#/appendices): the PRD's appendices as a readable reference. Tokens only. */
+/* Appendices (#/appendices): the PRD's appendices as collapsible cards, each part folding on its own. Tokens only. */
 
 .appx-note { margin: 0 0 4px; max-width: 72ch; font-size: var(--text-meta); color: var(--muted); }
 
@@ -10,16 +10,62 @@
   background: var(--surface-2); border: 1px solid var(--rule); color: var(--ink); font-size: var(--text-label); font-weight: 600;
 }
 
-.appx { display: flex; flex-direction: column; gap: 12px; padding-top: 28px; max-width: 1100px; }
-.appx + .appx { border-top: 1px solid var(--rule); margin-top: 20px; }
-.appx h3 { margin-top: 10px; }
-.appx p, .appx li { max-width: 80ch; font-size: var(--text-body); line-height: var(--lh-body); color: var(--ink-2); }
-.appx p, .appx ul, .appx ol { margin: 0; }
-.appx ul, .appx ol { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 4px; }
-.appx ul { list-style: disc; }
-.appx ol { list-style: decimal; }
-.appx strong { color: var(--ink); font-weight: 600; }
-.appx code { font-family: var(--font-mono); font-size: 0.86em; padding: 0 3px; border-radius: 3px; background: var(--surface-2); color: var(--ink); overflow-wrap: anywhere; }
+/* ---- Cards ------------------------------------------------------------------------------------------------------ */
+.appx-list { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; max-width: 1100px; interpolate-size: allow-keywords; }
+
+.appx-card { border: 1px solid var(--rule); border-radius: var(--radius-lg); background: var(--surface); overflow: clip; }
+.appx-card[open] { border-color: var(--rule-strong); }
+.appx-card > summary {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 14px;
+  padding: 14px 16px; cursor: pointer; list-style: none;
+}
+.appx-card > summary::-webkit-details-marker, .appx-part > summary::-webkit-details-marker { display: none; }
+.appx-card > summary:hover { background: var(--surface-hover); }
+.appx-card[open] > summary { border-bottom: 1px solid var(--rule); }
+.appx-card > summary:focus-visible, .appx-part > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: inherit; }
+
+.appx-badge {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-md);
+  border: 1px solid var(--rule-strong); background: var(--surface-2); color: var(--ink);
+  font-size: var(--text-section); font-weight: 600; transition: background-color .2s, color .2s, border-color .2s;
+}
+.appx-card[open] .appx-badge { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.appx-head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.appx-title { margin: 0; font-size: var(--text-card); line-height: var(--lh-card); font-weight: 600; color: var(--ink); }
+.appx-desc { font-size: var(--text-meta); line-height: var(--lh-meta); color: var(--muted); }
+.appx-stats { display: flex; gap: 10px; color: var(--muted); font-size: var(--text-label); font-variant-numeric: tabular-nums; }
+.appx-stat { display: inline-flex; align-items: center; gap: 4px; }
+.appx-chev { color: var(--muted); transition: transform .2s ease; flex: none; }
+details[open] > summary > .appx-chev { transform: rotate(180deg); }
+
+/* Opening glides where the browser can animate to auto height; elsewhere it simply opens. */
+.appx-card::details-content, .appx-part::details-content {
+  block-size: 0; overflow: clip; transition: block-size .25s ease, content-visibility .25s allow-discrete;
+}
+.appx-card[open]::details-content, .appx-part[open]::details-content { block-size: auto; }
+
+.appx-body { display: flex; flex-direction: column; padding: 4px 20px 20px; }
+.appx-body > .appx-flow { padding-top: 14px; }
+
+/* ---- Parts (C.1, C.2 …) ---------------------------------------------------------------------------------------- */
+.appx-part { border-top: 1px solid var(--rule); }
+.appx-body > .appx-flow + .appx-part { margin-top: 16px; }
+.appx-body > .appx-part:first-child { border-top: 0; }
+.appx-part > summary { display: flex; align-items: center; gap: 8px; padding: 12px 0; cursor: pointer; list-style: none; }
+.appx-part > summary:hover .appx-part-title { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--rule-strong); }
+.appx-part:not([open]) > summary > .appx-chev { transform: rotate(-90deg); }
+.appx-part-title { margin: 0; font-size: var(--text-body); font-weight: 600; color: var(--ink); }
+.appx-part > .appx-flow { padding: 0 0 16px 24px; }
+
+/* ---- Content --------------------------------------------------------------------------------------------------- */
+.appx-flow { display: flex; flex-direction: column; gap: 12px; }
+.appx-flow p, .appx-flow li { max-width: 80ch; font-size: var(--text-body); line-height: var(--lh-body); color: var(--ink-2); }
+.appx-flow p, .appx-flow ul, .appx-flow ol { margin: 0; }
+.appx-flow ul, .appx-flow ol { padding-left: 1.25rem; display: flex; flex-direction: column; gap: 4px; }
+.appx-flow ul { list-style: disc; }
+.appx-flow ol { list-style: decimal; }
+.appx-flow strong { color: var(--ink); font-weight: 600; }
+.appx-list code { font-family: var(--font-mono); font-size: 0.86em; padding: 0 3px; border-radius: 3px; background: var(--surface-2); color: var(--ink); overflow-wrap: anywhere; }
 
 /* Wide tables scroll inside their own box, never the page. */
 .appx-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: var(--radius-md); }
@@ -32,9 +78,24 @@
   font-family: var(--font-mono); font-size: var(--text-label); line-height: 1.6; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .appx-code code { padding: 0; background: none; font-size: inherit; }
-.appx-table:focus-visible, .appx-code:focus-visible { outline: 2px solid var(--focus, var(--ink)); outline-offset: 2px; }
+.appx-table:focus-visible, .appx-code:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Phones: the counts move under the title; the badge shrinks. */
+@media (max-width: 560px) {
+  .appx-card > summary { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; padding: 12px; }
+  .appx-stats { grid-column: 2; grid-row: 2; }
+  .appx-chev { grid-column: 3; grid-row: 1; }
+  .appx-badge { width: 2rem; height: 2rem; font-size: var(--text-card); }
+  .appx-body { padding: 4px 12px 14px; }
+  .appx-part > .appx-flow { padding-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appx-card::details-content, .appx-part::details-content, .appx-chev, .appx-badge { transition: none; }
+}
 
 @media print {
+  .appx-card::details-content, .appx-part::details-content { block-size: auto; content-visibility: visible; }
   .appx-code { white-space: pre-wrap; }
   .appx-table { overflow: visible; border: 0; }
 }

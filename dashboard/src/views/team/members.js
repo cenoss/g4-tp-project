@@ -18,7 +18,7 @@ const face = (w, [x, y, size]) => ({
 export const MEMBERS = [
   { id: 'adam', name: 'Adam', img: `${TEAM_PHOTOS}/adam.png`, frame: face(2044, [647, 324, 784]), accent: 'var(--series-3)', tune: true, youtube: 'https://www.youtube.com/watch?v=izke7cgURkU' },
   { id: 'helena', name: 'Helena', img: `${TEAM_PHOTOS}/helena.jpg`, frame: face(763, [153, 260, 451]), accent: 'var(--series-5)', youtube: 'https://www.youtube.com/watch?v=KXbLb-TjhZ0' },
-  { id: 'aldrin', name: 'Aldrin', img: `${TEAM_PHOTOS}/aldrin.jpeg`, frame: face(800, [100, 0, 600]), accent: 'var(--series-1)', youtube: 'https://www.youtube.com/watch?v=YxEwOAw1Eus' },
+  { id: 'aldrin', name: 'Peter', img: `${TEAM_PHOTOS}/aldrin.jpeg`, frame: face(800, [100, 0, 600]), accent: 'var(--series-1)', youtube: 'https://www.youtube.com/watch?v=YxEwOAw1Eus' },
   { id: 'calista', name: 'Calista', img: `${TEAM_PHOTOS}/calista.jpg`, frame: face(1206, [372, 161, 442]), accent: 'var(--series-2)', youtube: 'https://www.youtube.com/watch?v=I_Thx6qkqdQ' },
   { id: 'bella', name: 'Bella', img: `${TEAM_PHOTOS}/bella.jpg`, frame: face(4284, [1123, 2332, 1904]), accent: 'var(--series-4)', youtube: 'https://www.youtube.com/watch?v=XQ5tR037GJY' },
 ];

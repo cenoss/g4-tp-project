@@ -247,3 +247,9 @@
   .tm-member { break-inside: avoid; margin-top: 0 !important; }
   .tm-name, .tm-blurb { color: #000; }
 }
+
+/* A member's video: a small pop-up (components/Modal.jsx) holding a 16:9 YouTube player. */
+dialog.modal.tm-video { width: min(560px, calc(100vw - 32px)); }
+.tm-video-head { font-size: .9375rem; color: var(--ink-2); }
+.tm-video-head strong { color: var(--ink); }
+.tm-video-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #000; }

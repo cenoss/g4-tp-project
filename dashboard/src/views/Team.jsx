@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { BadgeCheck, ChartColumn, Check, Code, Languages, MousePointerClick, Workflow } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { Header } from '../components/ui.jsx';
-import { MEMBERS } from './team/members.js';
+import { Modal } from '../components/Modal.jsx';
+import { MEMBERS, youtubeId } from './team/members.js';
 import Reaction from './team/Reaction.jsx';
 import './team/team.css';
 
@@ -17,6 +18,8 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
  * Meet the Team: a night harbour where the lamp's beam sweeps the five keepers once on arrival,
  * then swings to whoever is signalled, and that member answers with a reaction drawn from their role.
  * Names, roles and contributions are plain text at all times; the light show is decoration on top.
+ * A member with a video (members.js `youtube`) opens it in a small pop-up once their reaction ends, playing with sound;
+ * closing the pop-up stops it.
  */
 export default function Team() {
   const { t, lang } = useI18n();
@@ -31,6 +34,9 @@ export default function Team() {
   const [signaled, setSignaled] = useState(() => new Set());
   const [said, setSaid] = useState('');
   const [nudge, setNudge] = useState(false);
+  const [video, setVideo] = useState(null); // the member whose video is open
+  const videoTimer = useRef(0);
+  useEffect(() => () => clearTimeout(videoTimer.current), []);
 
   const startSweep = () => {
     if (reducedMotion()) { setMode('aim'); return; }
@@ -75,6 +81,10 @@ export default function Team() {
     lit.current.add(m.id);
     setSignaled(new Set(lit.current));
     setSaid(!wasAll && lit.current.size === MEMBERS.length ? t('teamAllSignaled') : t('teamSignaled', { name: m.name }));
+    if (youtubeId(m.youtube)) {
+      clearTimeout(videoTimer.current);
+      videoTimer.current = setTimeout(() => setVideo(m), reducedMotion() ? 0 : REACT_MS);
+    }
   };
 
   const all = signaled.size === MEMBERS.length;
@@ -144,6 +154,15 @@ export default function Team() {
 
         <p className="sr-only" role="status">{said}</p>
       </section>
+
+      <Modal open={!!video} onClose={() => setVideo(null)} labelId="tm-video-title" className="tm-video"
+        title={video && <span className="tm-video-head"><strong>{video.name}</strong> · {t(`team_${video.id}_role`)}</span>}>
+        {video && (
+          <iframe className="tm-video-frame" src={`https://www.youtube-nocookie.com/embed/${youtubeId(video.youtube)}?autoplay=1&rel=0&playsinline=1`}
+            title={t('teamVideoTitle', { name: video.name })} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin" />
+        )}
+      </Modal>
     </>
   );
 }

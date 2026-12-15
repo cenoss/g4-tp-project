@@ -7,7 +7,7 @@ import { useI18n } from '../lib/i18n.jsx';
  * open and fades out on close through CSS (styles.css 3.35, `dialog.modal`). `title` labels it; Esc, the close button
  * or a click on the backdrop close it.
  */
-export function Modal({ open, onClose, title, children, labelId = 'modal-title' }) {
+export function Modal({ open, onClose, title, children, labelId = 'modal-title', className = '' }) {
   const { t } = useI18n();
   const ref = useRef(null);
   useEffect(() => {
@@ -16,7 +16,7 @@ export function Modal({ open, onClose, title, children, labelId = 'modal-title' 
     if (!open && dlg.open) dlg.close();
   }, [open]);
   return (
-    <dialog ref={ref} className="modal" aria-labelledby={labelId} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
+    <dialog ref={ref} className={`modal ${className}`.trim()} aria-labelledby={labelId} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }}>
       <div className="modal-body">
         <div className="modal-head">
           <div className="min-w-0 flex-1" id={labelId}>{title}</div>

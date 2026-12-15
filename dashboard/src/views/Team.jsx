@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BadgeCheck, ChartColumn, Check, Code, Languages, MousePointerClick, Workflow } from 'lucide-react';
+import { BadgeCheck, ChartColumn, Check, Code, Languages, MousePointerClick, Video, Workflow } from 'lucide-react';
 import { useI18n } from '../lib/i18n.jsx';
 import { Header } from '../components/ui.jsx';
 import { Modal } from '../components/Modal.jsx';
@@ -118,6 +118,7 @@ export default function Team() {
                 </li>
               ))}
             </ol>
+            <p className="tm-note"><Video size={15} aria-hidden />{t('teamVideoNote')}</p>
             <div className="tm-progress">
               <span className="tm-count tnum">{t('teamCount', { n: signaled.size, total: MEMBERS.length })}</span>
               <span className="tm-pips" aria-hidden>{MEMBERS.map((m) => <span key={m.id} style={{ '--accent': m.accent }} data-lit={signaled.has(m.id) || undefined} />)}</span>

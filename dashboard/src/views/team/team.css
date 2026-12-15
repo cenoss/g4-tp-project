@@ -126,6 +126,8 @@
 .tm-steps li[data-done] .tm-step-n { background: var(--lamp); color: var(--night); }
 .tm-steps li[data-done] > span:last-child { color: rgb(255 255 255 / .62); }
 .tm-keys { display: block; font-size: var(--text-label); color: rgb(255 255 255 / .62); }
+.tm-note { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font-size: var(--text-meta, .875rem); line-height: 1.45; color: rgb(255 255 255 / .78); }
+.tm-note svg { flex: none; margin-top: 2px; color: var(--lamp); }
 .tm-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 10px; padding-top: 6px; border-top: 1px solid rgb(255 255 255 / .12); }
 .tm-pips { display: inline-flex; gap: 6px; }
 .tm-pips span { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--accent); transition: background var(--dur-base); }

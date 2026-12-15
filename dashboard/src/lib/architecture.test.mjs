@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as si from 'simple-icons';
-import { EDGES, anchorOf, arcSegments, EDGE_KINDS, JOURNEYS, LAYERS, NODES, PLANE, STACK, ZONES, connectionsOf, edgeById, nodeById, stackById, usedIn, zoneById } from './architecture.js';
+import { EDGES, EDGE_KINDS, JOURNEYS, LAYERS, NODES, PLANE, STACK, ZONES, connectionsOf, edgeById, nodeById, stackById, usedIn, zoneById } from './architecture.js';
 import { ARCH_TEXT } from './architectureText.js';
 
 // The stack table of the PRD (§4.2) and docs/redesign/architecture/00-facts.md: the map must show every row.
@@ -74,20 +74,11 @@ test('Architecture text: every zone, part, connection, kind, layer and journey s
 });
 
 test('Architecture logos: every simple-icons mark named in the model exists', () => {
-  const names = [...NODES, ...STACK].map((x) => x.logo).filter((l) => l.startsWith('si'));
+  const names = [...NODES, ...STACK].flatMap((x) => [x.logo].flat()).filter((l) => l.startsWith('si'));
   for (const l of names) assert.ok(si[l], l);
 });
 
-test('Architecture geometry: terraces rise toward the back, and each arc starts on one part and lands on the other', () => {
+test('Architecture geometry: terraces rise toward the back, so no plate hides another', () => {
   const z = (id) => zoneById.get(id).z;
   assert.ok(z('sources') < z('cloudflare') && z('cloudflare') < z('container') && z('container') < z('github') && z('github') < z('site'));
-  for (const e of EDGES) {
-    const a = anchorOf(e.from); const b = anchorOf(e.to);
-    const segs = arcSegments(a, b);
-    assert.deepEqual([segs[0].x, segs[0].y, segs[0].z], a, e.id);
-    const last = segs.at(-1); const r = (d) => (d * Math.PI) / 180;
-    const end = [last.x + last.len * Math.cos(r(last.el)) * Math.cos(r(last.az)), last.y + last.len * Math.cos(r(last.el)) * Math.sin(r(last.az)), last.z + last.len * Math.sin(r(last.el))];
-    end.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-6, `${e.id} lands on ${e.to}`));
-    assert.ok(Math.max(...segs.map((s) => s.z)) > Math.max(a[2], b[2]), `${e.id} rises over the cards`);
-  }
 });

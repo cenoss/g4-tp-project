@@ -4,21 +4,22 @@
 //
 // Coordinates are board units on a PLANE.w × PLANE.h board, "from sea to lamp": the sources sit at the front (bottom),
 // the site with its lamp at the back (top). A zone's rect is [x, y, w, h]; a part sits at [x, y] inside its zone.
-// logo: a simple-icons export name (si…), `lucide:<Icon>`, or `mono:<Ab>` (a two-letter mark).
+// logo: a simple-icons export name (si…, drawn in its brand colour), `lucide:<Icon>`, or `mono:<Ab>` (a two-letter mark);
+// a part may list two logos.
 
-export const PLANE = { w: 196, h: 122 };
+export const PLANE = { w: 210, h: 122 };
 /** Pixels per board unit. A zone's z is its plate's height in pixels: each terrace is higher and further back. */
 export const UNIT = 6;
 
 export const ZONES = [
   { id: 'site', z: 84, tone: 'lamp', rect: [26, 3, 108, 17] },
   { id: 'github', z: 58, tone: 'series-3', rect: [2, 28, 84, 17] },
-  { id: 'shipyard', z: 58, tone: 'neutral', rect: [90, 28, 44, 17] },
-  { id: 'ai', z: 58, tone: 'series-5', rect: [138, 28, 22, 17] },
+  { id: 'shipyard', z: 58, tone: 'neutral', rect: [90, 28, 52, 17] },
+  { id: 'ai', z: 58, tone: 'series-5', rect: [146, 28, 28, 17] },
   { id: 'cloudflare', z: 22, tone: 'series-2', rect: [2, 51, 156, 44] },
   { id: 'container', z: 40, tone: 'series-2', rect: [24, 72, 100, 19], parent: 'cloudflare' },
   { id: 'sources', z: 0, tone: 'series-1', rect: [2, 103, 124, 17] },
-  { id: 'offshore', z: 0, tone: 'neutral', rect: [164, 51, 30, 69], dashed: true },
+  { id: 'offshore', z: 0, tone: 'neutral', rect: [178, 51, 30, 69], dashed: true },
 ];
 
 /** Technology layers, in the order of the stack table. */
@@ -79,24 +80,24 @@ export const NODES = [
   { id: 'repo', zone: 'github', at: [14, 38], logo: 'siGithub', stack: ['github', 'gitdata'] },
   { id: 'actions', zone: 'github', at: [42, 38], logo: 'siGithubactions', stack: ['ghactions', 'nodetest'] },
   { id: 'pages', zone: 'github', at: [72, 38], logo: 'lucide:Globe', stack: ['ghpages'] },
-  { id: 'tests', zone: 'shipyard', at: [101, 38], logo: 'lucide:FlaskConical', stack: ['nodetest', 'pytest'] },
-  { id: 'tooling', zone: 'shipyard', at: [123, 38], logo: 'lucide:Wrench', stack: ['wrangler', 'docker', 'orbstack', 'eslint', 'prettier', 'typescript'] },
-  { id: 'models', zone: 'ai', at: [149, 38], logo: 'siClaude', stack: ['openrouter', 'sonnet', 'haiku'] },
+  { id: 'tests', zone: 'shipyard', at: [103, 38], logo: ['siNodedotjs', 'siPytest'], stack: ['nodetest', 'pytest'] },
+  { id: 'tooling', zone: 'shipyard', at: [129, 38], logo: ['siCloudflare', 'siDocker'], stack: ['wrangler', 'docker', 'orbstack', 'eslint', 'prettier', 'typescript'] },
+  { id: 'models', zone: 'ai', at: [160, 38], logo: ['siClaude', 'siOpenrouter'], stack: ['openrouter', 'sonnet', 'haiku'] },
   { id: 'cron', zone: 'cloudflare', at: [16, 62], logo: 'lucide:AlarmClock', stack: ['cron'] },
   { id: 'worker', zone: 'cloudflare', at: [44, 62], logo: 'siCloudflareworkers', stack: ['workers'] },
   { id: 'durable', zone: 'cloudflare', at: [72, 62], logo: 'lucide:Box', stack: ['durable'] },
   { id: 'd1', zone: 'cloudflare', at: [100, 62], logo: 'lucide:Database', stack: ['d1', 'sqlite'] },
   { id: 'r2', zone: 'cloudflare', at: [128, 62], logo: 'lucide:Archive', stack: ['r2'] },
-  { id: 'api', zone: 'container', at: [40, 84], logo: 'siFastapi', stack: ['python', 'fastapi', 'uvicorn', 'httpx', 'pydantic', 'containers'] },
+  { id: 'api', zone: 'container', at: [40, 84], logo: ['siFastapi', 'siPython'], stack: ['python', 'fastapi', 'uvicorn', 'httpx', 'pydantic', 'containers'] },
   { id: 'hermes', zone: 'container', at: [72, 84], logo: 'lucide:Bot', stack: ['hermes'] },
   { id: 'collector', zone: 'container', at: [104, 84], logo: 'siNodedotjs', stack: ['node'] },
   { id: 'sites', zone: 'sources', at: [16, 114], logo: 'siRss', stack: [] },
   { id: 'youtube-api', zone: 'sources', at: [46, 114], logo: 'siYoutube', stack: [] },
-  { id: 'stores', zone: 'sources', at: [78, 114], logo: 'lucide:Store', stack: [] },
+  { id: 'stores', zone: 'sources', at: [78, 114], logo: ['siAppstore', 'siGoogleplay'], stack: [] },
   { id: 'uploads', zone: 'sources', at: [108, 114], logo: 'lucide:FileUp', stack: [] },
-  { id: 'fallback', zone: 'offshore', at: [179, 64], logo: 'lucide:Laptop', stack: [] },
-  { id: 'video-prod', zone: 'offshore', at: [179, 87], logo: 'lucide:Clapperboard', stack: ['remotion', 'kokoro', 'ffmpeg'] },
-  { id: 'team-videos', zone: 'offshore', at: [179, 110], logo: 'siYoutube', stack: ['did', 'youtube'] },
+  { id: 'fallback', zone: 'offshore', at: [193, 64], logo: 'lucide:Laptop', stack: [] },
+  { id: 'video-prod', zone: 'offshore', at: [193, 87], logo: ['lucide:Clapperboard', 'siFfmpeg'], stack: ['remotion', 'kokoro', 'ffmpeg'] },
+  { id: 'team-videos', zone: 'offshore', at: [193, 110], logo: 'siYoutube', stack: ['did', 'youtube'] },
 ];
 
 /**
@@ -165,24 +166,3 @@ export const journeysThrough = (id) => JOURNEYS.filter((j) => j.steps.some((s) =
 /** The zone a part belongs to at the top level (a part in the container is in Cloudflare). */
 export const topZoneOf = (id) => { const z = zoneById.get(nodeById.get(id)?.zone); return z?.parent ?? z?.id; };
 
-/** Where a part stands, in pixels: on its plate. */
-export const anchorOf = (id) => { const n = nodeById.get(id); return [n.at[0] * UNIT, n.at[1] * UNIT, zoneById.get(n.zone).z]; };
-
-/**
- * A connection drawn as an arc in 3D: it leaves one part, rises over the cards and lands on the other. Returned as
- * straight pieces, each a start point, a length, a turn (az, around the vertical) and a climb (el), in pixels and degrees,
- * so each piece is one CSS-transformed strip.
- */
-export function arcSegments(a, b, pieces = 8) {
-  const flat = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const lift = Math.min(90, 24 + flat * 0.12);
-  const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t + lift * 4 * t * (1 - t)];
-  const out = [];
-  for (let i = 0; i < pieces; i += 1) {
-    const p = at(i / pieces); const q = at((i + 1) / pieces);
-    const dx = q[0] - p[0]; const dy = q[1] - p[1]; const dz = q[2] - p[2];
-    const h = Math.hypot(dx, dy);
-    out.push({ x: p[0], y: p[1], z: p[2], len: Math.hypot(h, dz), az: (Math.atan2(dy, dx) * 180) / Math.PI, el: (Math.atan2(dz, h) * 180) / Math.PI });
-  }
-  return out;
-}

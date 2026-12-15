@@ -16,7 +16,7 @@ export const ARCH_TEXT = {
     inJourneys: 'In these journeys', noLinks: 'No connections.', clear: 'Clear selection', panelLabel: 'Part details',
     partAria: '{name}, in {zone}, {n} connections', selected: '{name} selected.', stepSaid: 'Step {n} of {total}: {text}',
     stackTitle: 'Tech stack', stackSub: 'Every technology, by layer, and the part that uses it.', usedIn: 'Used in',
-    legend: 'Lines', listZoneParts: '{n} parts',
+    legend: 'Zones', listZoneParts: '{n} parts',
     zones: {
       site: { name: 'The site', desc: 'One React app on GitHub Pages: the Main site for EMI management and the control room for Group 4.' },
       github: { name: 'GitHub', desc: 'The code, the published data snapshot, the build and the hosting.' },
@@ -122,7 +122,7 @@ export const ARCH_TEXT = {
     inJourneys: '出現在這些流程', noLinks: '沒有連接。', clear: '取消選取', panelLabel: '部分詳情',
     partAria: '{name}，位於{zone}，{n} 個連接', selected: '已選取 {name}。', stepSaid: '第 {n} / {total} 步：{text}',
     stackTitle: '技術堆疊', stackSub: '依層級列出每項技術，以及使用它的部分。', usedIn: '用於',
-    legend: '線條', listZoneParts: '{n} 個部分',
+    legend: '區域', listZoneParts: '{n} 個部分',
     zones: {
       site: { name: '網站', desc: '部署在 GitHub Pages 的單一 React 應用：給東森高層的主網站，以及第四組使用的控制室。' },
       github: { name: 'GitHub', desc: '程式碼、發布的資料快照、建置與託管。' },

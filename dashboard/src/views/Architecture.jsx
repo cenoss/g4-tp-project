@@ -36,11 +36,12 @@ export default function Architecture() {
   const hot = useMemo(() => {
     if (journey) {
       const e = edgeById.get(journey.steps[step - 1]);
-      return { edges: new Set([e.id]), past: new Set(journey.steps.slice(0, step - 1)), nodes: new Set([e.from, e.to]) };
+      const pastNodes = new Set(journey.steps.slice(0, step - 1).flatMap((s) => [edgeById.get(s).from, edgeById.get(s).to]));
+      return { from: e.from, to: e.to, nodes: new Set([e.from, e.to]), pastNodes };
     }
     if (selected) {
       const { ins, outs } = connectionsOf(selected);
-      return { edges: new Set([...ins, ...outs].map((c) => c.edge.id)), nodes: new Set([selected, ...ins.map((c) => c.other), ...outs.map((c) => c.other)]) };
+      return { nodes: new Set([selected, ...ins.map((c) => c.other), ...outs.map((c) => c.other)]) };
     }
     return null;
   }, [journey, step, selected]);
@@ -190,15 +191,11 @@ function Links({ T, title, links, icon: Icon, onSelect }) {
 }
 
 function EmptyPanel({ T }) {
-  const kinds = [['live', 'request'], ['schedule', 'schedule'], ['offline', 'offline']];
   return (
     <div className="ar-panel-body">
       <p className="text-meta text-ink-2">{T.pickPart}</p>
       <div>
         <h3 className="ar-h3">{T.legend}</h3>
-        <ul className="ar-legend">
-          {kinds.map(([cls, k]) => <li key={k}><span className="ar-key" data-kind={cls} aria-hidden />{k === 'request' ? `${T.kinds.data} · ${T.kinds.request} · ${T.kinds.publish}` : T.kinds[k]}</li>)}
-        </ul>
         <ul className="ar-legend ar-zonekeys">
           {ZONES.filter((z) => !z.parent).map((z) => <li key={z.id}><span className="ar-swatch" style={{ '--tone': `var(--ar-${z.tone})` }} data-dashed={z.dashed || undefined} aria-hidden />{T.zones[z.id].name}</li>)}
         </ul>

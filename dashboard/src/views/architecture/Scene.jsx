@@ -1,14 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Lighthouse, LocateFixed, Map as MapIcon, Minus, Plus, RotateCcw, RotateCw } from 'lucide-react';
-import { EDGES, NODES, PLANE, UNIT, ZONES, anchorOf, arcSegments, connectionsOf, nodeById, topZoneOf, zoneById } from '../../lib/architecture.js';
+import { NODES, PLANE, UNIT, ZONES, connectionsOf, nodeById, zoneById } from '../../lib/architecture.js';
 import { prefersReducedMotion } from '../../lib/route.js';
 import { ArchTile } from './logos.jsx';
 
 /**
  * The 3D map (docs/redesign/architecture/03 §1, §3–5): CSS 3D transforms on HTML, no WebGL. A camera (perspective on the
- * stage, rotateX/rotateZ on .ar-cam) looks at a board of terraced plates; each part is a footprint plus an upright card
- * that turns to face the reader; connections are 3D arcs built from transformed strips. Text stays DOM text, so it is
- * crisp, translatable and reachable by keyboard and screen readers.
+ * stage, rotateX/rotateZ on .ar-cam) looks at a night board of glass plates; each part is a layered glass block with an
+ * upright card above it (its logos in their brand colours and its name) that turns to face the reader. There are no
+ * connecting lines: selecting a part lights it and the parts it connects to, and a journey lights each step's two
+ * parts. Text stays DOM text, so it is crisp, translatable and reachable by keyboard and screen readers.
+ * Design: docs/redesign/architecture/00–03, revised to the reference look in 04-revision.md.
  */
 export const CAMERA = { spin: -10, tilt: 50, zoom: 1 };
 const TOP = { spin: 0, tilt: 0, zoom: 1 };
@@ -18,8 +20,6 @@ const W = PLANE.w * UNIT; const H = PLANE.h * UNIT;
 const SPAN_W = W * 1.22; const SPAN_H = H * 1.02; // the board's on-screen size at the default camera, in plane pixels
 const PANEL = 344; // the docked detail panel on a wide stage
 
-const toneOf = (zoneId) => `var(--ar-${zoneById.get(zoneId).tone})`;
-const ARCS = EDGES.map((e) => ({ ...e, tone: toneOf(topZoneOf(e.from)), segs: arcSegments(anchorOf(e.from), anchorOf(e.to)) }));
 
 export function Scene({ T, selected, hot, onSelect, onEscape, panelOpen, focusRef, onDockable }) {
   const stageRef = useRef(null);
@@ -155,15 +155,6 @@ export function Scene({ T, selected, hot, onSelect, onEscape, panelOpen, focusRe
               <div className="ar-up"><span className="ar-flag" style={{ '--tone': `var(--ar-${z.tone})` }}>{T.zones[z.id].name}</span></div>
             </div>
           ))}
-          {ARCS.map((e) => (
-            <div key={e.id} className="ar-edge" data-kind={e.kind} data-on={hot?.edges.has(e.id) || undefined} data-past={hot?.past?.has(e.id) || undefined}
-              data-dim={(hot && !hot.edges.has(e.id) && !hot.past?.has(e.id)) || undefined} style={{ '--tone': e.tone }} aria-hidden>
-              {e.segs.map((s, i) => (
-                <span key={i} className="ar-seg" data-end={i === e.segs.length - 1 || undefined} data-start={(e.both && i === 0) || undefined}
-                  style={{ left: s.x, top: s.y, width: s.len + 0.6, transform: `translateZ(${s.z}px) rotateZ(${s.az}deg) rotateY(${-s.el}deg)` }} />
-              ))}
-            </div>
-          ))}
           <div className="ar-anchor" style={{ left: 79 * UNIT, top: 9 * UNIT, '--z': '85px' }} aria-hidden>
             <div className="ar-up"><span className="ar-lamp"><Lighthouse size={30} strokeWidth={1.6} /></span></div>
           </div>
@@ -173,17 +164,24 @@ export function Scene({ T, selected, hot, onSelect, onEscape, panelOpen, focusRe
             const label = T.partAria.replace('{name}', T.nodes[n.id].name).replace('{zone}', T.zones[n.zone].name)
               .replace('{n}', connectionsOf(n.id).ins.length + connectionsOf(n.id).outs.length);
             const isHot = hot ? hot.nodes.has(n.id) : neighbours ? neighbours.has(n.id) : false;
-            const dim = (hot || neighbours) && !isHot;
+            const past = !isHot && hot?.pastNodes?.has(n.id);
+            const dim = (hot || neighbours) && !isHot && !past;
+            // In a journey the sending part glows in its zone colour and the receiving part in lamp light.
+            const role = hot?.from === n.id ? 'from' : hot?.to === n.id ? 'to' : selected === n.id ? 'selected' : isHot ? 'linked' : undefined;
             return (
               <div key={n.id} className="ar-anchor" style={{ left: x * UNIT, top: y * UNIT, '--z': `${zone.z + 1}px`, '--tone': `var(--ar-${zone.tone})` }}>
-                <span className="ar-pad" data-on={selected === n.id || isHot || undefined} aria-hidden />
-                <div className="ar-up">
-                  <button type="button" className="ar-card" ref={(el) => { if (el) buttons.current.set(n.id, el); else buttons.current.delete(n.id); }}
-                    tabIndex={focusId === n.id ? 0 : -1} aria-label={label} aria-pressed={selected === n.id}
-                    data-hot={isHot || undefined} data-dim={dim || undefined} onFocus={() => setFocusId(n.id)} onClick={() => onSelect(n.id)}>
-                    <ArchTile logo={n.logo} />
-                    <span className="ar-name">{T.nodes[n.id].name}</span>
-                  </button>
+                <div className="ar-block" data-role={role} data-past={past || undefined} data-dim={dim || undefined} aria-hidden>
+                  <span className="ar-face ar-face-top" /><span className="ar-face ar-face-front" /><span className="ar-face ar-face-left" /><span className="ar-face ar-face-right" />
+                </div>
+                <div className="ar-lift">
+                  <div className="ar-up">
+                    <button type="button" className="ar-card" ref={(el) => { if (el) buttons.current.set(n.id, el); else buttons.current.delete(n.id); }}
+                      tabIndex={focusId === n.id ? 0 : -1} aria-label={label} aria-pressed={selected === n.id}
+                      data-role={role} data-dim={dim || undefined} onFocus={() => setFocusId(n.id)} onClick={() => onSelect(n.id)}>
+                      <span className="ar-logos">{[n.logo].flat().map((l) => <ArchTile key={l} logo={l} />)}</span>
+                      <span className="ar-name">{T.nodes[n.id].name}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             );

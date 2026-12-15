@@ -238,7 +238,7 @@ The Main site never calls the API: it reads the static files published with it, 
 | Agents | Hermes CLI with three profiles; models via OpenRouter | Agents get no tools: no terminal, files, web or memory |
 | Collector | Node.js scripts (`dashboard/scripts/collect`), shared rules in `src/lib/model.js` | The same rule code runs in the site, the collector and (ported) the API |
 | Publishing | GitHub Git Data API, fine-grained token limited to this repo (Contents: read and write) | Never force-pushes |
-| Tests | node:test (94 tests) and pytest (19 tests, run inside the container image) | Run before every deploy |
+| Tests | node:test (104 tests) and pytest (19 tests, run inside the container image) | Run before every deploy (Appendix H) |
 | Local fallback | `npm run review-mode` + `npm run dev` on a member's Mac (127.0.0.1 only) | Same control room against local files, if the live API is down |
 
 ### 4.3 Security
@@ -341,7 +341,7 @@ Only the Monday runs start by themselves. Every other run is started by a person
 
 ## 7. Main Site Manual (EMI Senior Management)
 
-Read-only; no sign-in. The left menu groups the pages: **On watch** (Harbor, Port), **Analysis** (Warehouse), **Media** (Video Overview).
+Read-only; no sign-in. The left menu groups the pages: **On watch** (Harbor, Port), **Analysis** (Warehouse), **Media** (Video Overview), **About** (Meet the Team, Architecture). Every page carries a footer naming the course professors and a floating "AI Use Disclosure" notice (Appendix E).
 
 | Page | Section | Shows | Answers |
 |---|---|---|---|
@@ -357,6 +357,8 @@ Read-only; no sign-in. The left menu groups the pages: **On watch** (Harbor, Por
 | Warehouse | Rival outlets | Market commonality × resource similarity matrix and rival profiles | Which rivals to watch most? |
 | Warehouse | Figures | Weekly use and trust by brand; YouTube audience by outlet; app store ratings; ETtoday traffic mix (awaiting EMI's MOPS figures) | How does ETtoday stand? |
 | Video Overview | Video | Two-minute tour of ET Lighthouse with English and Chinese subtitles | What is this, and how is it used? |
+| Meet the Team | Team | Group 4's five members, each with a role, a two-sentence contribution and a playful reaction; clicking a photo then plays that member's D-ID video in a pop-up | Who built this? |
+| Architecture | 3D map | An interactive 3D map of the system: glass blocks on terraces with brand logos, five guided journeys (a visitor opens the site, Monday collection, AI draft checked by people, an approval, making the explainer) and the full tech stack; a list view for keyboard and screen readers | How is it built, and how does data flow? |
 
 **Controls (top bar):** Search (press /); Summary or Detail (Detail shows evidence IDs and rejected items); language 中 / EN; light or dark theme. "Mark as read" in the Watch Tower is a personal checklist kept in that browser; it approves nothing.
 
@@ -441,13 +443,13 @@ Every decision is logged with its private note in D1; the public history drops t
 | Area | Status |
 |---|---|
 | Verified data | 35 events (2 Sep–9 Dec 2026) and 99 figures (weekly use and trust, YouTube subscribers, views and monthly uploads, app ratings) |
-| Platform verdicts | LINE, YouTube: Both (approved). Google: Both (draft, at H3). Meta: No verdict yet (approved; no verified cooperation evidence) |
-| Rival ratings | TVBS, SETN: Priority. NOWnews: Insufficient evidence. ETtoday profile approved |
-| Action cards | 9 (REC-001–009): 5 approved, 4 drafts at H4 |
-| Weekly briefs | W45–W50. W48 approved; W49 and W50 drafted on 14 Dec (backfill) with headlines, waiting at H4; W45–W47 drafts |
-| Harbor headline | "Awaiting approval" until two members approve the W50 brief |
-| Review | 24 decisions logged. Several items were approved on a one-reviewer night and show "second review pending" |
-| Site | Main site and control room live on GitHub Pages; review API live on Cloudflare |
+| Platform verdicts | LINE, YouTube: Both (approved by two members). Google: Both (draft, at H3). Meta: No verdict yet (approved by one member; no verified cooperation evidence) |
+| Rival ratings | TVBS: Priority (two members). SETN: Priority (one member). NOWnews: Insufficient evidence on both ratings, so not yet rated (one member). ETtoday profile approved by two members |
+| Action cards | 9 (REC-001–009): 6 approved (REC-005 and REC-007 by one member so far); 3 drafts at H4 (REC-003, REC-004 with one sign-off each; REC-006) |
+| Weekly briefs | W45–W50 all approved by two members, each with a headline in both languages |
+| Harbor headline | W50, approved by Helena and Peter: "Google added generative AI performance data and platform properties to the Search Console API." |
+| Review | 44 decisions logged in the public history. Five items approved on a one-reviewer night show "second review pending": the Meta verdict, the SETN and NOWnews ratings, REC-005 and REC-007 |
+| Site | Main site (Harbor, Port, Warehouse, Video Overview, Meet the Team, Architecture) and control room live on GitHub Pages; review API live on Cloudflare; 104 node:test and 19 pytest tests pass |
 
 **Known gaps:**
 - Rival moves before 3–4 December rest on team-added records; NOWnews has no events in the window.
@@ -456,7 +458,7 @@ Every decision is logged with its private note in D1; the public history drops t
 - The 2025 backfill of events is not done.
 
 **Next:**
-1. Second sign-offs on the one-reviewer items; approve the W49 and W50 briefs.
+1. Second sign-offs on the five one-reviewer items; decide the Google verdict at H3 and REC-003, REC-004 and REC-006 at H4.
 2. Load EMI MOPS figures.
 3. Backfill events to January 2025.
 4. LINE alerts at H2, H3, H4 and on high-relevance moves.

@@ -1239,10 +1239,9 @@ const DICT = {
 };
 
 const I18nContext = createContext(null);
-const STORAGE_KEY = 'psd.lang';
 const MODE_KEY = 'psd.mode';
 
-const readStored = (key = STORAGE_KEY) => {
+const readStored = (key) => {
   try { return localStorage.getItem(key); } catch { return null; }
 };
 
@@ -1252,12 +1251,12 @@ const readStored = (key = STORAGE_KEY) => {
  * In summary mode `t(key)` prefers a `key.summary` entry when one exists.
  */
 export function I18nProvider({ children }) {
-  const [lang, setLang] = useState(() => readStored() ?? 'zh');
+  // Every load starts in English; a language choice lasts only until the page is reloaded and is never stored.
+  const [lang, setLang] = useState('en');
   const [detail, setDetail] = useState(() => readStored(MODE_KEY) === 'detail');
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant-TW' : 'en';
-    try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* storage unavailable */ }
   }, [lang]);
 
   useEffect(() => {
